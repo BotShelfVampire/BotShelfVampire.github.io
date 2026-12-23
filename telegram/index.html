@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SwapRoute swap for Telegram</title>
+  <meta name="description" content="Non-custodial SwapRoute swap screen laid out for Telegram. Quotes and unsigned transactions only; you sign in your own wallet. 0.25% fee.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/telegram/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    html,body{margin:0;padding:0;background:#0b0d12;color:#e8ecf1;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    main{max-width:520px;margin:0 auto;padding:8px 6px 24px}
+    .tg-note{font-size:13px;color:#aab2c0;padding:6px 10px}
+    .tg-note a{color:#8fb8ff}
+    swaproute-swap{display:block;max-width:none}
+  </style>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="../embed/dist/swaproute-embed.js" defer></script>
+  <script src="telegram.js" defer></script>
+</head>
+<body>
+<main>
+  <swaproute-swap id="sr" auto-quote></swaproute-swap>
+  <p class="tg-note">Non-custodial: SwapRoute never holds your funds or keys. The 0.25% fee is shown before you confirm. Wallet signing needs a browser wallet, so if no wallet is available inside Telegram, <a id="open-browser" href="https://botshelfvampire.github.io/" target="_blank" rel="noopener noreferrer">open SwapRoute in your wallet's browser</a>. <a href="https://botshelfvampire.github.io/pairs/">Swap pairs</a></p>
+</main>
+</body>
+</html>
