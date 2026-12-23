@@ -33,3 +33,4 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [SwapRoute for AI agents and trading bots](https://botshelfvampire.github.io/agents/): MCP server, CLI and browser swaps for agents and multi-leg strategies. Disclosed 0.25% swap fee, unsigned transactions signed in the user's own wallet.
 - [Embed the SwapRoute swap](https://botshelfvampire.github.io/embed-guide/): one script tag or iframe to add the non-custodial swap to a site, app or Telegram mini app. 0.25% fee, fixed.
 - [Donate](https://botshelfvampire.github.io/donate/): optional voluntary donations to the MIT open-source tools, receive-only addresses on 10 networks with QR codes. Machine-readable: https://botshelfvampire.github.io/donate/addresses.json
+- [On-chain sports and price markets](https://botshelfvampire.github.io/markets/): links to Overtime sports and speed markets. Link-only page, no wallet connection; trades are signed in the user's own wallet on Overtime.
