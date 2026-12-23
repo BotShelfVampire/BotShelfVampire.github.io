@@ -58,6 +58,7 @@
     if (memo) q.set("label", memo);
     var url = location.origin + location.pathname + "?" + q.toString();
     $("c-link").textContent = url; $("c-open").href = url; $("c-out").hidden = false;
+    if ($("c-tg")) $("c-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(memo ? "Payment request: " + memo : "Payment request (USDC or USDT)");
     showQr(url);
     if (any) { cstatus("The payer chooses the amount. You receive 99.75% of what the payer sends."); return; }
     var s = split(amt);

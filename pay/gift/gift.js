@@ -70,6 +70,7 @@
     if (label) q.set("label", label);
     var url = new URL("?" + q.toString(), CHECKOUT).href;
     $("g-link").textContent = url; $("g-open").href = url; $("g-out").hidden = false;
+    if ($("g-tg")) $("g-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(label || "Gift");
     showQr(url);
     status(any ? T("ok_any") : T("ok_fixed", { a: amount, t: tk }));
   });
