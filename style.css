@@ -92,3 +92,8 @@ footer a{color:var(--muted)}
 .points{color:#c9ceda;padding-left:20px;margin:0 0 8px;max-width:560px}
 .points li{margin:8px 0}
 table.live{max-width:720px}
+
+/* Self-hosted walkthrough videos */
+.walk{display:block;margin:18px auto 0;background:#07090d;border-radius:14px;max-width:100%;height:auto}
+.walk.wide{width:960px}
+.walk.tall{width:340px}
