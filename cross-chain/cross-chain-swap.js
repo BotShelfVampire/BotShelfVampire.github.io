@@ -336,6 +336,319 @@
     return null;
   }
 
+
+  // ---------------- Uniswap Universal Router (Across "uniswap/universal-router-02") ----------------
+  // Across routes some origin swaps, and destination-chain swaps, through the Uniswap Universal
+  // Router 2.1.2. Only the routers published by Uniswap for each chain are accepted.
+  var UNI_UR = {
+    1: "23617e59a5925b2a4bf75d73ff6711cd0b29de85",
+    56: "dc264714f68d84cf29bc605589405e78bdbe7c9f",
+    137: "dc264714f68d84cf29bc605589405e78bdbe7c9f",
+    43114: "661e93cca42afacb172121ef892830ca3b70f08d"
+  };
+  var ADDR_THIS = "0".repeat(39) + "2";
+  var CONTRACT_BALANCE = 1n << 255n;
+  var UINT128_MAX = (1n << 128n) - 1n;
+  // V4 hooks seen in Across routes on BNB Chain (a hook named by the route must be one of these or none).
+  var KNOWN_V4_HOOKS = { "0000000000000000000000000000000000000000": 1, "b807c6b295a8d548f49419a75292218f4e8a2888": 1 };
+
+  function paddedLen(n) { return 32 + Math.ceil(n / 32) * 32; }
+  function decodeUniversalRouter(rc) {
+    if (rc.slice(0, 8) !== "24856bc3") throw new Error("ur-selector");
+    // Across appends its "unix" tag (756e6978 + 6 bytes) to the router calldata.
+    if (rc.slice(-20, -12) !== "756e6978") throw new Error("ur-tag");
+    rc = rc.slice(0, -20);
+    var h = rc.slice(8), r = new Reader(h);
+    if (r.off(0) !== 64) throw new Error("ur-layout");
+    var cmds = r.bytes(64);
+    if (r.off(32) !== 64 + paddedLen(cmds.data.length / 2)) throw new Error("ur-layout");
+    var iAt = r.off(32);
+    var n = Number(r.uint(iAt));
+    if (n < 1 || n > 8 || cmds.data.length / 2 !== n) throw new Error("ur-count");
+    var inputs = [], end = 0;
+    var arr = iAt + 32;
+    for (var i = 0; i < n; i++) {
+      var e = arr + r.off(arr + 32 * i);
+      var b = r.bytes(e);
+      inputs.push(b.data);
+      if (b.end > end) end = b.end;
+    }
+    if (end * 2 !== h.length) throw new Error("ur-trailing");
+    var commands = [];
+    for (var k = 0; k < n; k++) {
+      var c = cmds.data.slice(2 * k, 2 * k + 2);
+      if (parseInt(c, 16) & 0x80) throw new Error("ur-allow-revert");
+      commands.push(c);
+    }
+    return { commands: commands, inputs: inputs };
+  }
+  // V3_SWAP_EXACT_IN(address recipient, uint256 amountIn, uint256 amountOutMin, bytes path, bool payerIsUser)
+  function decodeV3ExactIn(inp) {
+    var r = new Reader(inp);
+    var recipient = r.addr(0), amountIn = r.uint(32), minOut = r.uint(64), pOff = r.off(96), payer = r.uint(128);
+    if (payer !== 0n) throw new Error("v3-layout");
+    var pb, extra;
+    if (pOff === 160) { pb = r.bytes(pOff); if (pb.end * 2 !== inp.length) throw new Error("v3-trailing"); }
+    else if (pOff === 192) {
+      // Newer router builds append an extra bytes argument; it must be empty.
+      var xOff = r.off(160);
+      pb = r.bytes(pOff);
+      if (xOff !== pb.end) throw new Error("v3-layout");
+      extra = r.bytes(xOff);
+      if (extra.data.length !== 0 || extra.end * 2 !== inp.length) throw new Error("v3-trailing");
+    } else throw new Error("v3-layout");
+    var p = pb.data;
+    if (p.length < 86 || (p.length - 40) % 46 !== 0) throw new Error("v3-path");
+    var tokens = [p.slice(0, 40)];
+    for (var k = 40; k < p.length; k += 46) tokens.push(p.slice(k + 6, k + 46));
+    return { recipient: recipient, amountIn: amountIn, minOut: minOut, tokens: tokens };
+  }
+  // SWEEP(address token, address recipient, uint256 amountMin)
+  function decodeSweep(inp) {
+    if (inp.length !== 192) throw new Error("sweep-layout");
+    var r = new Reader(inp);
+    return { token: r.addr(0), recipient: r.addr(32), min: r.uint(64) };
+  }
+  // V4_SWAP input = abi.encode(bytes actions, bytes[] params)
+  function decodeV4(inp) {
+    var r = new Reader(inp);
+    if (r.off(0) !== 64) throw new Error("v4-layout");
+    var acts = r.bytes(64);
+    if (r.off(32) !== 64 + paddedLen(acts.data.length / 2)) throw new Error("v4-layout");
+    var pAt = r.off(32), n = Number(r.uint(pAt));
+    if (n < 1 || n > 4 || acts.data.length / 2 !== n) throw new Error("v4-count");
+    var params = [], end = 0, arr = pAt + 32;
+    for (var i = 0; i < n; i++) {
+      var b = r.bytes(arr + r.off(arr + 32 * i));
+      params.push(b.data);
+      if (b.end > end) end = b.end;
+    }
+    if (end * 2 !== inp.length) throw new Error("v4-trailing");
+    var actions = [];
+    for (var k = 0; k < n; k++) actions.push(acts.data.slice(2 * k, 2 * k + 2));
+    return { actions: actions, params: params };
+  }
+  // SETTLE(Currency currency, uint256 amount, bool payerIsUser)
+  function decodeSettle(p) {
+    if (p.length !== 192) throw new Error("settle-layout");
+    var r = new Reader(p), payer = r.uint(64);
+    if (payer !== 0n) throw new Error("settle-payer");
+    return { currency: r.addr(0), amount: r.uint(32) };
+  }
+  // TAKE(Currency currency, address recipient, uint256 amount)
+  function decodeTake(p) {
+    if (p.length !== 192) throw new Error("take-layout");
+    var r = new Reader(p);
+    return { currency: r.addr(0), recipient: r.addr(32), amount: r.uint(64) };
+  }
+  // SWAP_EXACT_IN(ExactInputParams) ; ExactInputParams = (Currency currencyIn, PathKey[] path,
+  //   uint256[] minHopPriceX36, uint128 amountIn, uint128 amountOutMinimum)
+  // PathKey = (Currency intermediateCurrency, uint256 fee, int24 tickSpacing, address hooks, bytes hookData)
+  function decodeV4ExactIn(p) {
+    var r = new Reader(p);
+    if (r.off(0) !== 32) throw new Error("v4swap-layout");
+    var s = 32, currencyIn = r.addr(s), pathOff = r.off(s + 32), hopOff = r.off(s + 64);
+    var amountIn = r.uint(s + 96), minOut = r.uint(s + 128);
+    if (amountIn > UINT128_MAX || minOut > UINT128_MAX) throw new Error("v4swap-uint128");
+    if (pathOff !== 160) throw new Error("v4swap-layout");
+    var pAt = s + pathOff, n = Number(r.uint(pAt));
+    if (n < 1 || n > 4) throw new Error("v4swap-path");
+    var arr = pAt + 32, path = [];
+    for (var i = 0; i < n; i++) {
+      var e = arr + r.off(arr + 32 * i);
+      var cur = r.addr(e), hooks = r.addr(e + 96), hdOff = r.off(e + 128);
+      var hd = r.bytes(e + hdOff);
+      if (hd.data.length !== 0) throw new Error("v4swap-hookdata");
+      if (!KNOWN_V4_HOOKS[hooks]) throw new Error("v4swap-hook");
+      path.push(cur);
+    }
+    if (hopOff < pathOff + 32) throw new Error("v4swap-layout");
+    var hops = Number(r.uint(s + hopOff));
+    if (hops !== 0 && hops !== n) throw new Error("v4swap-hops");
+    var endAt = s + hopOff + 32 + 32 * hops;
+    if (endAt * 2 !== p.length) throw new Error("v4swap-trailing");
+    return { currencyIn: currencyIn, path: path, amountIn: amountIn, minOut: minOut };
+  }
+  // A V4 swap block: SETTLE, SWAP_EXACT_IN, TAKE in either order (SETTLE before or after the swap),
+  // with the swap paying for its input from the router's own balance (payerIsUser = false).
+  function v4Block(v4) {
+    var a = v4.actions.join("");
+    var settle, swap, take;
+    if (a === "0b070e") { settle = decodeSettle(v4.params[0]); swap = decodeV4ExactIn(v4.params[1]); take = decodeTake(v4.params[2]); }
+    else if (a === "070b0e") { swap = decodeV4ExactIn(v4.params[0]); settle = decodeSettle(v4.params[1]); take = decodeTake(v4.params[2]); }
+    else throw new Error("v4-actions");
+    if (settle.currency !== swap.currencyIn) throw new Error("v4-settle-currency");
+    return { settle: settle, swap: swap, take: take, out: swap.path[swap.path.length - 1] };
+  }
+
+  // Origin-chain Uniswap swap: the SwapProxy sends the entered swap token to the router, and the
+  // router must swap it into the bridged token and deliver that to the SwapProxy.
+  // Returns null when safe, otherwise a reason.
+  function decodeUniswapOriginSwap(router, x, swapToken, bridgeIn, minExpected) {
+    var ur = decodeUniversalRouter(router);
+    var cmds = ur.commands.join(""), ins = ur.inputs, P = SWAP_PROXY;
+    function v3(i) { return decodeV3ExactIn(ins[i]); }
+    function spendsAll(v) { return v === CONTRACT_BALANCE; }
+    if (cmds === "00") {
+      var a = v3(0);
+      if (a.recipient !== P) return "uni-recipient";
+      if (!spendsAll(a.amountIn)) return "uni-amount";
+      if (a.tokens[0] !== swapToken || a.tokens[a.tokens.length - 1] !== bridgeIn) return "uni-path";
+      if (a.minOut < minExpected) return "uni-min";
+      return null;
+    }
+    if (cmds === "10") {
+      var b = v4Block(decodeV4(ins[0]));
+      if (!spendsAll(b.settle.amount)) return "uni-amount";
+      if (b.swap.currencyIn !== swapToken || b.out !== bridgeIn) return "uni-path";
+      if (b.swap.amountIn !== 0n) return "uni-amount";
+      if (b.take.currency !== bridgeIn || b.take.recipient !== P || b.take.amount !== 0n) return "uni-recipient";
+      if (b.swap.minOut < minExpected) return "uni-min";
+      return null;
+    }
+    if (cmds === "0010") {
+      var c = v3(0), d = v4Block(decodeV4(ins[1]));
+      if (c.recipient !== ADDR_THIS || !spendsAll(c.amountIn)) return "uni-recipient";
+      if (c.tokens[0] !== swapToken) return "uni-path";
+      var mid = c.tokens[c.tokens.length - 1];
+      if (!spendsAll(d.settle.amount) || d.swap.currencyIn !== mid || d.swap.amountIn !== 0n) return "uni-path";
+      if (d.out !== bridgeIn) return "uni-path";
+      if (d.take.currency !== bridgeIn || d.take.recipient !== P || d.take.amount !== 0n) return "uni-recipient";
+      if (d.swap.minOut < minExpected) return "uni-min";
+      return null;
+    }
+    if (cmds === "001004") {
+      var e3 = v3(0), f = v4Block(decodeV4(ins[1])), sw = decodeSweep(ins[2]);
+      if (e3.recipient !== ADDR_THIS) return "uni-recipient";
+      if (e3.amountIn === 0n || e3.amountIn > BigInt(x.amountRaw)) return "uni-amount";
+      if (e3.tokens[0] !== swapToken || e3.tokens[e3.tokens.length - 1] !== bridgeIn) return "uni-path";
+      if (f.settle.currency !== swapToken || !spendsAll(f.settle.amount) || f.swap.amountIn !== 0n) return "uni-path";
+      if (f.out !== bridgeIn) return "uni-path";
+      if (f.take.currency !== bridgeIn || f.take.recipient !== ADDR_THIS || f.take.amount !== 0n) return "uni-recipient";
+      if (sw.token !== bridgeIn || sw.recipient !== P) return "uni-recipient";
+      if (sw.min < minExpected) return "uni-min";
+      return null;
+    }
+    return "uni-commands";
+  }
+
+  // Destination-chain Uniswap swap: the handler sends the bridged token to the router. The router
+  // must swap all of it (exact amount or its whole balance) and deliver the output to the handler.
+  // bridged: token the handler received on the destination chain. outTok: wrapped native (native ETH
+  // output) or the destination token. bridgedAmount: outputAmount of the bridge deposit.
+  // Returns { minOut } when safe, otherwise { why }.
+  function decodeUniswapDestSwap(router, bridged, outTok, bridgedAmount) {
+    var ur = decodeUniversalRouter(router);
+    var cmds = ur.commands.join(""), ins = ur.inputs, H = "0f7ae28de1c8532170ad4ee566b5801485c13a0e";
+    function spendsBridged(v) { return v === bridgedAmount || v === CONTRACT_BALANCE; }
+    if (cmds === "00") {
+      var a = decodeV3ExactIn(ins[0]);
+      if (a.recipient !== H) return { why: "dst-recipient" };
+      if (!spendsBridged(a.amountIn)) return { why: "dst-amount" };
+      if (a.tokens[0] !== bridged || a.tokens[a.tokens.length - 1] !== outTok) return { why: "dst-path" };
+      if (a.minOut <= 0n) return { why: "dst-min" };
+      return { minOut: a.minOut };
+    }
+    return { why: "dst-commands" };
+  }
+
+  // Destination instructions for routes that swap on the destination chain through the Uniswap router.
+  // Expected: bridged token drained from the handler to the pinned router, the router swap, optional
+  // unwrap of the wrapped native token, the 0.25% fee to the fee recipient, the rest drained to the
+  // connected wallet, and the Across event.
+  function checkDestSwapInstructions(ins, x, bridged, outAmt) {
+    var H = bare(x.dst.handler), FEE = bare(FEE_RECIPIENT), user = bare(x.user), E = bare(x.dst.emitter);
+    var ur = UNI_UR[x.dst.id];
+    if (!ur) return { why: "dst-chain" };
+    if (ins.fallback !== user) return { why: "dst-fallback" };
+    var cs = ins.calls;
+    if (cs.length !== (x.nativeOut ? 7 : 6)) return { why: "dst-calls" };
+    function isDrain(c, token, to) {
+      return c.target === H && c.value === 0n && c.data.length === 8 + 128 && c.data.slice(0, 8) === "ef8738d3" &&
+        /^0{24}/.test(c.data.slice(8, 8 + 24)) && c.data.slice(8 + 24, 8 + 64) === token &&
+        /^0{24}/.test(c.data.slice(8 + 64, 8 + 64 + 24)) && c.data.slice(8 + 64 + 24, 8 + 128) === to;
+    }
+    var outTok = x.nativeOut ? bare(x.dst.weth) : bare(x.dstToken);
+    if (x.nativeOut && !x.dst.weth) return { why: "native-out" };
+    if (!isDrain(cs[0], bridged, ur)) return { why: "dst-drain-to-router" };
+    var u = cs[1];
+    if (!(u.target === ur && u.value === 0n)) return { why: "dst-router" };
+    var sw = decodeUniswapDestSwap(u.data, bridged, outTok, outAmt);
+    if (sw.why) return sw;
+    var i = 2;
+    if (x.nativeOut) {
+      var w = cs[2];
+      if (!(w.target === H && w.value === 0n && w.data === expectedUnwrap(outTok))) return { why: "unwrap" };
+      i = 3;
+    }
+    var fee = sw.minOut * FEE_BPS / 10000n;
+    var f = cs[i];
+    if (x.nativeOut) {
+      if (!(f.target === FEE && f.data === "" && f.value === fee)) return { why: "fee" };
+    } else {
+      if (!(f.target === outTok && f.value === 0n && f.data.length === 8 + 128 && f.data.slice(0, 8) === "a9059cbb" &&
+        /^0{24}/.test(f.data.slice(8, 8 + 24)) && f.data.slice(8 + 24, 8 + 64) === FEE && BigInt("0x" + f.data.slice(8 + 64, 8 + 128)) === fee)) return { why: "fee" };
+    }
+    if (!isDrain(cs[i + 1], x.nativeOut ? "0".repeat(40) : outTok, user)) return { why: "drain" };
+    if (!isDrain(cs[i + 2], bridged, user)) return { why: "drain-bridged" };
+    var e = cs[i + 3];
+    if (!(e.target === E && e.value === 0n && e.data.slice(0, 8) === "d836083e")) return { why: "emit" };
+    return { minOut: sw.minOut, fee: fee };
+  }
+
+  // Across deposit (depositV3 / depositNative) whose destination handler swaps the bridged token
+  // through the Uniswap router before paying the user.
+  function guardDestinationSwap(tx, x) {
+    try {
+      var raw = lc(tx.data);
+      if (!/^0x[0-9a-f]*$/.test(raw) || raw.length % 2 !== 0) return { ok: false, why: "hex" };
+      var sel = raw.slice(0, 10), body = raw.slice(10);
+      if (body.slice(-6) !== SUFFIX) return { ok: false, why: "suffix" };
+      body = body.slice(0, -6);
+      var r = new Reader(body);
+      var amount = BigInt(x.amountRaw), value = BigInt(tx.value || "0");
+      var user = bare(x.user), to = lc(tx.to);
+      var depositor, recipient, inputToken, inputAmount, outputToken, outputAmount, dstChain, msgAt, headEnd;
+      if (sel === "0xad5425c6") {
+        if (x.nativeIn) return { ok: false, why: "selector" };
+        if (to !== lc(x.src.spoke)) return { ok: false, why: "target" };
+        if (value !== 0n) return { ok: false, why: "value" };
+        depositor = r.b32addr(0); recipient = r.b32addr(32); inputToken = r.b32addr(64); outputToken = r.word(96);
+        inputAmount = r.uint(128); outputAmount = r.uint(160); dstChain = r.uint(192);
+        msgAt = r.off(352); headEnd = 384;
+      } else if (sel === "0x609ea081") {
+        if (!x.nativeIn) return { ok: false, why: "selector" };
+        if (to !== PERIPHERY) return { ok: false, why: "target" };
+        if (value !== amount) return { ok: false, why: "value" };
+        if (r.addr(0) !== lc(x.src.spoke).slice(2)) return { ok: false, why: "spokepool" };
+        depositor = r.addr(32); recipient = r.b32addr(64); inputToken = r.addr(96);
+        inputAmount = r.uint(128); outputToken = r.word(160); outputAmount = r.uint(192); dstChain = r.uint(224);
+        msgAt = r.off(384); headEnd = 416;
+      } else return { ok: false, why: "selector" };
+      if (msgAt !== headEnd) return { ok: false, why: "layout" };
+      if (depositor !== user) return { ok: false, why: "depositor" };
+      if (recipient !== bare(x.dst.handler)) return { ok: false, why: "recipient" };
+      if (inputAmount !== amount) return { ok: false, why: "amount" };
+      if (dstChain !== BigInt(x.dst.id)) return { ok: false, why: "dst-chain" };
+      if (x.nativeIn) { if (inputToken !== bare(x.src.weth)) return { ok: false, why: "asset" }; }
+      else if (inputToken !== bare(x.srcToken)) return { ok: false, why: "asset" };
+      // The bridged asset must be the origin asset's bridge representation on the destination chain.
+      var bridged = x.dst.bridge && x.dst.bridge[x.fromToken] ? bare(x.dst.bridge[x.fromToken]) : null;
+      if (!bridged) return { ok: false, why: "bridge-in" };
+      if (!/^0{24}/.test(outputToken) || outputToken.slice(24) !== bridged) return { ok: false, why: "asset-out" };
+      var finalTok = x.nativeOut ? bare(x.dst.weth) : bare(x.dstToken);
+      if (bridged === finalTok) return { ok: false, why: "no-swap" };
+      var scaledIn = scale(amount, x.srcDec, x.srcDec);
+      if (outputAmount <= 0n) return { ok: false, why: "output-amount" };
+      var mb = r.bytes(msgAt);
+      if (mb.end * 2 !== body.length) return { ok: false, why: "trailing" };
+      var ins = decodeInstructions(mb.data);
+      var c = checkDestSwapInstructions(ins, x, bridged, outputAmount);
+      if (c.why) return { ok: false, why: c.why };
+      return { ok: true, outputAmount: c.minOut, fee: c.fee, destSwap: true };
+    } catch (e) { return { ok: false, why: "decode" }; }
+  }
+
   // Destination instructions for cross-asset routes: same payout checks as the same-asset guard,
   // plus one optional extra trailing Across event call (Across adds a second emit for swap routes).
   function checkInstructionsX(ins, x) {
@@ -371,7 +684,9 @@
       if (swapToken !== wantSwap) return { ok: false, why: "swap-token" };
       if (x.nativeIn ? value !== amount : value !== 0n) return { ok: false, why: "value" };
       if (swapAmount !== amount) return { ok: false, why: "amount" };
-      if (transferType !== 0n) return { ok: false, why: "transfer-type" };
+      // 0 = Approval (0x, LI.FI); 1 = Transfer, used when the exchange is the Uniswap Universal Router.
+      if (UNI_UR[x.src.id] && exchange === UNI_UR[x.src.id]) { if (transferType !== 1n) return { ok: false, why: "transfer-type" }; }
+      else if (transferType !== 0n) return { ok: false, why: "transfer-type" };
       if (propAdj > 1n) return { ok: false, why: "prop" };
       if (nonce !== 0n) return { ok: false, why: "nonce" };
       if (spoke !== bare(x.src.spoke)) return { ok: false, why: "spokepool" };
@@ -399,6 +714,7 @@
       if (rb.end * 2 !== body.length) return { ok: false, why: "trailing" };
       if (exchange === ZEROX_ALLOWANCE_HOLDER) why = decodeZeroExSwap(rb.data, x, swapToken, bridgeIn, minExpected);
       else if (exchange === LIFI_DIAMOND) why = decodeLifiSwap(rb.data, x, swapToken, bridgeIn, minExpected);
+      else if (UNI_UR[x.src.id] && exchange === UNI_UR[x.src.id]) why = decodeUniswapOriginSwap(rb.data, x, swapToken, bridgeIn, minExpected);
       else return { ok: false, why: "exchange" };
       if (why) return { ok: false, why: why };
       return { ok: true, outputAmount: outputAmount, fee: outputAmount * FEE_BPS / 10000n, swap: true };
@@ -406,7 +722,14 @@
   }
 
   function isCrossAsset(q) { return q.fromToken !== q.toToken; }
-  function guardRoute(tx, x, q) { return isCrossAsset(q) ? guardSwapAndBridge(tx, x) : guardAcross(tx, x); }
+  function guardRoute(tx, x, q) {
+    if (!isCrossAsset(q)) return guardAcross(tx, x);
+    var sel = lc(tx.data).slice(0, 10);
+    // Destination-side swap: a plain Across deposit whose handler swaps on the destination chain.
+    if (sel === "0xad5425c6" || sel === "0x609ea081") return guardDestinationSwap(tx, x);
+    return guardSwapAndBridge(tx, x);
+  }
+  function isOriginSwapTx(tx) { return lc(tx.data).slice(0, 10) === "0x110560ad"; }
 
   // Approval guard: approve(spender, amount) on the input token, spender = pinned SpokePool, amount = entered amount (or 0 to reset).
   function guardApproval(p, x, allowedZero) {
@@ -434,7 +757,7 @@
     var j = await r.json().catch(function () { return {}; });
     if (r.status === 429) throw new Error("The bridge quote service is busy. Please try again in a few minutes.");
     if (!r.ok || !j.swapTx) throw new Error(m.noRoute + (j.message ? " (" + String(j.message).slice(0, 120) + ")" : ""));
-    if (j.crossSwapType !== (isCrossAsset(q) ? "anyToBridgeable" : "bridgeableToBridgeable")) throw new Error(m.noRoute);
+    if (isCrossAsset(q) ? (j.crossSwapType !== "anyToBridgeable" && j.crossSwapType !== "bridgeableToAny") : j.crossSwapType !== "bridgeableToBridgeable") throw new Error(m.noRoute);
     if (String(j.inputAmount) !== q.amountRaw.toString()) throw new Error(m.badTarget);
     if (Number(j.swapTx.chainId) !== src.id) throw new Error(m.badTarget);
     if (lc(j.inputToken.address) !== lc(src.tokens[q.fromToken][0]) || lc(j.outputToken.address) !== lc(dst.tokens[q.toToken][0])) throw new Error(m.badTarget);
@@ -529,7 +852,7 @@
     btn.disabled = true;
     try {
       var q = last.q, x = buildExpect(q, account);
-      x.spender = isCrossAsset(q) ? PERIPHERY : x.src.spoke;
+      x.spender = isCrossAsset(q) && isOriginSwapTx(j.swapTx) ? PERIPHERY : x.src.spoke;
       await ensureChain(p, x.src.id);
       // Fresh quote right before signing, decoded and checked by the guard.
       var j = await getQuote(q, account);
@@ -570,5 +893,5 @@
     try { var p0 = provider(); if (p0 && p0.on) p0.on("accountsChanged", function (a) { account = a && a[0] ? String(a[0]) : null; showWallet(); reset(); }); } catch (e) {}
     (async function () { var p = provider(); if (!p) return; try { var a = await p.request({ method: "eth_accounts" }); account = a && a[0] ? String(a[0]) : null; showWallet(); } catch (e) {} })();
   }
-  if (typeof module !== "undefined" && module.exports) module.exports = { guardSwapAndBridge: guardSwapAndBridge, guardRoute: guardRoute, guardAcross: guardAcross, guardApproval: guardApproval, CHAINS: CHAINS, buildExpect: buildExpect };
+  if (typeof module !== "undefined" && module.exports) module.exports = { guardDestinationSwap: guardDestinationSwap, guardSwapAndBridge: guardSwapAndBridge, guardRoute: guardRoute, guardAcross: guardAcross, guardApproval: guardApproval, CHAINS: CHAINS, buildExpect: buildExpect };
 })();
