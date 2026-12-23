@@ -10,16 +10,26 @@
     optimism: { name: "Optimism", tokens: { USDC: 6, USDT: 6 } },
     ethereum: { name: "Ethereum", tokens: { USDC: 6, USDT: 6 } },
     bnb: { name: "BNB Chain", tokens: { USDC: 18, USDT: 18 } },
-    avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } }
+    avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } },
+    solana: { solana: true, name: "Solana", tokens: { USDC: 6, SOL: 9 } }
   };
   var STYLE = "display:inline-block;padding:12px 20px;border-radius:12px;background:#7c5cff;color:#ffffff;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none";
   var $ = function (id) { return document.getElementById(id); };
   // Messages: English by default; a localized page sets window.SR_BUTTON_I18N before the user acts.
-  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", tip: "Tip with stablecoins", pay: "Pay with stablecoins", ok_any: "The customer chooses the amount. You receive 99.75% of what the customer sends.", ok_fixed: "Customer pays {a} {t} on {c}. You receive 99.75% of it.", copied: "Copied", copy: "Copy HTML" };
+  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_sol: "Enter a valid Solana wallet address.", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", tip: "Tip with stablecoins", pay: "Pay with stablecoins", ok_any: "The customer chooses the amount. You receive 99.75% of what the customer sends.", ok_fixed: "Customer pays {a} {t} on {c}. You receive 99.75% of it.", copied: "Copied", copy: "Copy HTML" };
   function T(k, v) { var d = window.SR_BUTTON_I18N || {}, m = (typeof d[k] === "string" ? d[k] : EN[k]); v = v || {}; return m.replace(/\{(a|t|c)\}/g, function (_, n) { return v[n]; }); }
   // Works from /pay/button/ and from localized /pay/button/<lang>/.
   var CHECKOUT = new URL(location.pathname.indexOf("/pay/button/") >= 0 ? location.pathname.split("/pay/button/")[0] + "/pay/" : "../", location.href);
   function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || "") && !/^0x0{40}$/i.test(a); }
+  // Solana address: base58 of exactly 32 bytes (case-sensitive, never lowercased).
+  function isSolAddr(a) {
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || "")) return false;
+    var A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", n = 0n;
+    for (var i = 0; i < a.length; i++) n = n * 58n + BigInt(A.indexOf(a[i]));
+    var bytes = 0; while (n > 0n) { bytes++; n >>= 8n; }
+    var lead = 0; while (lead < a.length && a[lead] === "1") lead++;
+    return lead + bytes === 32 && a !== "11111111111111111111111111111111";
+  }
   function validAmount(amount, dec) {
     var s = String(amount || "").trim().replace(",", ".");
     if (!/^\d*(\.\d*)?$/.test(s) || !/\d/.test(s)) return null;
@@ -46,14 +56,15 @@
 
   $("b-make").addEventListener("click", function () {
     var to = $("b-to").value.trim(), cn = $("b-chain").value, tk = $("b-token").value, c = CHAINS[cn];
-    if (!isAddr(to)) return status(T("bad_addr"), true);
+    var sol = !!(c && c.solana);
+    if (sol ? !isSolAddr(to) : !isAddr(to)) return status(sol ? T("bad_sol") : T("bad_addr"), true);
     if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("b-any").checked, amount = "any";
     if (!any) {
       amount = validAmount($("b-amt").value, c.tokens[tk]);
       if (!amount) return status(T("bad_amt"), true);
     }
-    var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: amount });
+    var q = new URLSearchParams({ to: sol ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("b-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
     var url = new URL("?" + q.toString(), CHECKOUT).href;
