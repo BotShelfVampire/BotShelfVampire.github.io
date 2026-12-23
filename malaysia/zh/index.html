@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>马来西亚加密货币兑换：任何金额，无需 KYC | SwapRoute</title>
+  <meta name="description" content="面向马来西亚用户的非托管加密货币兑换。小额或大额，同链或跨链。无需账户，无需 KYC。您在自己的钱包中签名。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/malaysia/zh/">
+  <link rel="alternate" hreflang="ms" href="https://botshelfvampire.github.io/malaysia/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/malaysia/en/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/malaysia/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/malaysia/">
+  <meta property="og:title" content="马来西亚加密货币兑换：任何金额，无需 KYC | SwapRoute">
+  <meta property="og:description" content="面向马来西亚用户的非托管加密货币兑换。小额或大额，同链或跨链。无需账户，无需 KYC。您在自己的钱包中签名。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/malaysia/zh/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../">SwapRoute 首页</a></nav>
+  <div class="langs"><a href="../../malaysia/" lang="ms">Bahasa Melayu</a><a href="../../malaysia/en/" lang="en">English</a><a href="../../malaysia/zh/" lang="zh-Hans" aria-current="page">中文</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>来自马来西亚的加密货币兑换，任何金额，无需 KYC</h1>
+    <p class="lead">SwapRoute 让您无需账户或身份验证即可在同链或跨链兑换，小额和大额都适用。设置兑换，点击一次“兑换”，在确认界面核对报价，然后在您自己的钱包中签名。</p>
+    <ul class="points"><li>无需账户，无需 KYC。</li><li>确认界面显示预计收到的数量、最少收到的数量、含手续费的价格影响以及 0.25% 手续费。</li><li>您在自己的钱包中签名。SwapRoute 绝不托管您的资金。兑换后的资金会进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费收款地址。</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">兑换</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">数量</label><div class="leg-sel"><select id="sw-fc" aria-label="源链"></select><select id="sw-ft" aria-label="源代币"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>预计收到</label><div class="leg-sel"><select id="sw-tc" aria-label="目标链"></select><select id="sw-tt" aria-label="目标代币"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">兑换</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">您在自己的钱包中签名。SwapRoute 绝不托管您的资金。兑换后的资金会进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费收款地址。</p>
+    <p class="note">报价来自 LI.FI 公共 API，签名前可能发生变化。授权前请务必在钱包中核对交易内容。Solana 路由在此仅提供报价；如需签名 Solana 兑换，请使用 SwapRoute MCP 生成的未签名交易配合您的 Solana 钱包。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>实时报价</h2>
+  <p class="sub">针对兑换面板中的数量，来自 LI.FI 公共 API 的只读报价。报价会随市场变化。加载本页不会进行任何签名。</p>
+  <table class="kv live"><tbody>
+    <tr><td>支付</td><td id="lq-send">-</td></tr>
+    <tr><td>预计收到</td><td id="lq-recv">-</td></tr>
+    <tr><td>最少收到</td><td id="lq-min">-</td></tr>
+    <tr><td>价格影响（含手续费）</td><td id="lq-impact">-</td></tr>
+    <tr><td>路由手续费（0.25%）</td><td id="lq-fee">-</td></tr>
+    <tr><td>路由</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">正在加载实时报价…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">确认兑换</h2>
+    <div class="crow big"><span>支付</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>预计收到</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>您的收款钱包</span><span id="cf-recvto" class="mono" data-none="尚未连接"></span></div>
+      <div class="crow"><span>路由</span><span id="cf-route"></span></div>
+      <div class="crow"><span>最少收到</span><span id="cf-min"></span></div>
+      <div class="crow"><span>价格影响（含手续费）</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>最大滑点</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>路由手续费（0.25%）</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>手续费收款地址</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>网络费用（预估）</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">确认后会打开您的钱包。在钱包中批准之前不会进行签名。</p>
+    <p class="custody" id="cf-custody">您在自己的钱包中签名。SwapRoute 绝不托管您的资金。兑换后的资金会进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费收款地址。</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">返回</button><button class="btn primary" id="cf-confirm" type="button">确认兑换</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../">SwapRoute 首页</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>

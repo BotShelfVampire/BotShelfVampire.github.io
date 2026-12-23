@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Swap crypto aux Seychelles : tous montants, sans KYC | SwapRoute</title>
+  <meta name="description" content="Swaps crypto non dépositaires pour les utilisateurs des Seychelles. Petits ou gros montants, sur une chaîne ou entre chaînes. Sans compte, sans KYC. Vous signez dans votre propre portefeuille.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/seychelles/fr/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/seychelles/">
+  <link rel="alternate" hreflang="fr" href="https://botshelfvampire.github.io/seychelles/fr/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/seychelles/">
+  <meta property="og:title" content="Swap crypto aux Seychelles : tous montants, sans KYC | SwapRoute">
+  <meta property="og:description" content="Swaps crypto non dépositaires pour les utilisateurs des Seychelles. Petits ou gros montants, sur une chaîne ou entre chaînes. Sans compte, sans KYC. Vous signez dans votre propre portefeuille.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/seychelles/fr/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../">Accueil SwapRoute</a></nav>
+  <div class="langs"><a href="../../seychelles/" lang="en">English</a><a href="../../seychelles/fr/" lang="fr" aria-current="page">Français</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Swaps crypto aux Seychelles : tous montants, sans KYC</h1>
+    <p class="lead">SwapRoute vous permet de faire un swap sur une chaîne ou entre chaînes sans compte ni vérification d'identité. Il convient aux petits comme aux gros montants. Réglez le swap, cliquez une fois sur Swap, vérifiez le cours sur l'écran de confirmation, puis signez dans votre propre portefeuille.</p>
+    <ul class="points"><li>Sans compte et sans KYC.</li><li>L'écran de confirmation affiche le montant estimé, le minimum reçu, l'impact sur le prix frais inclus et les frais de 0,25 %.</li><li>Vous signez dans votre propre portefeuille. SwapRoute ne détient jamais vos fonds. Les fonds échangés arrivent dans votre propre portefeuille. Seuls les frais annoncés de 0,25 % vont au destinataire des frais.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>Cours en direct</h2>
+  <p class="sub">Cours en lecture seule provenant de l'API publique de LI.FI pour le montant du panneau de swap. Il varie avec le marché. Le chargement de cette page ne signe rien.</p>
+  <table class="kv live"><tbody>
+    <tr><td>Vous payez</td><td id="lq-send">-</td></tr>
+    <tr><td>Montant estimé reçu</td><td id="lq-recv">-</td></tr>
+    <tr><td>Minimum reçu</td><td id="lq-min">-</td></tr>
+    <tr><td>Impact sur le prix (frais inclus)</td><td id="lq-impact">-</td></tr>
+    <tr><td>Frais de route (0,25 %)</td><td id="lq-fee">-</td></tr>
+    <tr><td>Route</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">Chargement du cours…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Not connected yet"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Price impact (incl. fees)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Max slippage</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="custody" id="cf-custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../">Accueil SwapRoute</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>

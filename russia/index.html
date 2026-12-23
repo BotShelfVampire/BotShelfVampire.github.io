@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Обмен криптовалюты в России: любая сумма, без KYC | SwapRoute</title>
+  <meta name="description" content="Некастодиальный обмен криптовалюты для пользователей из России. Малые и крупные суммы, в одной сети или между сетями. Без аккаунта и без KYC. Вы подписываете в своём кошельке.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/russia/">
+  <link rel="alternate" hreflang="ru" href="https://botshelfvampire.github.io/russia/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/russia/">
+  <meta property="og:title" content="Обмен криптовалюты в России: любая сумма, без KYC | SwapRoute">
+  <meta property="og:description" content="Некастодиальный обмен криптовалюты для пользователей из России. Малые и крупные суммы, в одной сети или между сетями. Без аккаунта и без KYC. Вы подписываете в своём кошельке.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/russia/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../">Главная SwapRoute</a></nav>
+  <div class="langs"><a href="../russia/" lang="ru" aria-current="page">Русский</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Обмен криптовалюты в России: любая сумма, без KYC</h1>
+    <p class="lead">SwapRoute позволяет обменивать в одной сети или между сетями без аккаунта и проверки личности. Подходит для малых и крупных сумм. Настройте обмен, один раз нажмите «Своп», проверьте котировку на экране подтверждения и подпишите в своём кошельке.</p>
+    <ul class="points"><li>Без аккаунта и без KYC.</li><li>На экране подтверждения показаны ожидаемая сумма, минимальная сумма к получению, влияние на цену с учётом комиссий и комиссия 0,25%.</li><li>Вы подписываете в своём кошельке. SwapRoute никогда не хранит ваши средства. Обменянные средства поступают в ваш собственный кошелёк. На адрес комиссии уходит только указанная комиссия 0,25%.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>Текущая котировка</h2>
+  <p class="sub">Котировка только для чтения из публичного API LI.FI для суммы в панели обмена. Она меняется вместе с рынком. Загрузка этой страницы ничего не подписывает.</p>
+  <table class="kv live"><tbody>
+    <tr><td>Вы платите</td><td id="lq-send">-</td></tr>
+    <tr><td>Ожидаете получить</td><td id="lq-recv">-</td></tr>
+    <tr><td>Минимум к получению</td><td id="lq-min">-</td></tr>
+    <tr><td>Влияние на цену (с комиссиями)</td><td id="lq-impact">-</td></tr>
+    <tr><td>Комиссия маршрута (0,25%)</td><td id="lq-fee">-</td></tr>
+    <tr><td>Маршрут</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">Загрузка котировки…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Not connected yet"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Price impact (incl. fees)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Max slippage</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="custody" id="cf-custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../">Главная SwapRoute</a></div></footer>
+<script src="../swap.js" defer></script>
+</body>
+</html>

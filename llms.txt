@@ -13,3 +13,7 @@ Non-custodial, open-source (MIT) crypto tools. Transactions are built unsigned a
 - [DexFeeCheck](https://botshelfvampire.github.io/dexfeecheck/): Solana trading app fee comparison.
 - [Chain Intel x402](https://chain-intel-x402.netlify.app): pay-per-call on-chain intelligence API (x402, USDC).
 - [SurfaceFix](https://botshelfvampire.github.io/surfacefix/): diagnostic reports for DeFi protocols.
+
+## Regions
+
+Regional swap pages: https://botshelfvampire.github.io/regions/
