@@ -120,6 +120,19 @@
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
       "note": "DEX pool fees and price impact are inside the quoted rate; network fees are separate. The 0.25% fee is one plain TON transfer sent by the user's wallet in the same transaction as the STON.fi swap, paid directly to the fee recipient's TON address. Emulated: fee recipient credited 25000000 nanotons on 10 TON to USDT."
+    },
+    {
+      "id": "btc-thorchain",
+      "url": "https://botshelfvampire.github.io/btc/",
+      "provider": "THORChain",
+      "chains": [
+        "bitcoin"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "the BTC paid (taken out before the swap)",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "BTC to LTC. THORChain swap fees and price impact are inside the quoted rate; the Bitcoin network fee is separate. The 0.25% fee is one plain BTC output to the fee recipient's Bitcoin address in the same transaction that the user's wallet signs for the THORChain swap. The page decodes the transaction and checks every input and output before the wallet is asked to sign."
     }
   ]
 }
