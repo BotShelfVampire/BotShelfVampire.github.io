@@ -52,7 +52,7 @@
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
     <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
-    <p class="note">Same-chain swaps are also available on the <a href="same-chain/">same-chain swap page</a>. Cross-chain transfers of USDC, USDT and ETH between EVM chains are on the <a href="cross-chain/">cross-chain swap page</a>. Swaps on Sui are on the <a href="sui/">Sui swap page</a>. Swaps on Aptos are on the <a href="aptos/">Aptos swap page</a>.</p>
+    <p class="note">Same-chain swaps are also available on the <a href="same-chain/">same-chain swap page</a>. Cross-chain transfers of USDC, USDT and ETH between EVM chains are on the <a href="cross-chain/">cross-chain swap page</a>. Swaps on Sui are on the <a href="sui/">Sui swap page</a>. Swaps on Aptos are on the <a href="aptos/">Aptos swap page</a>. SOL swaps on Solana are on the <a href="solana/">Solana swap page</a>.</p>
     <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
@@ -75,6 +75,7 @@
         <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/units/">Token unit converter</a></td><td>Convert a token amount to its smallest units (wei, lamports, USDC units) or back, using the token decimals, with exact math. Common token decimals are free.</td><td class="fee">Free decimals, $0.005 per conversion</td></tr>
         <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/tx-status/">Is this transaction confirmed?</a></td><td>Paste a transaction hash and see whether it is confirmed, pending or failed, with its confirmation count, on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, Bitcoin and TRON.</td><td class="fee">Free format check, $0.005 per status</td></tr>
         <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/swap-fee/">Swap fee compare</a></td><td>Compare the SwapRoute platform fee of 0.25% with another swap fee for a given amount, and see the difference.</td><td class="fee">Free rate, $0.005 per comparison</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/pay/">SwapRoute Pay</a></td><td>Create a free stablecoin payment link. The payer opens it and pays USDC or USDT from their own wallet on Base, Arbitrum, Polygon, Optimism, Ethereum, BNB Chain or Avalanche, with no token approval. Payments go straight to the recipient.</td><td class="fee">0.25%</td></tr>
         <tr><td class="name"><a href="https://botshelfvampire.github.io/surfacefix/">SurfaceFix</a></td><td>Diagnostic reports for DeFi protocols: measured fee, routing and liquidity issues, with a fixed-price buyout of the full findings.</td><td class="fee">Fixed price per report</td></tr>
     </tbody>
   </table>
@@ -140,7 +141,7 @@
     <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
   </div>
 </div>
-<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="donate/">Donate</a> · <a href="agents/">Agents &amp; bots</a> · <a href="embed-guide/">Embed</a> · <a href="https://chain-intel-x402.netlify.app/kits">Kits</a> · <a href="https://chain-intel-x402.netlify.app/address/">Address lookup</a> · <a href="https://chain-intel-x402.netlify.app/units/">Unit converter</a> · <a href="https://chain-intel-x402.netlify.app/tx-status/">Transaction status</a> · <a href="https://chain-intel-x402.netlify.app/swap-fee/">Swap fee compare</a> · <a href="regions/">Regions</a></div></footer>
+<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="donate/">Donate</a> · <a href="agents/">Agents &amp; bots</a> · <a href="embed-guide/">Embed</a> · <a href="https://chain-intel-x402.netlify.app/kits">Kits</a> · <a href="https://chain-intel-x402.netlify.app/address/">Address lookup</a> · <a href="https://chain-intel-x402.netlify.app/units/">Unit converter</a> · <a href="https://chain-intel-x402.netlify.app/tx-status/">Transaction status</a> · <a href="https://chain-intel-x402.netlify.app/swap-fee/">Swap fee compare</a> · <a href="pay/">Payment links</a> · <a href="regions/">Regions</a></div></footer>
 <script src="swap.js" defer></script>
 <script src="tips.js" defer></script>
 </body>

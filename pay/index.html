@@ -60,7 +60,7 @@
       <button class="btn ghost" id="c-copy" type="button">Copy link</button>
       <a class="btn primary" id="c-open" href="#" target="_blank" rel="noopener">Open link</a>
     </div>
-    <p class="custody">SwapRoute Pay never holds funds. Payments go directly from the payer's wallet to your wallet in one transaction. A 0.25% fee is sent in the same transaction to the SwapRoute fee address.</p>
+    <p class="custody">SwapRoute Pay never holds funds. Payments go directly from the payer's wallet to your wallet. A 0.25% fee is sent from the payer's wallet to the SwapRoute fee address. The payer never gives a token approval to any contract.</p>
   </div>
 </div></section>
 
@@ -82,7 +82,8 @@
     </div>
     <button class="btn primary wide" id="p-pay" type="button">Pay</button>
     <p class="status" id="p-status" role="status"></p>
-    <p class="custody">You sign in your own wallet. SwapRoute Pay never holds your funds. The payment goes straight to the recipient.</p>
+    <div id="p-leftover" class="note" hidden>This wallet still has a token approval for Multicall3 left over from an earlier version of this page. Anyone can spend such an approval, so revoking it is recommended. <button class="btn ghost" id="p-revoke" type="button">Revoke approval</button></div>
+    <p class="custody">You sign in your own wallet. No token approval is requested. SwapRoute Pay never holds your funds. The payment goes straight to the recipient.</p>
   </div>
 </div></section>
 
@@ -98,7 +99,7 @@
       <div class="crow"><span>Fee (0.25%)</span><span id="cf-fee"></span></div>
       <div class="crow"><span>Fee address</span><span id="cf-feeto" class="mono"></span></div>
     </div>
-    <p class="note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="note">Confirming opens your wallet. Your wallet sends the payment to the recipient and the 0.25% fee as direct transfers. No token approval is requested.</p>
     <p class="status" id="cf-status" role="status"></p>
     <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm payment</button></div>
   </div>

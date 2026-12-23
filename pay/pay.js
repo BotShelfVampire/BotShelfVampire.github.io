@@ -1,15 +1,12 @@
 // SwapRoute Pay: non-custodial stablecoin payment links.
-// The payer signs one transaction in their own wallet: a call to Multicall3.aggregate3Value
-// holding two ERC-20 transferFrom calls (payer -> recipient, payer -> fee address).
+// The payer signs transfers in their own wallet: plain ERC-20 transfer() calls
+// (payer -> recipient, payer -> fee address). No token approval is requested.
 // Funds move directly wallet to wallet; nothing is held by this page.
 // Fee (0.25%) and fee address are fixed here and never read from the URL.
 (function () {
   "use strict";
   var FEE_RECIPIENT = "0xa22bbf67c85264e2606e133315858f9567deff8d";
   var FEE_BPS = 25n;
-  var MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11";
-  var AGG3V = "0x174dea71";
-  var TRANSFER_FROM = "0x23b872dd";
   var CHAINS = {
     base: { id: 8453, name: "Base", ex: "https://basescan.org/tx/", tokens: { USDC: ["0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", 6] } },
     arbitrum: { id: 42161, name: "Arbitrum", ex: "https://arbiscan.io/tx/", tokens: { USDC: ["0xaf88d065e77c8cc2239327c5edb3a432268e5831", 6], USDT: ["0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9", 6] } },
@@ -68,11 +65,19 @@
     navigator.clipboard.writeText($("c-link").textContent).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy link"; }, 1500); }).catch(function () {});
   });
 
+
   // ---------- checkout ----------
+  // Security design: the payer never grants a token approval. Each payment is a plain ERC-20
+  // transfer() sent by the payer's own wallet to the token contract, so the payer's wallet is the
+  // only address that can move the payer's tokens. Wallets that support EIP-5792 batching send the
+  // recipient transfer and the 0.25% fee transfer together; other wallets send them one after another.
   var qs = new URLSearchParams(location.search);
   if (!qs.has("to")) return;
   $("create").hidden = true; $("checkout").hidden = false;
-  var req = null, account = null, approved = false;
+  var req = null, account = null;
+  var MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"; // only checked for leftover approvals from an earlier version
+  var TRANSFER = "0xa9059cbb";
+  var progress = { recvDone: false, feeDone: false, recvHash: null, feeHash: null, batchId: null };
   function pstatus(msg, err) { var el = $("p-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
   function cfstatus(msg, err) { var el = $("cf-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
   (function parse() {
@@ -95,50 +100,29 @@
   function provider() { return window.ethereum && typeof window.ethereum.request === "function" ? window.ethereum : null; }
   function showWallet() { $("p-wallet").textContent = account ? short(account) : ""; }
 
-  // Encode Multicall3.aggregate3Value((address,bool,uint256,bytes)[]) with two transferFrom calls.
-  function transferFromData(from, to, amt) { return TRANSFER_FROM + pad32(from) + pad32(to) + u256(amt); }
-  function buildCalldata(payer) {
-    var s = split(req.amt);
-    var calls = [[req.token, transferFromData(payer, req.to, s.recv)], [req.token, transferFromData(payer, FEE_RECIPIENT, s.fee)]];
-    var elems = calls.map(function (c) {
-      var bytes = c[1].slice(2), len = bytes.length / 2;
-      var padded = bytes + "0".repeat((64 - (bytes.length % 64)) % 64);
-      return pad32(c[0]) + u256(0) + u256(0) + u256(128) + u256(len) + padded; // target, allowFailure=false, value=0, bytes
-    });
-    var offs = "", run = 32 * elems.length;
-    elems.forEach(function (e) { offs += u256(run); run += e.length / 2; });
-    return AGG3V + u256(32) + u256(elems.length) + offs + elems.join("");
-  }
+  function transferData(to, amt) { return TRANSFER + pad32(to) + u256(amt); }
+  function expected() { var s = split(req.amt); return [{ to: req.to, amt: s.recv }, { to: FEE_RECIPIENT, amt: s.fee }]; }
 
-  // Drain guard: decode the calldata and require exactly the two expected transfers.
-  function guard(data, value, payer) {
+  // Payment guard: a call must be a plain transfer() to the token contract, with value 0,
+  // whose recipient and amount are exactly one of the two expected payments.
+  function guardCall(call, idx) {
     try {
-      if (BigInt(value || "0") !== 0n) return false;
-      var raw = String(data).toLowerCase();
-      if (raw !== buildCalldata(payer).toLowerCase()) return false;
-      var h = raw.slice(10);
-      var w = function (i) { return BigInt("0x" + h.slice(i * 2, i * 2 + 64)); };
-      if (w(0) !== 32n) return false;
-      if (w(32) !== 2n) return false;
-      var s = split(req.amt), base = 64;
-      var exp = [[req.to, s.recv], [FEE_RECIPIENT, s.fee]];
-      for (var i = 0; i < 2; i++) {
-        var e = base + Number(w(base + i * 32)); // element offsets are relative to the first offset word
-        var target = "0x" + h.slice((e + 12) * 2, (e + 32) * 2);
-        if (target !== req.token) return false;
-        if (w(e + 32) !== 0n || w(e + 64) !== 0n) return false;
-        var b = e + Number(w(e + 96));
-        var len = Number(w(b));
-        if (len !== 100) return false;
-        var cd = h.slice((b + 32) * 2, (b + 32 + 100) * 2);
-        if (cd.slice(0, 8) !== TRANSFER_FROM.slice(2)) return false;
-        if ("0x" + cd.slice(8 + 24, 8 + 64) !== payer.toLowerCase()) return false;
-        if ("0x" + cd.slice(72 + 24, 72 + 64) !== exp[i][0].toLowerCase()) return false;
-        if (BigInt("0x" + cd.slice(136, 200)) !== exp[i][1]) return false;
-      }
+      if (!call || String(call.to).toLowerCase() !== req.token) return false;
+      if (BigInt(call.value || "0x0") !== 0n) return false;
+      var d = String(call.data).toLowerCase();
+      if (d.length !== 2 + 8 + 128) return false;
+      if (d.slice(0, 10) !== TRANSFER) return false;
+      var e = expected()[idx];
+      if ("0x" + d.slice(10 + 24, 10 + 64) !== e.to.toLowerCase()) return false;
+      if (BigInt("0x" + d.slice(74, 138)) !== e.amt) return false;
+      var s = split(req.amt);
       if (s.recv + s.fee !== req.amt) return false;
       return true;
     } catch (e) { return false; }
+  }
+  function buildCalls() {
+    var ex = expected();
+    return ex.map(function (e) { return { to: req.token, data: transferData(e.to, e.amt), value: "0x0" }; });
   }
 
   async function ensureChain(p) {
@@ -150,6 +134,70 @@
   async function readWord(p, to, data) {
     var r = await p.request({ method: "eth_call", params: [{ to: to, data: data }, "latest"] });
     return BigInt(r && r !== "0x" ? r : "0x0");
+  }
+  async function waitTx(p, hash, what) {
+    for (var i = 0; i < 160; i++) {
+      var r = await p.request({ method: "eth_getTransactionReceipt", params: [hash] });
+      if (r) { if (r.status && BigInt(r.status) === 0n) throw new Error(what + " failed on-chain."); return r; }
+      await new Promise(function (res) { setTimeout(res, 2500); });
+    }
+    throw new Error(what + " is still pending. Check your wallet before trying again.");
+  }
+  function link(hash) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash || "")) return document.createTextNode(String(hash || ""));
+    var a = document.createElement("a"); a.href = req.c.ex + hash; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = hash; return a;
+  }
+  function showDone() {
+    $("p-modal").hidden = true;
+    var el = $("p-status"); el.className = "status"; el.textContent = "Payment sent. ";
+    if (progress.recvHash) { el.appendChild(document.createTextNode("Recipient transfer: ")); el.appendChild(link(progress.recvHash)); el.appendChild(document.createTextNode(" ")); }
+    if (progress.feeHash) { el.appendChild(document.createTextNode("Fee transfer: ")); el.appendChild(link(progress.feeHash)); }
+    if (progress.batchId && !progress.recvHash) el.appendChild(document.createTextNode("Batch: " + progress.batchId));
+    $("p-pay").disabled = true; $("p-pay").textContent = "Paid";
+  }
+  function showPartial() {
+    $("p-modal").hidden = true;
+    var el = $("p-status"); el.className = "status";
+    el.textContent = "The recipient transfer was sent" + (progress.recvHash ? " (" + progress.recvHash + ")" : "") + ". The small fee transfer was not completed. Press the button to finish the fee transfer; the recipient will not be paid twice.";
+    $("p-pay").disabled = false; $("p-pay").textContent = "Finish fee transfer";
+  }
+
+  // Leftover approvals to Multicall3 from the earlier version of this page can be spent by anyone
+  // through Multicall3, so offer to revoke them. Revoking is approve(Multicall3, 0) from the payer.
+  async function checkLeftover(p, payer) {
+    var box = $("p-leftover"); if (!box) return;
+    try {
+      var al = await readWord(p, req.token, "0xdd62ed3e" + pad32(payer) + pad32(MULTICALL3));
+      box.hidden = !(al > 0n);
+    } catch (e) { box.hidden = true; }
+  }
+
+  async function atomicSupported(p, payer) {
+    try {
+      var caps = await p.request({ method: "wallet_getCapabilities", params: [payer] });
+      if (!caps || typeof caps !== "object") return false;
+      var hex = "0x" + req.c.id.toString(16), c = caps[hex] || caps["0x" + req.c.id.toString(16).padStart(2, "0")] || caps[String(req.c.id)];
+      if (!c && caps.atomic) c = caps;
+      var st = c && c.atomic && c.atomic.status;
+      return st === "supported" || st === "ready";
+    } catch (e) { return false; }
+  }
+  async function waitBatch(p, id) {
+    for (var i = 0; i < 160; i++) {
+      var st = null;
+      try { st = await p.request({ method: "wallet_getCallsStatus", params: [id] }); } catch (e) { st = null; }
+      if (st && typeof st.status === "number" && st.status >= 200) {
+        var rc = st.receipts || [];
+        if (st.status === 200) {
+          progress.recvHash = rc[0] && rc[0].transactionHash || null;
+          progress.feeHash = rc[1] && rc[1].transactionHash || progress.recvHash;
+          return true;
+        }
+        throw new Error("The payment batch did not succeed (status " + st.status + ").");
+      }
+      await new Promise(function (res) { setTimeout(res, 2500); });
+    }
+    return null; // unknown; leave as submitted
   }
 
   $("p-pay").addEventListener("click", async function () {
@@ -168,10 +216,22 @@
       $("cf-recv").textContent = fromBase(s.recv, req.dec) + " " + req.tk;
       $("cf-fee").textContent = fromBase(s.fee, req.dec) + " " + req.tk;
       $("cf-feeto").textContent = FEE_RECIPIENT;
-      cfstatus(""); $("p-modal").hidden = false;
+      cfstatus(progress.recvDone ? "Only the fee transfer is left." : ""); $("p-modal").hidden = false;
+      checkLeftover(p, account);
     } catch (e) { pstatus(e && e.code === 4001 ? "The request was declined in the wallet." : String(e && e.message || e).slice(0, 200), true); }
   });
   $("cf-back").addEventListener("click", function () { $("p-modal").hidden = true; });
+
+  if ($("p-revoke")) $("p-revoke").addEventListener("click", async function () {
+    var p = provider(); if (!p || !account || !req) return;
+    var btn = $("p-revoke"); btn.disabled = true;
+    try {
+      await ensureChain(p);
+      var h = await p.request({ method: "eth_sendTransaction", params: [{ from: account, to: req.token, data: "0x095ea7b3" + pad32(MULTICALL3) + u256(0), value: "0x0" }] });
+      await waitTx(p, h, "The revoke transaction");
+      $("p-leftover").hidden = true;
+    } catch (e) { btn.disabled = false; }
+  });
 
   $("cf-confirm").addEventListener("click", async function () {
     if (!req || !account) return;
@@ -182,40 +242,52 @@
       var acc = await p.request({ method: "eth_accounts" });
       var payer = acc && acc[0] ? String(acc[0]).toLowerCase() : null;
       if (payer !== account) throw new Error("The connected wallet changed. Go back and press Pay again.");
+      var s = split(req.amt);
+      var need = (progress.recvDone ? 0n : s.recv) + (progress.feeDone ? 0n : s.fee);
       var bal = await readWord(p, req.token, "0x70a08231" + pad32(payer));
-      if (bal < req.amt) throw new Error("Not enough " + req.tk + " in this wallet on " + req.c.name + ".");
-      var allow = await readWord(p, req.token, "0xdd62ed3e" + pad32(payer) + pad32(MULTICALL3));
-      if (allow < req.amt) {
-        cfstatus("Step 1 of 2: approve " + req.tk + " for this payment in your wallet\u2026");
-        // Exact approval for this payment only.
-        var adata = "0x095ea7b3" + pad32(MULTICALL3) + u256(req.amt);
-        if (allow > 0n && req.token === "0xdac17f958d2ee523a2206206994597c13d831ec7") {
-          // Ethereum USDT requires the allowance to be reset to zero before a new approval.
-          var zh = await p.request({ method: "eth_sendTransaction", params: [{ from: payer, to: req.token, data: "0x095ea7b3" + pad32(MULTICALL3) + u256(0), value: "0x0" }] });
-          await waitTx(p, zh);
-        }
-        var ah = await p.request({ method: "eth_sendTransaction", params: [{ from: payer, to: req.token, data: adata, value: "0x0" }] });
-        await waitTx(p, ah);
+      if (bal < need) throw new Error("Not enough " + req.tk + " in this wallet on " + req.c.name + ".");
+      var calls = buildCalls();
+      calls.forEach(function (c) { c.from = payer; });
+      for (var i = 0; i < 2; i++) if (!guardCall(calls[i], i)) throw new Error("Unexpected payment data, so the payment was stopped.");
+
+      // Path 1: one batched confirmation, only when both transfers are still to be sent.
+      if (!progress.recvDone && !progress.feeDone && await atomicSupported(p, payer)) {
+        cfstatus("Confirm the payment in your wallet\u2026");
+        var id = await p.request({ method: "wallet_sendCalls", params: [{ version: "2.0.0", from: payer, chainId: "0x" + req.c.id.toString(16), atomicRequired: true, calls: calls.map(function (c) { return { to: c.to, data: c.data, value: c.value }; }) }] });
+        progress.batchId = typeof id === "string" ? id : (id && id.id) || "";
+        cfstatus("Waiting for the payment to confirm\u2026");
+        var ok = progress.batchId ? await waitBatch(p, progress.batchId) : null;
+        progress.recvDone = true; progress.feeDone = true;
+        showDone();
+        return;
       }
-      var data = buildCalldata(payer);
-      if (!guard(data, "0x0", payer)) throw new Error("Unexpected payment data, so the payment was stopped.");
-      cfstatus("Confirm the payment in your wallet\u2026");
-      var hash = await p.request({ method: "eth_sendTransaction", params: [{ from: payer, to: MULTICALL3, data: data, value: "0x0" }] });
-      $("p-modal").hidden = true;
-      var el = $("p-status"); el.className = "status"; el.textContent = "Payment sent: ";
-      if (/^0x[0-9a-fA-F]{64}$/.test(hash)) { var a = document.createElement("a"); a.href = req.c.ex + hash; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = hash; el.appendChild(a); }
+
+      // Path 2: the payer's wallet sends each transfer() itself. No approval is involved.
+      if (!progress.recvDone) {
+        cfstatus("Step 1 of 2: confirm the payment to the recipient in your wallet\u2026");
+        var h1 = await p.request({ method: "eth_sendTransaction", params: [{ from: payer, to: calls[0].to, data: calls[0].data, value: "0x0" }] });
+        progress.recvHash = h1;
+        cfstatus("Waiting for the recipient transfer to confirm\u2026");
+        await waitTx(p, h1, "The recipient transfer");
+        progress.recvDone = true;
+      }
+      if (!progress.feeDone) {
+        cfstatus("Step 2 of 2: confirm the 0.25% fee transfer in your wallet\u2026");
+        var h2;
+        try {
+          h2 = await p.request({ method: "eth_sendTransaction", params: [{ from: payer, to: calls[1].to, data: calls[1].data, value: "0x0" }] });
+        } catch (e2) { showPartial(); return; }
+        progress.feeHash = h2;
+        cfstatus("Waiting for the fee transfer to confirm\u2026");
+        try { await waitTx(p, h2, "The fee transfer"); } catch (e3) { showPartial(); return; }
+        progress.feeDone = true;
+      }
+      showDone();
     } catch (e) {
+      if (progress.recvDone && !progress.feeDone) { showPartial(); return; }
       cfstatus(e && e.code === 4001 ? "The request was declined in the wallet." : String(e && e.message || e).slice(0, 220), true);
     } finally { btn.disabled = false; }
   });
-  async function waitTx(p, hash) {
-    for (var i = 0; i < 120; i++) {
-      var r = await p.request({ method: "eth_getTransactionReceipt", params: [hash] });
-      if (r) { if (r.status && BigInt(r.status) === 0n) throw new Error("The approval failed."); return; }
-      await new Promise(function (res) { setTimeout(res, 2500); });
-    }
-    throw new Error("The approval is still pending. Try again after it confirms.");
-  }
   try { var p0 = provider(); if (p0 && p0.on) p0.on("accountsChanged", function (a) { account = a && a[0] ? String(a[0]).toLowerCase() : null; showWallet(); $("p-modal").hidden = true; }); } catch (e) {}
   (async function () { var p = provider(); if (!p) return; try { var a = await p.request({ method: "eth_accounts" }); account = a && a[0] ? String(a[0]).toLowerCase() : null; showWallet(); } catch (e) {} })();
 })();
