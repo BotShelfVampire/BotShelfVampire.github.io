@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>BotShelf Vampire — 非托管加密货币兑换与链上工具</title>
-  <meta name="description" content="BotShelf Vampire 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
+  <title>SwapRoute — 非托管加密货币兑换与链上工具</title>
+  <meta name="description" content="SwapRoute 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
   <link rel="canonical" href="https://botshelfvampire.github.io/zh/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
   <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
-  <meta property="og:title" content="BotShelf Vampire — 非托管加密货币兑换与链上工具">
-  <meta property="og:description" content="BotShelf Vampire 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
+  <meta property="og:title" content="SwapRoute — 非托管加密货币兑换与链上工具">
+  <meta property="og:description" content="SwapRoute 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/zh/">
   <link rel="stylesheet" href="../style.css">
@@ -23,37 +23,34 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../zh/">BotShelf Vampire</a>
+  <a class="brand" href="../zh/"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
   <nav class="main"><a href="#swap">兑换</a><a href="#tools">工具</a><a href="#security">安全</a><a href="#support">支持</a></nav>
   <div class="langs"><a href="../" lang="en">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans" aria-current="page">中文</a><a href="../ko/" lang="ko">한국어</a><a href="../es/" lang="es">Español</a></div>
 </div></header>
 <main>
-<div class="wrap hero">
-  <h1>从不接触您私钥的非托管加密货币工具</h1>
-  <p>跨链兑换、将资金从正在迁移的代币中转出、归集 Sui 质押奖励、查询链上数据。所有交易都以未签名形式生成，由您自己的钱包签名。无需注册账户，无需身份验证，我们不托管任何资产。</p>
-  <a class="btn" href="#swap">立即兑换</a> <a class="btn alt" href="#tools">查看全部工具</a>
-</div>
-
-<section id="swap"><div class="wrap">
-  <h2>兑换</h2>
-  <p class="sub">获取同链或跨链兑换的实时 LI.FI 路由，核对数量和 0.25% 的分配手续费，然后连接 EVM 钱包，由您自己授权并发送交易。本页面绝不会索要私钥或助记词。</p>
-  <div class="swap">
-    <div class="grid">
-      <div><label for="sw-fc">源链</label><select id="sw-fc"></select></div>
-      <div><label for="sw-ft">源代币</label><select id="sw-ft"></select></div>
-      <div><label for="sw-tc">目标链</label><select id="sw-tc"></select></div>
-      <div><label for="sw-tt">目标代币</label><select id="sw-tt"></select></div>
-      <div><label for="sw-amt">数量</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>从不接触您私钥的非托管加密货币工具</h1>
+    <p class="lead">跨链兑换、将资金从正在迁移的代币中转出、归集 Sui 质押奖励、查询链上数据。所有交易都以未签名形式生成，由您自己的钱包签名。无需注册账户，无需身份验证，我们不托管任何资产。</p>
+    <div class="hero-cta"><a class="btn ghost" href="#tools">查看全部工具</a></div>
+    <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">兑换</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">数量</label><div class="leg-sel"><select id="sw-fc" aria-label="源链"></select><select id="sw-ft" aria-label="源代币"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
     </div>
-    <div class="mt"><label for="sw-addr">您的钱包地址（仅公开地址，连接前可选）</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
-    <div class="actions">
-      <button class="btn" id="sw-quote" type="button">获取报价</button>
-      <button class="btn alt" id="sw-connect" type="button">连接钱包</button>
-      <button class="btn" id="sw-send" type="button" disabled>在钱包中兑换</button>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>预计收到</label><div class="leg-sel"><select id="sw-tc" aria-label="目标链"></select><select id="sw-tt" aria-label="目标代币"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
     </div>
+    <button class="btn primary wide" id="sw-quote" type="button">兑换</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
-    <p class="note mt">报价来自 LI.FI 公共 API，签名前可能发生变化。授权前请务必在钱包中核对交易内容。Solana 路由在此仅提供报价；如需签名 Solana 兑换，请使用 SwapRoute MCP 生成的未签名交易配合您的 Solana 钱包。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+    <p class="note">报价来自 LI.FI 公共 API，签名前可能发生变化。授权前请务必在钱包中核对交易内容。Solana 路由在此仅提供报价；如需签名 Solana 兑换，请使用 SwapRoute MCP 生成的未签名交易配合您的 Solana 钱包。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
 
@@ -105,7 +102,24 @@
   </table>
 </div></section>
 </main>
-<footer><div class="wrap">BotShelf Vampire · 基于 MIT 许可证的开源工具 · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">确认兑换</h2>
+    <div class="crow big"><span>支付</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>预计收到</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>路由</span><span id="cf-route"></span></div>
+      <div class="crow"><span>最少收到</span><span id="cf-min"></span></div>
+      <div class="crow"><span>路由手续费（0.25%）</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>手续费收款地址</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>网络费用（预估）</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">确认后会打开您的钱包。在钱包中批准之前不会进行签名。</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">返回</button><button class="btn primary" id="cf-confirm" type="button">确认兑换</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · 基于 MIT 许可证的开源工具 · <a href="https://github.com/BotShelfVampire/swaproute-mcp">GitHub</a></div></footer>
 <script src="../swap.js" defer></script>
 <script src="../tips.js" defer></script>
 </body>

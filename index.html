@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>BotShelf Vampire — Non-custodial crypto swap and on-chain tools</title>
-  <meta name="description" content="Official home of BotShelf Vampire's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
+  <title>SwapRoute — Non-custodial crypto swap and on-chain tools</title>
+  <meta name="description" content="Official home of SwapRoute's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
   <link rel="canonical" href="https://botshelfvampire.github.io/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
   <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
-  <meta property="og:title" content="BotShelf Vampire — Non-custodial crypto swap and on-chain tools">
-  <meta property="og:description" content="Official home of BotShelf Vampire's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
+  <meta property="og:title" content="SwapRoute — Non-custodial crypto swap and on-chain tools">
+  <meta property="og:description" content="Official home of SwapRoute's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/">
   <link rel="stylesheet" href="style.css">
@@ -23,37 +23,34 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="">BotShelf Vampire</a>
+  <a class="brand" href=""><img src="favicon.svg" alt="" width="26" height="26">SwapRoute</a>
   <nav class="main"><a href="#swap">Swap</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#support">Support</a></nav>
   <div class="langs"><a href="" lang="en" aria-current="page">English</a><a href="ja/" lang="ja">日本語</a><a href="zh/" lang="zh-Hans">中文</a><a href="ko/" lang="ko">한국어</a><a href="es/" lang="es">Español</a></div>
 </div></header>
 <main>
-<div class="wrap hero">
-  <h1>Non-custodial crypto tools that never touch your keys</h1>
-  <p>Swap across chains, move funds out of tokens that are being migrated, sweep Sui staking rewards, and check on-chain data. Every transaction is built unsigned and signed in your own wallet. No account, no identity check, no custody.</p>
-  <a class="btn" href="#swap">Swap now</a> <a class="btn alt" href="#tools">See all tools</a>
-</div>
-
-<section id="swap"><div class="wrap">
-  <h2>Swap</h2>
-  <p class="sub">Get a live LI.FI route for a same-chain or cross-chain swap, review the amounts and the 0.25% distribution fee, then connect an EVM wallet to approve and send the transaction yourself. The page never asks for a private key or seed phrase.</p>
-  <div class="swap">
-    <div class="grid">
-      <div><label for="sw-fc">From chain</label><select id="sw-fc"></select></div>
-      <div><label for="sw-ft">From token</label><select id="sw-ft"></select></div>
-      <div><label for="sw-tc">To chain</label><select id="sw-tc"></select></div>
-      <div><label for="sw-tt">To token</label><select id="sw-tt"></select></div>
-      <div><label for="sw-amt">Amount</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Non-custodial crypto tools that never touch your keys</h1>
+    <p class="lead">Swap across chains, move funds out of tokens that are being migrated, sweep Sui staking rewards, and check on-chain data. Every transaction is built unsigned and signed in your own wallet. No account, no identity check, no custody.</p>
+    <div class="hero-cta"><a class="btn ghost" href="#tools">See all tools</a></div>
+    <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
     </div>
-    <div class="mt"><label for="sw-addr">Your wallet address (public only, optional until you connect)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
-    <div class="actions">
-      <button class="btn" id="sw-quote" type="button">Get quote</button>
-      <button class="btn alt" id="sw-connect" type="button">Connect wallet</button>
-      <button class="btn" id="sw-send" type="button" disabled>Swap in wallet</button>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
     </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
-    <p class="note mt">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
 
@@ -105,7 +102,24 @@
   </table>
 </div></section>
 </main>
-<footer><div class="wrap">BotShelf Vampire · Open-source tools under the MIT License · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="https://github.com/BotShelfVampire/swaproute-mcp">GitHub</a></div></footer>
 <script src="swap.js" defer></script>
 <script src="tips.js" defer></script>
 </body>

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>BotShelf Vampire — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구</title>
-  <meta name="description" content="BotShelf Vampire 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
+  <title>SwapRoute — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구</title>
+  <meta name="description" content="SwapRoute 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
   <link rel="canonical" href="https://botshelfvampire.github.io/ko/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
   <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
-  <meta property="og:title" content="BotShelf Vampire — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구">
-  <meta property="og:description" content="BotShelf Vampire 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
+  <meta property="og:title" content="SwapRoute — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구">
+  <meta property="og:description" content="SwapRoute 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/ko/">
   <link rel="stylesheet" href="../style.css">
@@ -23,37 +23,34 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../ko/">BotShelf Vampire</a>
+  <a class="brand" href="../ko/"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
   <nav class="main"><a href="#swap">스왑</a><a href="#tools">도구</a><a href="#security">보안</a><a href="#support">후원</a></nav>
   <div class="langs"><a href="../" lang="en">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans">中文</a><a href="../ko/" lang="ko" aria-current="page">한국어</a><a href="../es/" lang="es">Español</a></div>
 </div></header>
 <main>
-<div class="wrap hero">
-  <h1>개인키를 절대 다루지 않는 비수탁형 암호화폐 도구</h1>
-  <p>체인 간 스왑, 마이그레이션 대상 토큰에서 자금 이동, Sui 스테이킹 보상 수집, 온체인 데이터 확인이 가능합니다. 모든 거래는 서명되지 않은 상태로 만들어지며 본인의 지갑에서 서명합니다. 계정 가입이나 신원 확인이 필요 없고, 자산을 보관하지 않습니다.</p>
-  <a class="btn" href="#swap">스왑하기</a> <a class="btn alt" href="#tools">전체 도구 보기</a>
-</div>
-
-<section id="swap"><div class="wrap">
-  <h2>스왑</h2>
-  <p class="sub">동일 체인 또는 크로스체인 스왑의 실시간 LI.FI 경로를 조회합니다. 수량과 0.25% 분배 수수료를 확인한 뒤 EVM 지갑을 연결하고, 승인과 전송은 직접 진행하세요. 이 페이지는 개인키나 시드 구문을 절대 요구하지 않습니다.</p>
-  <div class="swap">
-    <div class="grid">
-      <div><label for="sw-fc">출발 체인</label><select id="sw-fc"></select></div>
-      <div><label for="sw-ft">보낼 토큰</label><select id="sw-ft"></select></div>
-      <div><label for="sw-tc">도착 체인</label><select id="sw-tc"></select></div>
-      <div><label for="sw-tt">받을 토큰</label><select id="sw-tt"></select></div>
-      <div><label for="sw-amt">수량</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>개인키를 절대 다루지 않는 비수탁형 암호화폐 도구</h1>
+    <p class="lead">체인 간 스왑, 마이그레이션 대상 토큰에서 자금 이동, Sui 스테이킹 보상 수집, 온체인 데이터 확인이 가능합니다. 모든 거래는 서명되지 않은 상태로 만들어지며 본인의 지갑에서 서명합니다. 계정 가입이나 신원 확인이 필요 없고, 자산을 보관하지 않습니다.</p>
+    <div class="hero-cta"><a class="btn ghost" href="#tools">전체 도구 보기</a></div>
+    <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">스왑</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">수량</label><div class="leg-sel"><select id="sw-fc" aria-label="출발 체인"></select><select id="sw-ft" aria-label="보낼 토큰"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
     </div>
-    <div class="mt"><label for="sw-addr">내 지갑 주소(공개 주소만, 연결 전까지 선택)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
-    <div class="actions">
-      <button class="btn" id="sw-quote" type="button">견적 받기</button>
-      <button class="btn alt" id="sw-connect" type="button">지갑 연결</button>
-      <button class="btn" id="sw-send" type="button" disabled>지갑에서 스왑</button>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>예상 수령</label><div class="leg-sel"><select id="sw-tc" aria-label="도착 체인"></select><select id="sw-tt" aria-label="받을 토큰"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
     </div>
+    <button class="btn primary wide" id="sw-quote" type="button">스왑</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
-    <p class="note mt">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+    <p class="note">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
 
@@ -105,7 +102,24 @@
   </table>
 </div></section>
 </main>
-<footer><div class="wrap">BotShelf Vampire · MIT 라이선스 오픈소스 도구 · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">스왑 확정</h2>
+    <div class="crow big"><span>지불</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>예상 수령</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>경로</span><span id="cf-route"></span></div>
+      <div class="crow"><span>최소 수령</span><span id="cf-min"></span></div>
+      <div class="crow"><span>라우팅 수수료 (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>수수료 수취 주소</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>네트워크 수수료 (예상)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">확정하면 지갑이 열립니다. 지갑에서 승인하기 전에는 서명되지 않습니다.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">뒤로</button><button class="btn primary" id="cf-confirm" type="button">스왑 확정</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT 라이선스 오픈소스 도구 · <a href="https://github.com/BotShelfVampire/swaproute-mcp">GitHub</a></div></footer>
 <script src="../swap.js" defer></script>
 <script src="../tips.js" defer></script>
 </body>
