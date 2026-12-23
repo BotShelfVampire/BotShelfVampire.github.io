@@ -94,6 +94,19 @@
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
       "note": "DEX pool fees and price impact are inside the quoted rate; network fees are separate. The 0.25% fee is one native SOL transfer appended to the Jupiter transaction, paid directly to the fee recipient's SOL address. Simulated: fee recipient credited 2500000 lamports on 1 SOL to USDC."
+    },
+    {
+      "id": "cosmoshub-skip",
+      "url": "https://botshelfvampire.github.io/cosmos/",
+      "provider": "Skip Go",
+      "chains": [
+        "cosmoshub-4"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "the ATOM paid (taken out before the swap)",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. The 0.25% fee is one plain bank send appended to the Skip Go IBC transfer, paid directly to the fee recipient's Cosmos Hub address. Simulated: fee recipient credited 25000 uatom on 10 ATOM to USDC."
     }
   ]
 }
