@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>SwapRoute swap</title>
+  <style>
+    html,body{margin:0;padding:0;background:transparent}
+    body{padding:4px}
+    swaproute-swap{max-width:none}
+  </style>
+  <script src="dist/swaproute-embed.js" defer></script>
+</head>
+<body>
+  <!--
+    Iframe embed for hosts that cannot run scripts:
+    <iframe src=".../embed/?from-chain=base&from-token=USDC&to-chain=arbitrum&to-token=USDC&amount=100&lang=ar"
+            width="100%" height="640" style="border:0" title="SwapRoute swap" allow="clipboard-write"></iframe>
+    Supported query parameters: from-chain, from-token, to-chain, to-token, amount, lang, recipient, theme, quote-only.
+    Fee settings cannot be changed by query parameters.
+  -->
+  <swaproute-swap id="sr" auto-quote></swaproute-swap>
+  <script>
+    (function () {
+      var ALLOWED = ["from-chain", "from-token", "to-chain", "to-token", "amount", "lang", "recipient", "theme", "quote-only"];
+      function apply() {
+        var w = document.getElementById("sr");
+        var q = new URLSearchParams(location.search);
+        ALLOWED.forEach(function (k) {
+          if (!q.has(k)) return;
+          var v = q.get(k);
+          if (k === "quote-only") { if (v !== "0" && v !== "false") w.setAttribute(k, ""); return; }
+          if (k === "theme" && v !== "light" && v !== "dark") return;
+          w.setAttribute(k, String(v).slice(0, 80));
+        });
+        if (q.get("lang")) document.documentElement.lang = q.get("lang").slice(0, 10);
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply); else apply();
+    })();
+  </script>
+</body>
+</html>

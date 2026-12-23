@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional SwapRoute embed snippet</title>
+</head>
+<body>
+<!--
+  Optional snippet for other tools that want the standalone SwapRoute swap entry.
+  It is independent of the X Money pages, which keep their existing swap.js panel (#swap-here).
+  The swap entry is published at https://botshelfvampire.github.io/embed/.
+  Host CSP: script-src must allow the host of https://botshelfvampire.github.io/embed; connect-src must allow https://li.quest.
+  The 0.25% fee and its recipients are fixed in the embed and cannot be changed by attributes or URL.
+  Non-custodial: the user's own wallet signs.
+-->
+
+<!-- Option A: script + web component -->
+<script src="https://botshelfvampire.github.io/embed/dist/swaproute-embed.js" defer></script>
+<swaproute-swap from-chain="base" from-token="USDC" to-chain="arbitrum" to-token="USDC" amount="100" lang="en"></swaproute-swap>
+
+<!-- Option B: iframe, for hosts that cannot run scripts -->
+<iframe src="https://botshelfvampire.github.io/embed/?from-chain=base&amp;from-token=USDC&amp;to-chain=arbitrum&amp;to-token=USDC&amp;amount=100&amp;lang=en"
+        width="100%" height="680" style="border:0" title="SwapRoute swap" loading="lazy"></iframe>
+</body>
+</html>

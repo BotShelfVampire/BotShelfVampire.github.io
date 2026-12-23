@@ -19,12 +19,40 @@
   var loc = { en: "en-US", ja: "ja-JP", zh: "zh-CN", ko: "ko-KR", es: "es-ES" }[lang] || "en-US";
   function usd(n) { return isFinite(n) ? new Intl.NumberFormat(loc, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n) : "-"; }
   function num(n, d) { return isFinite(n) ? new Intl.NumberFormat(loc, { maximumFractionDigits: d }).format(n) : "-"; }
-  function amount() {
-    var v = parseFloat(String($("xm-amt").value).replace(/[,\s]/g, ""));
-    if (!isFinite(v) || v <= 0) v = 10000;
-    if (v > 1e9) v = 1e9;
-    return v;
+  // Strict amount parsing. Returns { ok: true, value, text } or { ok: false, reason }.
+  // Never substitutes a default and never caps silently.
+  // Accepts "10000", "1.5", ".5", "1,5" (one comma as decimal separator), "1,000,000" / "1.000.000" / "1 000 000"
+  // (thousands groups). "1,000" alone is ambiguous and is rejected with a hint.
+  var MAX_AMOUNT = 1e9;
+  function parseAmount(input) {
+    var s = String(input === undefined || input === null ? "" : input).trim().replace(/[\s\u00a0\u202f']/g, "");
+    if (!s) return { ok: false, reason: "empty" };
+    if (/^\d{1,3}(,\d{3}){2,}(\.\d+)?$/.test(s) || /^\d{1,3}(\.\d{3}){2,}(,\d+)?$/.test(s)) s = s.replace(/[,.]/g, function (c, i) { return (s.indexOf(",") >= 0 && s.indexOf(".") >= 0 && c === (s.indexOf(",") < s.indexOf(".") ? "," : ".")) ? "" : (s.indexOf(",") >= 0 && s.indexOf(".") >= 0 ? c : ""); });
+    else if (/^\d{1,3}(,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, "");
+    else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d+,\d+$/.test(s)) {
+      if (/^\d{1,3},\d{3}$/.test(s)) return { ok: false, reason: "ambiguous" };
+      s = s.replace(",", ".");
+    }
+    if (s.charAt(0) === ".") s = "0" + s;
+    if (!/^\d+(\.\d+)?$/.test(s)) return { ok: false, reason: "invalid" };
+    var parts = s.split(".");
+    if ((parts[1] || "").replace(/0+$/, "").length > 6) return { ok: false, reason: "decimals" };
+    var v = Number(s);
+    if (!isFinite(v) || v <= 0) return { ok: false, reason: "invalid" };
+    if (v > MAX_AMOUNT) return { ok: false, reason: "toobig" };
+    return { ok: true, value: v, text: s };
   }
+  function amountCheck() { return parseAmount($("xm-amt").value); }
+  var VMSG = {
+    en: { empty: "Enter an amount in USD.", invalid: "Enter a valid amount in USD, for example 10000 or 2500.50.", ambiguous: "\"1,000\" is ambiguous. Write 1000 without a separator, or use a dot for decimals.", decimals: "Use at most 6 decimal places.", toobig: "Enter an amount up to 1,000,000,000 USD.", fee: "The quote did not show the 0.25% SwapRoute fee paid to the fixed fee recipient, so it is not shown." },
+    ja: { empty: "USD の金額を入力してください。", invalid: "有効な USD 金額を入力してください（例: 10000、2500.50）。", ambiguous: "「1,000」は小数か桁区切りか判断できません。区切りなしの 1000 と書くか、小数にはドットを使ってください。", decimals: "小数は 6 桁までにしてください。", toobig: "1,000,000,000 USD までの金額を入力してください。", fee: "見積もりに、固定の手数料受取先へ支払われる 0.25% の SwapRoute 手数料が確認できないため、表示していません。" },
+    zh: { empty: "请输入美元金额。", invalid: "请输入有效的美元金额，例如 10000 或 2500.50。", ambiguous: "“1,000”含义不明确。请写成不带分隔符的 1000，小数请使用小数点。", decimals: "小数最多 6 位。", toobig: "请输入不超过 1,000,000,000 USD 的金额。", fee: "报价中未能确认支付给固定手续费接收方的 0.25% SwapRoute 手续费，因此不予显示。" },
+    ko: { empty: "USD 금액을 입력하세요.", invalid: "올바른 USD 금액을 입력하세요(예: 10000, 2500.50).", ambiguous: "\"1,000\"은(는) 소수인지 자릿수 구분인지 알 수 없습니다. 구분자 없이 1000으로 쓰거나 소수에는 점을 사용하세요.", decimals: "소수점은 최대 6자리까지 입력하세요.", toobig: "1,000,000,000 USD 이하의 금액을 입력하세요.", fee: "견적에서 고정 수수료 수령인에게 지급되는 0.25% SwapRoute 수수료를 확인할 수 없어 표시하지 않습니다." },
+    es: { empty: "Introduce un importe en USD.", invalid: "Introduce un importe válido en USD, por ejemplo 10000 o 2500.50.", ambiguous: "\"1,000\" es ambiguo. Escribe 1000 sin separador o usa un punto para los decimales.", decimals: "Usa como máximo 6 decimales.", toobig: "Introduce un importe de hasta 1,000,000,000 USD.", fee: "La cotización no mostró la comisión de SwapRoute del 0,25 % pagada al destinatario fijo, así que no se muestra." }
+  };
+  function vmsg(reason) { var m = VMSG[lang] || VMSG.en; return m[reason] || m.invalid; }
+  function amount() { var c = amountCheck(); return c.ok ? c.value : NaN; }
   function days() { var d = parseInt($("xm-days").value, 10); return [30, 90, 365].indexOf(d) >= 0 ? d : 365; }
   function pair() { var p = $("xm-pair").value; return PAIRS[p] ? p : "base-eth"; }
   // Published X Money rates: 4.00% standard; 6.00% on the first $150,000 if eligible, 4.00% above.
@@ -93,7 +121,7 @@
     if (!pr || !pr.destAmount) throw new Error("fallback");
     var netOut = pr.destAmountAfterFee || pr.destAmount;
     var ratio = Number(BigInt(netOut) * 1000000n / BigInt(pr.destAmount)) / 1000000;
-    return { fallback: true, feeLabel: L.fee, feeUSD: Number(pr.srcUSD) * 0.0025, tool: L.ps, estimate: { toAmount: netOut, toAmountMin: (BigInt(netOut) * 9950n / 10000n).toString(), fromAmountUSD: Number(pr.srcUSD), toAmountUSD: Number(pr.destUSD) * ratio, gasCosts: pr.gasCostUSD ? [{ amountUSD: pr.gasCostUSD }] : [] } };
+    return { fallback: true, fallbackKind: "paraswap", partnerFee: pr.partnerFee, partner: pr.partner, feeLabel: L.fee, feeUSD: Number(pr.srcUSD) * 0.0025, tool: L.ps, estimate: { toAmount: netOut, toAmountMin: (BigInt(netOut) * 9950n / 10000n).toString(), fromAmountUSD: Number(pr.srcUSD), toAmountUSD: Number(pr.destUSD) * ratio, gasCosts: pr.gasCostUSD ? [{ amountUSD: pr.gasCostUSD }] : [] } };
   }
   async function quote() {
     var my = ++seq;
@@ -108,13 +136,30 @@
     try {
       var j;
       try { j = await getQuote(qs, p, a); } catch (e0) { j = await fallbackQuote(pk, p, a); }
+      if (my !== seq) return;
       var e = j.estimate;
       var fromUSD = Number(e.fromAmountUSD), toUSD = Number(e.toAmountUSD);
       $("r-send").textContent = num(a, 2) + " USDC";
       $("r-recv").textContent = num(fromBase(e.toAmount, p.dec), p.dec === 6 ? 2 : 6) + " " + p.sym + (isFinite(toUSD) ? " (" + usd(toUSD) + ")" : "");
       $("r-min").textContent = num(fromBase(e.toAmountMin, p.dec), p.dec === 6 ? 2 : 6) + " " + p.sym;
-      var dist = (e.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
-      $("r-fee").textContent = j.fallback ? (isFinite(j.feeUSD) ? usd(j.feeUSD) : "-") : (dist ? usd(Number(dist.amountUSD)) : "-");
+      var feeOk = false, feeText = "-";
+      if (j.fallback) {
+        // ParaSwap reports the partner fee in percent; the recipient is the partnerAddress sent in the request (the pinned FEE).
+        // Relay does not carry a SwapRoute fee, so a Relay fallback cannot confirm the 0.25% fee and is not shown.
+        if (j.fallbackKind === "paraswap" && Math.abs(Number(j.partnerFee) - 0.25) < 1e-9) { feeOk = true; feeText = isFinite(j.feeUSD) ? usd(j.feeUSD) : "0.25%"; }
+      } else {
+        var dist = (e.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
+        var recips = (dist && dist.feeSplit && dist.feeSplit.recipients) || [];
+        var pinned = recips.some(function (x) { return String(x.walletAddress || "").toLowerCase() === FEE.toLowerCase(); });
+        if (dist && pinned && Math.abs(Number(dist.percentage) - 0.0025) < 1e-9 && BigInt(dist.amount || "0") > 0n) { feeOk = true; feeText = usd(Number(dist.amountUSD)); }
+      }
+      if (!feeOk) {
+        ["r-send","r-recv","r-cost","r-fee","r-gas","r-min","r-route"].forEach(function (id) { $(id).textContent = "-"; });
+        $("xm-be").textContent = "";
+        st.textContent = vmsg("fee"); st.className = "status err";
+        return;
+      }
+      $("r-fee").textContent = feeText;
       $("r-gas").textContent = e.gasCosts && e.gasCosts.length ? usd(e.gasCosts.reduce(function (s, g) { return s + Number(g.amountUSD || 0); }, 0)) : "-";
       var cross = (j.includedSteps || []).filter(function (s) { return s.type === "cross"; })[0];
       $("r-route").textContent = (cross && cross.tool) || j.tool || "-";
@@ -135,7 +180,8 @@
   function shareUrl() {
     var u = new URL(location.href);
     u.search = ""; u.hash = "";
-    u.searchParams.set("amount", String(amount()));
+    var c = amountCheck();
+    if (c.ok) u.searchParams.set("amount", c.text);
     u.searchParams.set("days", String(days()));
     u.searchParams.set("pair", pair());
     return u.toString();
@@ -146,10 +192,22 @@
     var text = "X Money cash planner: " + num(amount(), 2) + " USD, keep in X Money or swap USDC on SwapRoute (live quote).";
     a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(shareUrl());
   }
-  function run() { left(); syncUrl(); quote(); }
+  function showAmountError(reason) {
+    ++seq;
+    ["l-4","l-6","l-inst","r-send","r-recv","r-cost","r-fee","r-gas","r-min","r-route"].forEach(function (id) { $(id).textContent = "-"; });
+    $("xm-be").textContent = "";
+    var st = $("xm-status"); st.textContent = vmsg(reason); st.className = "status err";
+    $("xm-amt").setAttribute("aria-invalid", "true");
+  }
+  function run() {
+    var c = amountCheck();
+    if (!c.ok) { showAmountError(c.reason); return; }
+    $("xm-amt").removeAttribute("aria-invalid");
+    left(); syncUrl(); quote();
+  }
   function readUrl() {
     var q = new URLSearchParams(location.search);
-    var a = parseFloat(q.get("amount") || ""); if (isFinite(a) && a > 0) $("xm-amt").value = String(Math.min(a, 1e9));
+    if (q.has("amount")) $("xm-amt").value = String(q.get("amount")).slice(0, 40);
     var d = q.get("days"); if (["30", "90", "365"].indexOf(d) >= 0) $("xm-days").value = d;
     var p = q.get("pair"); if (p && PAIRS[p]) $("xm-pair").value = p;
   }
