@@ -279,6 +279,353 @@
   function hexQty(v) { if (v === undefined || v === null || v === "") return "0x0"; return typeof v === "string" && v.indexOf("0x") === 0 ? v : "0x" + BigInt(v).toString(16); }
 
   // Builds an UNSIGNED transaction. Requires the sender address. Never signs.
+
+  // ---- Drain guard: refuse any LI.FI transaction that would move more than the entered amount,
+  // approve anyone other than the LI.FI diamond, or pay the output to anyone other than the user's wallet.
+  var LIFI_SEL = Object.freeze({"0xc5d60e97": "other", "0x72dd147e": "other", "0x36b92404": "other", "0x7260352d": "other", "0xa1f1ce43": "bridge", "0x1794958f": "swapbridge", "0x6a90d66e": "bridge", "0x9b054bc4": "swapbridge", "0x6a51e9a9": "bridge", "0x63267469": "swapbridge", "0x8dc9932d": "bridge", "0x83f31917": "swapbridge", "0x90f21c80": "other", "0xecda1c0e": "other", "0x3abdecb4": "other", "0x698fbb56": "other", "0xc9851d0b": "bridge", "0x3cc9517b": "swapbridge", "0xbe3d05be": "other", "0xe0a4201c": "bridge", "0x4f3b0759": "swapbridge", "0x0315138f": "bridge", "0x8fd4d4dd": "swapbridge", "0x0ad553b3": "bridge", "0xee3314a1": "swapbridge", "0x02d452ab": "bridge", "0xe9017dc5": "swapbridge", "0x4004633e": "bridge", "0x2c7d2db0": "swapbridge", "0x5fcb0260": "bridge", "0xbe3d5ec5": "swapbridge", "0x05c54990": "bridge", "0x8352664c": "swapbridge", "0x678786ea": "bridge", "0x07b8e4c7": "swapbridge", "0x5f9af35d": "bridge", "0x76ad76fe": "swapbridge", "0xfc5f1003": "bridge", "0x606326ff": "swapbridge", "0x4666fc80": "swap", "0x733214a3": "swap", "0xaf7060fd": "swap", "0x2c57e884": "swap", "0x5fd9ae2e": "swap", "0x736eac0b": "swap", "0x6f9206ba": "bridge", "0x9c4b6dd9": "swapbridge", "0xf66fe519": "bridge", "0x7bf96e0a": "swapbridge", "0x02cba4a3": "bridge", "0xa9d0550f": "swapbridge", "0x8bf6ef99": "bridge", "0x9feb6731": "swapbridge", "0x9b6ee8e4": "bridge", "0x55206216": "swapbridge", "0xee9e98e0": "bridge", "0x4c279d6b": "swapbridge", "0x7dbcf1d9": "bridge", "0x6d21c5df": "swapbridge", "0x65782c4b": "bridge", "0xb9eaf86d": "swapbridge", "0x51ba4f75": "bridge", "0x2201536d": "swapbridge", "0xb4875292": "bridge", "0x80c65808": "swapbridge", "0x4213dfff": "bridge", "0x22256e89": "swapbridge", "0xef55f6dd": "bridge", "0xa342d3ff": "swapbridge", "0x4698f032": "bridge", "0x02631b09": "swapbridge", "0xc9fb76b1": "bridge", "0x9c70d7e6": "swapbridge", "0x782621d8": "bridge", "0x95726782": "swapbridge", "0xce8a97a5": "bridge", "0x5bb5d448": "swapbridge", "0xbab2bcfd": "bridge", "0x4f5e54b8": "swapbridge", "0xaf62c7d6": "bridge", "0xb4f37581": "swapbridge", "0xf434d6ca": "bridge", "0x17917a4e": "swapbridge", "0x092e8fa4": "bridge", "0xa3443faa": "swapbridge", "0x3f313808": "bridge", "0xa8f66666": "swapbridge", "0x14d53077": "bridge", "0xa6010a66": "swapbridge", "0x0691ff78": "bridge", "0xf26e657f": "swapbridge", "0xe23b7a08": "bridge", "0xc46059b2": "swapbridge", "0x9700ad75": "bridge", "0x7d9dd78b": "swapbridge", "0x2541ec57": "bridge", "0xad673d88": "swapbridge", "0x64261d58": "bridge", "0x21a3af52": "swapbridge", "0x65c958d4": "bridge", "0xac3dcc95": "swapbridge"});
+  var ZERO_ADDR = "0000000000000000000000000000000000000000";
+  var POLYMER_SEL = Object.freeze({ "0xf434d6ca": 1, "0x17917a4e": 1 });
+  function wordAt(hex, index) {
+    var start = index * 64;
+    if (start < 0 || start + 64 > hex.length) throw new Error("short calldata");
+    return hex.slice(start, start + 64);
+  }
+  function addrOf(word) { return word.slice(24); }
+  function normAddr(a) {
+    var s = String(a || "").toLowerCase().replace(/^0x/, "");
+    if (s === E.slice(2).toLowerCase()) return ZERO_ADDR;
+    return s;
+  }
+  function decodeSwapArray(hex, arrayIndex, multiple) {
+    var out = [];
+    if (multiple) {
+      var n = Number(BigInt("0x" + wordAt(hex, arrayIndex)));
+      if (!(n >= 0 && n <= 20)) throw new Error("bad swap count");
+      var head = arrayIndex + 1;
+      for (var i = 0; i < n; i++) {
+        var rel = Number(BigInt("0x" + wordAt(hex, head + i)) / 32n);
+        out.push(decodeSwap(hex, head + rel));
+      }
+    } else {
+      out.push(decodeSwap(hex, arrayIndex));
+    }
+    return out;
+  }
+  function decodeSwap(hex, i) {
+    return {
+      callTo: addrOf(wordAt(hex, i)),
+      approveTo: addrOf(wordAt(hex, i + 1)),
+      sending: addrOf(wordAt(hex, i + 2)),
+      receiving: addrOf(wordAt(hex, i + 3)),
+      fromAmount: BigInt("0x" + wordAt(hex, i + 4)),
+      requiresDeposit: BigInt("0x" + wordAt(hex, i + 6)) !== 0n
+    };
+  }
+  // Solana drain guard: simulate the unsigned transaction (read-only) and check the user's balance changes.
+  // Input token outflow must not exceed the entered amount; SOL outflow must not exceed the entered amount
+  // (native input) plus a small fee/rent allowance; no other token of the user may decrease; same-chain token
+  // output must arrive in an account owned by the user. If the transaction cannot be simulated, it is refused.
+  var SOL_RPC = "https://api.mainnet-beta.solana.com";
+  var SOL_OVERHEAD = 30000000n;
+  var WSOL_MINT = "So11111111111111111111111111111111111111112";
+  var B58A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  function b58encBytes(bytes) {
+    var n = 0n;
+    for (var i = 0; i < bytes.length; i++) n = (n << 8n) | BigInt(bytes[i]);
+    var out = "";
+    while (n > 0n) { out = B58A[Number(n % 58n)] + out; n = n / 58n; }
+    for (var j = 0; j < bytes.length && bytes[j] === 0; j++) out = "1" + out;
+    return out;
+  }
+  function b64bytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function compact(buf, i) {
+    var v = 0, shift = 0;
+    for (;;) { var b = buf[i++]; v |= (b & 0x7f) << shift; if (!(b & 0x80)) break; shift += 7; }
+    return [v, i];
+  }
+  function parseSolMessage(buf) {
+    var i = 0, r;
+    r = compact(buf, i); i = r[1] + 64 * r[0];
+    var version = "legacy";
+    if (buf[i] & 0x80) { version = buf[i] & 0x7f; i += 1; }
+    i += 3;
+    r = compact(buf, i); i = r[1];
+    var keys = [];
+    for (var k = 0; k < r[0]; k++) { keys.push(b58encBytes(buf.slice(i, i + 32))); i += 32; }
+    i += 32;
+    r = compact(buf, i); i = r[1];
+    for (var n = 0; n < r[0]; n++) {
+      i += 1;
+      var na = compact(buf, i); i = na[1] + na[0];
+      var dl = compact(buf, i); i = dl[1] + dl[0];
+    }
+    var luts = [];
+    if (version !== "legacy" && i < buf.length) {
+      var nl = compact(buf, i); i = nl[1];
+      for (var m = 0; m < nl[0]; m++) {
+        var key = b58encBytes(buf.slice(i, i + 32)); i += 32;
+        var nw = compact(buf, i); i = nw[1]; var w = Array.prototype.slice.call(buf.slice(i, i + nw[0])); i += nw[0];
+        var nr = compact(buf, i); i = nr[1]; var ro = Array.prototype.slice.call(buf.slice(i, i + nr[0])); i += nr[0];
+        luts.push({ key: key, indexes: w.concat(ro) });
+      }
+    }
+    return { keys: keys, luts: luts };
+  }
+  async function solRpc(method, params) {
+    var res = await fetch(SOL_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }), referrerPolicy: "no-referrer" });
+    if (!res.ok) throw new Error("rpc http " + res.status);
+    var j = await res.json();
+    if (j.error) throw new Error("rpc error");
+    return j.result;
+  }
+  function tokInfo(acc) {
+    var d = acc && acc.data;
+    if (!d || typeof d !== "object" || !d.parsed || d.parsed.type !== "account") return null;
+    var inf = d.parsed.info;
+    return { owner: inf.owner, mint: inf.mint, amount: BigInt((inf.tokenAmount && inf.tokenAmount.amount) || "0"), delegate: inf.delegate || null };
+  }
+  function bytesContain(hay, needleHex) {
+    if (!needleHex || needleHex.length !== 40) return false;
+    var h = "";
+    for (var i = 0; i < hay.length; i++) h += hay[i].toString(16).padStart(2, "0");
+    return h.indexOf(needleHex) >= 0;
+  }
+  // expect: { user, fromMint, fromNative, amountRaw, sameChain, toMint, destEvm }
+  async function inspectSolanaTransaction(serializedBase64, expect) {
+    try {
+      var rawTx = b64bytes(serializedBase64);
+      var msg = parseSolMessage(rawTx);
+      if (msg.keys[0] !== expect.user) return { ok: false, why: "fee-payer" };
+      var all = msg.keys.slice();
+      var lutBytes = [];
+      for (var l = 0; l < msg.luts.length; l++) {
+        var lut = msg.luts[l];
+        var info = await solRpc("getAccountInfo", [lut.key, { encoding: "base64" }]);
+        var data = info && info.value && info.value.data && info.value.data[0];
+        if (!data) throw new Error("lookup table");
+        var tb = b64bytes(data), addrs = [];
+        for (var o = 56; o + 32 <= tb.length; o += 32) addrs.push(tb.slice(o, o + 32));
+        for (var x = 0; x < lut.indexes.length; x++) {
+          if (!addrs[lut.indexes[x]]) throw new Error("lookup index");
+          lutBytes.push(addrs[lut.indexes[x]]);
+          all.push(b58encBytes(addrs[lut.indexes[x]]));
+        }
+      }
+      if (expect.destEvm) {
+        var needle = String(expect.destEvm).toLowerCase().replace(/^0x/, "");
+        var found = bytesContain(rawTx, needle) || lutBytes.some(function (b) { return bytesContain(b, needle); });
+        if (!found) return { ok: false, why: "destination-recipient-not-encoded" };
+      }
+      var uniq = [];
+      all.forEach(function (k) { if (uniq.indexOf(k) < 0) uniq.push(k); });
+      var pre = [];
+      for (var c = 0; c < uniq.length; c += 100) {
+        var mr = await solRpc("getMultipleAccounts", [uniq.slice(c, c + 100), { encoding: "jsonParsed" }]);
+        pre = pre.concat(mr.value);
+      }
+      var sim = await solRpc("simulateTransaction", [serializedBase64, { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "processed", accounts: { encoding: "jsonParsed", addresses: uniq } }]);
+      if (!sim || !sim.value || sim.value.err) return { ok: false, why: "simulation-failed" };
+      var post = sim.value.accounts;
+      if (!post || post.length !== uniq.length) return { ok: false, why: "simulation-accounts" };
+      var amount = BigInt(expect.amountRaw), user = expect.user;
+      var fromMint = expect.fromNative ? WSOL_MINT : expect.fromMint;
+      var outMint = expect.toMint;
+      var solPre = 0n, solPost = 0n, inPre = 0n, inPost = 0n, outGain = 0n;
+      for (var q = 0; q < uniq.length; q++) {
+        var a = pre[q], b = post[q];
+        if (uniq[q] === user) { solPre = BigInt((a && a.lamports) || 0); solPost = BigInt((b && b.lamports) || 0); }
+        var ta = tokInfo(a), tb2 = tokInfo(b);
+        var op = ta && ta.owner, oq = tb2 && tb2.owner;
+        if (op === user || oq === user) {
+          var mint = (ta && ta.mint) || (tb2 && tb2.mint);
+          var pa = op === user ? ta.amount : 0n, pb = oq === user ? tb2.amount : 0n;
+          if (tb2 && tb2.delegate && tb2.delegate !== user && (!ta || ta.delegate !== tb2.delegate)) return { ok: false, why: "delegate-set" };
+          if (op === user && oq && oq !== user) return { ok: false, why: "token-account-owner-changed" };
+          if (ta && mint === WSOL_MINT) { solPre += BigInt((a && a.lamports) || 0); solPost += BigInt((b && b.lamports) || 0); }
+          if (mint === fromMint && !expect.fromNative) { inPre += pa; inPost += pb; }
+          else if (expect.sameChain && mint === outMint) { if (pb > pa) outGain += pb - pa; }
+          else if (pb < pa) return { ok: false, why: "other-token-outflow" };
+        }
+      }
+      var solDrop = solPre - solPost;
+      if (expect.fromNative) {
+        if (solDrop > amount + SOL_OVERHEAD) return { ok: false, why: "sol-outflow" };
+      } else {
+        if (solDrop > SOL_OVERHEAD) return { ok: false, why: "sol-outflow" };
+        var drop = inPre - inPost;
+        if (drop > amount) return { ok: false, why: "token-outflow" };
+        if (drop <= 0n) return { ok: false, why: "input-not-spent" };
+      }
+      if (expect.sameChain && outMint !== WSOL_MINT && outGain <= 0n) return { ok: false, why: "output-not-received" };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, why: "unverifiable" };
+    }
+  }
+
+  function inspectLifiCalldata(data, expect) {
+    var raw = String(data || "").toLowerCase();
+    if (!/^0x[0-9a-f]+$/.test(raw) || raw.length < 10) return { ok: false, why: "calldata" };
+    var sel = raw.slice(0, 10);
+    var hex = raw.slice(10);
+    if (hex.length % 64 !== 0) return { ok: false, why: "calldata" };
+    var kind = LIFI_SEL[sel];
+    var user = normAddr(expect.user);
+    var recipient = expect.recipient ? normAddr(expect.recipient) : user;
+    var fromTok = normAddr(expect.fromToken);
+    var amount = BigInt(expect.amountRaw);
+    var value = BigInt(expect.value || 0);
+    var nativeFrom = fromTok === ZERO_ADDR;
+    if (nativeFrom) { if (value !== amount) return { ok: false, why: "value" }; }
+    else if (value !== 0n) return { ok: false, why: "value" };
+    if (!kind) return { ok: false, why: "selector" };
+    try {
+      if (kind === "swap") {
+        var receiver = addrOf(wordAt(hex, 3));
+        if (receiver !== recipient) return { ok: false, why: "receiver" };
+        var minOut = BigInt("0x" + wordAt(hex, 4));
+        if (minOut <= 0n) return { ok: false, why: "min" };
+        var multiple = sel === "0x2c57e884" || sel === "0x5fd9ae2e" || sel === "0x736eac0b";
+        var swapOff = Number(BigInt("0x" + wordAt(hex, 5)) / 32n);
+        var swaps = decodeSwapArray(hex, swapOff, multiple);
+        var pulled = 0n;
+        for (var i = 0; i < swaps.length; i++) {
+          if (!swaps[i].requiresDeposit) continue;
+          if (swaps[i].sending !== fromTok && !(nativeFrom && swaps[i].sending === ZERO_ADDR)) return { ok: false, why: "asset" };
+          pulled += swaps[i].fromAmount;
+        }
+        if (!nativeFrom && pulled !== amount) return { ok: false, why: "amount" };
+        if (nativeFrom && pulled > amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x092e8fa4" || sel === "0xa3443faa") return { ok: false, why: "receiver" };
+      if (kind === "bridge" || kind === "swapbridge") {
+        var b = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var sending = addrOf(wordAt(hex, b + 4));
+        var receiverB = addrOf(wordAt(hex, b + 5));
+        var minAmount = BigInt("0x" + wordAt(hex, b + 6));
+        var dest = BigInt("0x" + wordAt(hex, b + 7));
+        var hasDestCall = BigInt("0x" + wordAt(hex, b + 9)) !== 0n;
+        if (hasDestCall) return { ok: false, why: "destination-call" };
+        if (String(dest) !== String(expect.toChain)) return { ok: false, why: "destination" };
+        if (expect.toFamily === "evm") {
+          if (receiverB !== recipient) return { ok: false, why: "receiver" };
+        } else if (POLYMER_SEL[sel]) {
+          // Polymer CCTP: the real destination is polymerData.mintRecipient (bytes32), word 2 of the 3rd argument.
+          if (!/^[0-9a-f]{64}$/.test(String(expect.destBytes || ""))) return { ok: false, why: "receiver" };
+          var pw = Number(BigInt("0x" + wordAt(hex, 2)) / 32n);
+          if (wordAt(hex, pw + 2) !== expect.destBytes) return { ok: false, why: "receiver" };
+        } else {
+          // Other bridges to non-EVM chains do not expose a recipient this guard can pin.
+          return { ok: false, why: "receiver" };
+        }
+        if (kind === "bridge") {
+          if (sending !== fromTok) return { ok: false, why: "asset" };
+          if (minAmount !== amount) return { ok: false, why: "amount" };
+        } else {
+          var arrOff = Number(BigInt("0x" + wordAt(hex, 1)) / 32n);
+          var sw = decodeSwapArray(hex, arrOff, true);
+          var dep = 0n;
+          for (var k = 0; k < sw.length; k++) {
+            if (!sw[k].requiresDeposit) continue;
+            if (sw[k].sending !== fromTok) return { ok: false, why: "asset" };
+            dep += sw[k].fromAmount;
+          }
+          if (dep !== amount) return { ok: false, why: "amount" };
+          if (minAmount > amount) return { ok: false, why: "amount" };
+        }
+        return { ok: true };
+      }
+      // Packed Across / Amarok entry points.
+      var bytes = raw.slice(2);
+      function sliceBytes(from, to) { return bytes.slice(from * 2, to * 2); }
+      if (sel === "0xc5d60e97") {
+        var depN = sliceBytes(12, 44).slice(24);
+        var recN = sliceBytes(44, 76);
+        if (depN !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recN.slice(24) !== recipient) return { ok: false, why: "receiver" };
+        return { ok: true };
+      }
+      if (sel === "0x36b92404") {
+        var depE = sliceBytes(12, 44).slice(24);
+        var recE = sliceBytes(44, 76);
+        var sendE = sliceBytes(76, 108).slice(24);
+        var amtE = BigInt("0x" + sliceBytes(140, 156));
+        if (depE !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recE.slice(24) !== recipient) return { ok: false, why: "receiver" };
+        if (sendE !== fromTok || amtE !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x72dd147e") {
+        var p = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var recM = wordAt(hex, p + 1);
+        var depM = addrOf(wordAt(hex, p + 2));
+        if (depM !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(recM) !== recipient) return { ok: false, why: "receiver" };
+        return { ok: true };
+      }
+      if (sel === "0x7260352d") {
+        var p2 = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var rec2 = wordAt(hex, p2 + 1);
+        var dep2 = addrOf(wordAt(hex, p2 + 2));
+        var send2 = addrOf(wordAt(hex, 1));
+        var amt2 = BigInt("0x" + wordAt(hex, 2));
+        if (dep2 !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(rec2) !== recipient) return { ok: false, why: "receiver" };
+        if (send2 !== fromTok || amt2 !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x90f21c80" || sel === "0xecda1c0e") {
+        var recA = sliceBytes(12, 32);
+        var sendA = sliceBytes(32, 52);
+        var amtA = BigInt("0x" + sliceBytes(52, 68));
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recA !== recipient || sendA !== fromTok || amtA !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x3abdecb4" || sel === "0x698fbb56") {
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(wordAt(hex, 1)) !== recipient) return { ok: false, why: "receiver" };
+        if (addrOf(wordAt(hex, 2)) !== fromTok || BigInt("0x" + wordAt(hex, 3)) !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0xbe3d05be") {
+        var off = Number(BigInt("0x" + wordAt(hex, 0)));
+        var len = Number(BigInt("0x" + wordAt(hex, off / 32)));
+        var inner = "0x" + hex.slice((off + 32) * 2, (off + 32 + len) * 2);
+        return inspectLifiCalldata(inner, expect);
+      }
+    } catch (e) { return { ok: false, why: "decode" }; }
+    return { ok: false, why: "selector" };
+  }
+
+  function solanaBytes(addr) {
+    var A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    var n = 0n;
+    var str = String(addr || "");
+    for (var i = 0; i < str.length; i++) {
+      var v = A.indexOf(str.charAt(i));
+      if (v < 0) return "";
+      n = n * 58n + BigInt(v);
+    }
+    var h = n.toString(16);
+    if (h.length % 2) h = "0" + h;
+    if (n === 0n) h = "";
+    var zeros = 0;
+    for (var z = 0; z < str.length && str.charAt(z) === "1"; z++) zeros++;
+    h = "00".repeat(zeros) + h;
+    if (h.length > 64) return "";
+    return h.padStart(64, "0");
+  }
+
   async function buildTransaction(params, opts) {
     var req = normalizeRequest(params);
     if (!req.sender) throw SwapRouteError("SENDER_REQUIRED", "sender (the user's wallet address) is required to build a transaction");
@@ -289,12 +636,38 @@
     if (!tx || !tx.data) throw SwapRouteError("TX_UNAVAILABLE", "LI.FI did not return a signable transaction right now.");
     var out = { quote: s, unsigned: true };
     if (CHAINS[req.fromChain].family === "solana") {
+      var solDestFamily = CHAINS[req.toChain].family;
+      if (solDestFamily !== "solana" && solDestFamily !== "evm") throw SwapRouteError("BAD_TARGET", "This Solana route cannot be verified; refusing to hand it to a wallet.");
+      var solCheck = await inspectSolanaTransaction(tx.data, {
+        user: req.sender,
+        fromMint: req.from.address,
+        fromNative: !!req.from.native || req.from.address === "11111111111111111111111111111111",
+        amountRaw: req.amountRaw,
+        sameChain: solDestFamily === "solana",
+        toMint: req.to.native ? WSOL_MINT : req.to.address,
+        destEvm: solDestFamily === "evm" ? req.recipient : null
+      });
+      if (!solCheck.ok) throw SwapRouteError("BAD_TARGET", "The Solana transaction could not be verified to spend only the entered amount (" + solCheck.why + "); refusing to hand it to a wallet.");
       out.type = "solana_versioned_transaction";
       out.transaction = { serializedBase64: tx.data, svmTransactionVersion: tx.svmTransactionVersion || null };
       out.note = "Quote-only in the embed widget. Deserialize and sign with the user's own Solana wallet; SwapRoute never signs.";
       return out;
     }
     if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) throw SwapRouteError("BAD_TARGET", "Unexpected transaction target " + String(tx.to).slice(0, 60) + "; refusing to hand it to a wallet.");
+    var destChain = CHAINS[req.toChain];
+    var destFamily = destChain.family;
+    var destUser = req.recipient || req.sender;
+    var inspected = inspectLifiCalldata(tx.data, {
+      user: req.sender,
+      recipient: destFamily === "evm" ? (req.recipient || req.sender) : req.sender,
+      fromToken: req.from.native ? E : req.from.address,
+      amountRaw: req.amountRaw,
+      value: tx.value || "0x0",
+      toChain: destChain.key === "SOL" ? "1151111081099710" : destChain.key,
+      toFamily: destFamily,
+      destBytes: destFamily === "solana" ? solanaBytes(destUser) : ""
+    });
+    if (!inspected.ok) throw SwapRouteError("BAD_TARGET", "The unsigned transaction does not match the entered amount and the user's wallet (" + inspected.why + "); refusing to hand it to a wallet.");
     if (tx.chainId !== undefined && Number(tx.chainId) !== CHAINS[req.fromChain].chainId) throw SwapRouteError("BAD_TARGET", "Transaction chainId does not match the source chain.");
     if (tx.from && String(tx.from).toLowerCase() !== req.sender.toLowerCase()) throw SwapRouteError("BAD_TARGET", "Transaction sender does not match the requested sender.");
     if (!req.from.native && tx.data.toLowerCase().indexOf(req.feeRecipient.slice(2).toLowerCase()) < 0 && req.crossChain === false) {
@@ -1039,7 +1412,7 @@
         if (b.approval) {
           if (String(b.approval.spender).toLowerCase() !== C.LIFI_EVM_DIAMOND) throw Object.assign(new Error(this.t("badTarget")), { code: "BAD_TARGET" });
           var al = await this._allowance(p, b.approval.token, acct, b.approval.spender);
-          if (al < BigInt(b.approval.amountRaw)) {
+          if (al !== BigInt(b.approval.amountRaw)) {
             this._cstat(this.t("approving"));
             var ah = await p.request({ method: "eth_sendTransaction", params: [{ from: acct, to: b.approval.token, data: "0x095ea7b3" + pad32(b.approval.spender) + BigInt(b.approval.amountRaw).toString(16).padStart(64, "0"), value: "0x0" }] });
             for (var i = 0; i < 60; i++) {

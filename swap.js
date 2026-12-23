@@ -63,6 +63,188 @@
     var f = (v % b).toString().padStart(dec, "0").replace(/0+$/, "");
     return (v / b).toString() + (f ? "." + f.slice(0, 6) : "");
   }
+
+  // ---- Drain guard: refuse any LI.FI transaction that would move more than the entered amount,
+  // approve anyone other than the LI.FI diamond, or pay the output to anyone other than the user's wallet.
+  var LIFI_SEL = Object.freeze({"0xc5d60e97": "other", "0x72dd147e": "other", "0x36b92404": "other", "0x7260352d": "other", "0xa1f1ce43": "bridge", "0x1794958f": "swapbridge", "0x6a90d66e": "bridge", "0x9b054bc4": "swapbridge", "0x6a51e9a9": "bridge", "0x63267469": "swapbridge", "0x8dc9932d": "bridge", "0x83f31917": "swapbridge", "0x90f21c80": "other", "0xecda1c0e": "other", "0x3abdecb4": "other", "0x698fbb56": "other", "0xc9851d0b": "bridge", "0x3cc9517b": "swapbridge", "0xbe3d05be": "other", "0xe0a4201c": "bridge", "0x4f3b0759": "swapbridge", "0x0315138f": "bridge", "0x8fd4d4dd": "swapbridge", "0x0ad553b3": "bridge", "0xee3314a1": "swapbridge", "0x02d452ab": "bridge", "0xe9017dc5": "swapbridge", "0x4004633e": "bridge", "0x2c7d2db0": "swapbridge", "0x5fcb0260": "bridge", "0xbe3d5ec5": "swapbridge", "0x05c54990": "bridge", "0x8352664c": "swapbridge", "0x678786ea": "bridge", "0x07b8e4c7": "swapbridge", "0x5f9af35d": "bridge", "0x76ad76fe": "swapbridge", "0xfc5f1003": "bridge", "0x606326ff": "swapbridge", "0x4666fc80": "swap", "0x733214a3": "swap", "0xaf7060fd": "swap", "0x2c57e884": "swap", "0x5fd9ae2e": "swap", "0x736eac0b": "swap", "0x6f9206ba": "bridge", "0x9c4b6dd9": "swapbridge", "0xf66fe519": "bridge", "0x7bf96e0a": "swapbridge", "0x02cba4a3": "bridge", "0xa9d0550f": "swapbridge", "0x8bf6ef99": "bridge", "0x9feb6731": "swapbridge", "0x9b6ee8e4": "bridge", "0x55206216": "swapbridge", "0xee9e98e0": "bridge", "0x4c279d6b": "swapbridge", "0x7dbcf1d9": "bridge", "0x6d21c5df": "swapbridge", "0x65782c4b": "bridge", "0xb9eaf86d": "swapbridge", "0x51ba4f75": "bridge", "0x2201536d": "swapbridge", "0xb4875292": "bridge", "0x80c65808": "swapbridge", "0x4213dfff": "bridge", "0x22256e89": "swapbridge", "0xef55f6dd": "bridge", "0xa342d3ff": "swapbridge", "0x4698f032": "bridge", "0x02631b09": "swapbridge", "0xc9fb76b1": "bridge", "0x9c70d7e6": "swapbridge", "0x782621d8": "bridge", "0x95726782": "swapbridge", "0xce8a97a5": "bridge", "0x5bb5d448": "swapbridge", "0xbab2bcfd": "bridge", "0x4f5e54b8": "swapbridge", "0xaf62c7d6": "bridge", "0xb4f37581": "swapbridge", "0xf434d6ca": "bridge", "0x17917a4e": "swapbridge", "0x092e8fa4": "bridge", "0xa3443faa": "swapbridge", "0x3f313808": "bridge", "0xa8f66666": "swapbridge", "0x14d53077": "bridge", "0xa6010a66": "swapbridge", "0x0691ff78": "bridge", "0xf26e657f": "swapbridge", "0xe23b7a08": "bridge", "0xc46059b2": "swapbridge", "0x9700ad75": "bridge", "0x7d9dd78b": "swapbridge", "0x2541ec57": "bridge", "0xad673d88": "swapbridge", "0x64261d58": "bridge", "0x21a3af52": "swapbridge", "0x65c958d4": "bridge", "0xac3dcc95": "swapbridge"});
+  var ZERO_ADDR = "0000000000000000000000000000000000000000";
+  var POLYMER_SEL = Object.freeze({ "0xf434d6ca": 1, "0x17917a4e": 1 });
+  function wordAt(hex, index) {
+    var start = index * 64;
+    if (start < 0 || start + 64 > hex.length) throw new Error("short calldata");
+    return hex.slice(start, start + 64);
+  }
+  function addrOf(word) { return word.slice(24); }
+  function normAddr(a) {
+    var s = String(a || "").toLowerCase().replace(/^0x/, "");
+    if (s === E.slice(2).toLowerCase()) return ZERO_ADDR;
+    return s;
+  }
+  function decodeSwapArray(hex, arrayIndex, multiple) {
+    var out = [];
+    if (multiple) {
+      var n = Number(BigInt("0x" + wordAt(hex, arrayIndex)));
+      if (!(n >= 0 && n <= 20)) throw new Error("bad swap count");
+      var head = arrayIndex + 1;
+      for (var i = 0; i < n; i++) {
+        var rel = Number(BigInt("0x" + wordAt(hex, head + i)) / 32n);
+        out.push(decodeSwap(hex, head + rel));
+      }
+    } else {
+      out.push(decodeSwap(hex, arrayIndex));
+    }
+    return out;
+  }
+  function decodeSwap(hex, i) {
+    return {
+      callTo: addrOf(wordAt(hex, i)),
+      approveTo: addrOf(wordAt(hex, i + 1)),
+      sending: addrOf(wordAt(hex, i + 2)),
+      receiving: addrOf(wordAt(hex, i + 3)),
+      fromAmount: BigInt("0x" + wordAt(hex, i + 4)),
+      requiresDeposit: BigInt("0x" + wordAt(hex, i + 6)) !== 0n
+    };
+  }
+  function inspectLifiCalldata(data, expect) {
+    var raw = String(data || "").toLowerCase();
+    if (!/^0x[0-9a-f]+$/.test(raw) || raw.length < 10) return { ok: false, why: "calldata" };
+    var sel = raw.slice(0, 10);
+    var hex = raw.slice(10);
+    if (hex.length % 64 !== 0) return { ok: false, why: "calldata" };
+    var kind = LIFI_SEL[sel];
+    var user = normAddr(expect.user);
+    var recipient = expect.recipient ? normAddr(expect.recipient) : user;
+    var fromTok = normAddr(expect.fromToken);
+    var amount = BigInt(expect.amountRaw);
+    var value = BigInt(expect.value || 0);
+    var nativeFrom = fromTok === ZERO_ADDR;
+    if (nativeFrom) { if (value !== amount) return { ok: false, why: "value" }; }
+    else if (value !== 0n) return { ok: false, why: "value" };
+    if (!kind) return { ok: false, why: "selector" };
+    try {
+      if (kind === "swap") {
+        var receiver = addrOf(wordAt(hex, 3));
+        if (receiver !== recipient) return { ok: false, why: "receiver" };
+        var minOut = BigInt("0x" + wordAt(hex, 4));
+        if (minOut <= 0n) return { ok: false, why: "min" };
+        var multiple = sel === "0x2c57e884" || sel === "0x5fd9ae2e" || sel === "0x736eac0b";
+        var swapOff = Number(BigInt("0x" + wordAt(hex, 5)) / 32n);
+        var swaps = decodeSwapArray(hex, swapOff, multiple);
+        var pulled = 0n;
+        for (var i = 0; i < swaps.length; i++) {
+          if (!swaps[i].requiresDeposit) continue;
+          if (swaps[i].sending !== fromTok && !(nativeFrom && swaps[i].sending === ZERO_ADDR)) return { ok: false, why: "asset" };
+          pulled += swaps[i].fromAmount;
+        }
+        if (!nativeFrom && pulled !== amount) return { ok: false, why: "amount" };
+        if (nativeFrom && pulled > amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x092e8fa4" || sel === "0xa3443faa") return { ok: false, why: "receiver" };
+      if (kind === "bridge" || kind === "swapbridge") {
+        var b = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var sending = addrOf(wordAt(hex, b + 4));
+        var receiverB = addrOf(wordAt(hex, b + 5));
+        var minAmount = BigInt("0x" + wordAt(hex, b + 6));
+        var dest = BigInt("0x" + wordAt(hex, b + 7));
+        var hasDestCall = BigInt("0x" + wordAt(hex, b + 9)) !== 0n;
+        if (hasDestCall) return { ok: false, why: "destination-call" };
+        if (String(dest) !== String(expect.toChain)) return { ok: false, why: "destination" };
+        if (expect.toFamily === "evm") {
+          if (receiverB !== recipient) return { ok: false, why: "receiver" };
+        } else if (POLYMER_SEL[sel]) {
+          // Polymer CCTP: the real destination is polymerData.mintRecipient (bytes32), word 2 of the 3rd argument.
+          if (!/^[0-9a-f]{64}$/.test(String(expect.destBytes || ""))) return { ok: false, why: "receiver" };
+          var pw = Number(BigInt("0x" + wordAt(hex, 2)) / 32n);
+          if (wordAt(hex, pw + 2) !== expect.destBytes) return { ok: false, why: "receiver" };
+        } else {
+          // Other bridges to non-EVM chains do not expose a recipient this guard can pin.
+          return { ok: false, why: "receiver" };
+        }
+        if (kind === "bridge") {
+          if (sending !== fromTok) return { ok: false, why: "asset" };
+          if (minAmount !== amount) return { ok: false, why: "amount" };
+        } else {
+          var arrOff = Number(BigInt("0x" + wordAt(hex, 1)) / 32n);
+          var sw = decodeSwapArray(hex, arrOff, true);
+          var dep = 0n;
+          for (var k = 0; k < sw.length; k++) {
+            if (!sw[k].requiresDeposit) continue;
+            if (sw[k].sending !== fromTok) return { ok: false, why: "asset" };
+            dep += sw[k].fromAmount;
+          }
+          if (dep !== amount) return { ok: false, why: "amount" };
+          if (minAmount > amount) return { ok: false, why: "amount" };
+        }
+        return { ok: true };
+      }
+      // Packed Across / Amarok entry points.
+      var bytes = raw.slice(2);
+      function sliceBytes(from, to) { return bytes.slice(from * 2, to * 2); }
+      if (sel === "0xc5d60e97") {
+        var depN = sliceBytes(12, 44).slice(24);
+        var recN = sliceBytes(44, 76);
+        if (depN !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recN.slice(24) !== recipient) return { ok: false, why: "receiver" };
+        return { ok: true };
+      }
+      if (sel === "0x36b92404") {
+        var depE = sliceBytes(12, 44).slice(24);
+        var recE = sliceBytes(44, 76);
+        var sendE = sliceBytes(76, 108).slice(24);
+        var amtE = BigInt("0x" + sliceBytes(140, 156));
+        if (depE !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recE.slice(24) !== recipient) return { ok: false, why: "receiver" };
+        if (sendE !== fromTok || amtE !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x72dd147e") {
+        var p = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var recM = wordAt(hex, p + 1);
+        var depM = addrOf(wordAt(hex, p + 2));
+        if (depM !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(recM) !== recipient) return { ok: false, why: "receiver" };
+        return { ok: true };
+      }
+      if (sel === "0x7260352d") {
+        var p2 = Number(BigInt("0x" + wordAt(hex, 0)) / 32n);
+        var rec2 = wordAt(hex, p2 + 1);
+        var dep2 = addrOf(wordAt(hex, p2 + 2));
+        var send2 = addrOf(wordAt(hex, 1));
+        var amt2 = BigInt("0x" + wordAt(hex, 2));
+        if (dep2 !== user) return { ok: false, why: "depositor" };
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(rec2) !== recipient) return { ok: false, why: "receiver" };
+        if (send2 !== fromTok || amt2 !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x90f21c80" || sel === "0xecda1c0e") {
+        var recA = sliceBytes(12, 32);
+        var sendA = sliceBytes(32, 52);
+        var amtA = BigInt("0x" + sliceBytes(52, 68));
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (recA !== recipient || sendA !== fromTok || amtA !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0x3abdecb4" || sel === "0x698fbb56") {
+        if (expect.toFamily !== "evm") return { ok: false, why: "receiver" };
+        if (addrOf(wordAt(hex, 1)) !== recipient) return { ok: false, why: "receiver" };
+        if (addrOf(wordAt(hex, 2)) !== fromTok || BigInt("0x" + wordAt(hex, 3)) !== amount) return { ok: false, why: "amount" };
+        return { ok: true };
+      }
+      if (sel === "0xbe3d05be") {
+        var off = Number(BigInt("0x" + wordAt(hex, 0)));
+        var len = Number(BigInt("0x" + wordAt(hex, off / 32)));
+        var inner = "0x" + hex.slice((off + 32) * 2, (off + 32 + len) * 2);
+        return inspectLifiCalldata(inner, expect);
+      }
+    } catch (e) { return { ok: false, why: "decode" }; }
+    return { ok: false, why: "selector" };
+  }
+
   function provider() { return window.ethereum && typeof window.ethereum.request === "function" ? window.ethereum : null; }
   function short(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; }
   function showWallet() { $("sw-wallet").textContent = account ? short(account) : ""; }
@@ -155,6 +337,9 @@
       if (!account) { btn.disabled = true; cstatus(m.noWallet, true); openModal(); return; }
       if (!tx) { cstatus(m.txLater); btn.disabled = true; openModal(); return; }
       if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
+      if (fc.family === "evm" && est.approvalAddress && String(est.approvalAddress).toLowerCase() !== LIFI_EVM_DIAMOND) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
+      var guard = inspectLifiCalldata(tx.data, { user: from, fromToken: fc.tokens[fts][0], amountRaw: amountRaw, value: tx.value || "0x0", toChain: tc.key, toFamily: tc.family, destBytes: "" });
+      if (!guard.ok) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
       cstatus(m.review);
       openModal();
     } catch (e) { status(String(e && e.message || e), true); }
@@ -203,8 +388,9 @@
     try {
       await ensureChain(p, last.fc.key);
       if (last.fromTok !== E && isEvmAddr(last.approval)) {
+        if (String(last.approval).toLowerCase() !== LIFI_EVM_DIAMOND) throw new Error(m.badTarget);
         var al = await allowance(p, last.fromTok, account, last.approval);
-        if (al < BigInt(last.amountRaw)) {
+        if (al !== BigInt(last.amountRaw)) {
           cstatus(m.approving);
           var ah = await p.request({ method: "eth_sendTransaction", params: [{ from: account, to: last.fromTok, data: "0x095ea7b3" + pad32(last.approval) + BigInt(last.amountRaw).toString(16).padStart(64, "0"), value: "0x0" }] });
           for (var i = 0; i < 60; i++) {
@@ -217,6 +403,8 @@
       cstatus(m.sending);
       var tx = last.tx;
       if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) throw new Error(m.badTarget);
+      var again = inspectLifiCalldata(tx.data, { user: account, fromToken: last.fromTok, amountRaw: last.amountRaw, value: tx.value || "0x0", toChain: last.sel[1] && CHAINS[last.sel[1]].key, toFamily: CHAINS[last.sel[1]].family, destBytes: "" });
+      if (!again.ok) throw new Error(m.badTarget);
       var params = { from: account, to: tx.to, data: tx.data };
       if (tx.value !== undefined && tx.value !== null) params.value = hexQty(tx.value);
       if (tx.gasLimit) params.gas = hexQty(tx.gasLimit);

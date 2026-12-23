@@ -89,7 +89,69 @@
     var native = String(rs.tokenIn).toLowerCase() === E;
     var value = BigInt(d.transactionValue || "0");
     if (native ? value !== BigInt(rs.amountIn) : value !== 0n) throw new Error(m.badTarget);
+    var kg = inspectKyberCalldata(d.data, { user: sender, fromToken: rs.tokenIn, toToken: rs.tokenOut, amountRaw: rs.amountIn, value: d.transactionValue || "0" });
+    if (!kg.ok) throw new Error(m.badTarget);
     return d;
+  }
+
+  // Kyber drain guard: decode swap(SwapExecutionParams) and check the input amount, the source receivers and
+  // the output receiver against what the user entered and the connected wallet.
+  function kword(hex, byteOff) {
+    if (!Number.isSafeInteger(byteOff) || byteOff < 0 || (byteOff + 32) * 2 > hex.length) throw new Error("short");
+    return hex.slice(byteOff * 2, (byteOff + 32) * 2);
+  }
+  function kuint(hex, o) { return BigInt("0x" + kword(hex, o)); }
+  function kaddr(hex, o) { var w = kword(hex, o); if (!/^0{24}/.test(w)) throw new Error("addr"); return w.slice(24); }
+  function koff(hex, o) { var v = kuint(hex, o); if (v > 1000000n || v % 32n !== 0n) throw new Error("off"); return Number(v); }
+  function karrA(hex, at) { var n = Number(kuint(hex, at)); if (n > 20) throw new Error("n"); var out = []; for (var i = 0; i < n; i++) out.push(kaddr(hex, at + 32 + 32 * i)); return out; }
+  function karrU(hex, at) { var n = Number(kuint(hex, at)); if (n > 20) throw new Error("n"); var out = []; for (var i = 0; i < n; i++) out.push(kuint(hex, at + 32 + 32 * i)); return out; }
+  function normTok(a) { a = String(a || "").toLowerCase().replace(/^0x/, ""); return a === "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ? "0".repeat(40) : a; }
+  // expect: { user, fromToken, toToken, amountRaw, value }
+  function inspectKyberCalldata(data, expect) {
+    try {
+      var raw = String(data || "").toLowerCase();
+      if (!/^0x[0-9a-f]+$/.test(raw) || raw.slice(0, 10) !== SELECTOR) return { ok: false, why: "selector" };
+      var hex = raw.slice(10);
+      var P = koff(hex, 0);
+      var callTarget = kaddr(hex, P);
+      var D = P + koff(hex, P + 96);
+      var srcToken = normTok(kaddr(hex, D)), dstToken = normTok(kaddr(hex, D + 32));
+      var srcReceivers = karrA(hex, D + koff(hex, D + 64));
+      var srcAmounts = karrU(hex, D + koff(hex, D + 96));
+      var feeReceivers = karrA(hex, D + koff(hex, D + 128));
+      var feeAmounts = karrU(hex, D + koff(hex, D + 160));
+      var dstReceiver = kaddr(hex, D + 192);
+      var amount = kuint(hex, D + 224);
+      var minReturn = kuint(hex, D + 256);
+      var flags = kuint(hex, D + 288);
+      var permitLen = kuint(hex, D + koff(hex, D + 320));
+      var entered = BigInt(expect.amountRaw);
+      var fromTok = normTok(expect.fromToken), toTok = normTok(expect.toToken);
+      var user = String(expect.user).toLowerCase().replace(/^0x/, "");
+      var native = fromTok === "0".repeat(40);
+      var value = BigInt(expect.value || "0");
+      if (native ? value !== entered : value !== 0n) return { ok: false, why: "value" };
+      if (flags & 0x02n) return { ok: false, why: "extra-eth" };
+      if (srcToken !== fromTok || dstToken !== toTok) return { ok: false, why: "asset" };
+      if (amount !== entered) return { ok: false, why: "amount" };
+      if (!(dstReceiver === user || dstReceiver === "0".repeat(40))) return { ok: false, why: "receiver" };
+      if (permitLen !== 0n) return { ok: false, why: "permit" };
+      if (minReturn <= 0n) return { ok: false, why: "min" };
+      var feeOnDst = (flags & 0x40n) !== 0n, inBps = (flags & 0x80n) !== 0n, simple = (flags & 0x20n) !== 0n;
+      var fee = 0n;
+      if (!feeOnDst) {
+        for (var i = 0; i < feeAmounts.length; i++) fee += inBps ? (entered * feeAmounts[i]) / 10000n : feeAmounts[i];
+        for (var f = 0; f < feeReceivers.length; f++) if (feeReceivers[f] !== FEE_RECIPIENT.slice(2).toLowerCase()) return { ok: false, why: "fee-receiver" };
+      }
+      var sum = 0n;
+      for (var k = 0; k < srcAmounts.length; k++) sum += srcAmounts[k];
+      if (!simple && !native) {
+        if (sum + fee !== entered) return { ok: false, why: "amount" };
+        for (var q = 0; q < srcReceivers.length; q++) if (srcReceivers[q] !== callTarget) return { ok: false, why: "src-receiver" };
+      }
+      if (!simple && native && srcAmounts.length && sum + fee !== entered) return { ok: false, why: "amount" };
+      return { ok: true };
+    } catch (e) { return { ok: false, why: "decode" }; }
   }
 
   function openModal() { $("sw-modal").hidden = false; $("cf-confirm").focus(); }
@@ -161,7 +223,7 @@
       var tx = await build(last.c, rs, account);
       if (last.fromTok !== E) {
         var al = await allowance(p, last.fromTok, account);
-        if (al < last.amountRaw) {
+        if (al !== last.amountRaw) {
           cstatus(m.approving);
           var ah = await p.request({ method: "eth_sendTransaction", params: [{ from: account, to: last.fromTok, data: "0x095ea7b3" + pad32(ROUTER) + last.amountRaw.toString(16).padStart(64, "0"), value: "0x0" }] });
           for (var i = 0; i < 60; i++) {
