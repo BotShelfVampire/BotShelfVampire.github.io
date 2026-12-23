@@ -130,7 +130,8 @@
       $("sw-out").hidden = false;
       if (!verified) { status(m.feeMissing, true); return; }
       if (fc.family !== "evm") { status(m.sol); return; }
-      if (!tx || String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) { status(m.badTarget, true); return; }
+      if (!tx) { status(from === fee ? m.connectFirst : m.txLater); return; }
+      if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) { status(m.badTarget, true); return; }
       last = { j: j, tx: tx, fc: fc, fcn: fcn, fromTok: fc.tokens[fts][0], amountRaw: amountRaw, from: from, approval: est.approvalAddress };
       if (!tx) { status(from === fee ? m.connectFirst : m.txLater); return; }
       status(m.ready);

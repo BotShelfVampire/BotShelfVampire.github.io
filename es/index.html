@@ -45,7 +45,7 @@
       <div><label for="sw-tt">Token de destino</label><select id="sw-tt"></select></div>
       <div><label for="sw-amt">Cantidad</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
     </div>
-    <div style="margin-top:12px"><label for="sw-addr">Dirección de tu wallet (solo pública, opcional hasta conectar)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
+    <div class="mt"><label for="sw-addr">Dirección de tu wallet (solo pública, opcional hasta conectar)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
     <div class="actions">
       <button class="btn" id="sw-quote" type="button">Obtener cotización</button>
       <button class="btn alt" id="sw-connect" type="button">Conectar wallet</button>
@@ -53,7 +53,7 @@
     </div>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
-    <p class="note" style="margin-top:14px">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+    <p class="note mt">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
 
