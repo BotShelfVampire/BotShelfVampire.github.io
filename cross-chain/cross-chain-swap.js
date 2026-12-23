@@ -2,7 +2,7 @@
 // deposit / SpokePoolPeriphery depositNative), not LI.FI. Used while LI.FI quotes are rate limited.
 // Same-asset routes (USDC, USDT, ETH) use the Across deposit directly. Cross-asset routes (for example
 // USDC on one chain to ETH on another) use Across swapAndBridge, which swaps on the origin chain first;
-// the source swap is decoded and checked too. Routes that swap on the destination chain are refused.
+// the source swap is decoded and checked too. Routes that swap on the destination chain are decoded too and allowed only when they spend the bridged amount and pay the connected wallet.
 // Non-custodial: the unsigned transaction is signed and sent by the user's own wallet.
 // One click on "Swap" fetches the quote and opens one confirmation screen; only
 // "Confirm swap" asks the wallet to sign.
@@ -552,6 +552,71 @@
     return { why: "dst-commands" };
   }
 
+  // Destination-chain swaps on Arbitrum, Optimism and Base: Across has the handler approve the bridged
+  // token to the 0x AllowanceHolder or the LI.FI diamond and call it. The swap must spend exactly the
+  // bridged amount, pay its output (WETH when the user receives ETH) back to the handler, and use only
+  // known Settler actions whose recipients are the Settler or the handler.
+  var DEST_SWAP_CHAINS = { 10: 1, 8453: 1, 42161: 1 };
+  function decodeZeroExDestSwap(call, bridged, outTok, bridgedAmount) {
+    if (call.slice(0, 8) !== "2213bc0b") return { why: "dst-0x-selector" };
+    var h = call.slice(8), r = new Reader(h);
+    var operator = r.addr(0), token = r.addr(32), amount = r.uint(64), target = r.addr(96);
+    if (r.off(128) !== 160) return { why: "dst-0x-layout" };
+    if (token !== bridged) return { why: "dst-0x-token" };
+    if (amount !== bridgedAmount) return { why: "dst-amount" };
+    if (operator !== target) return { why: "dst-0x-operator" };
+    var db = r.bytes(160);
+    if (db.end * 2 !== h.length) return { why: "dst-0x-trailing" };
+    var inner = db.data;
+    if (inner.slice(0, 8) !== "1fff991f") return { why: "dst-settler-selector" };
+    var ih = inner.slice(8), q = new Reader(ih), H = "0f7ae28de1c8532170ad4ee566b5801485c13a0e";
+    var recipient = q.addr(0), buy = q.addr(32), minOut = q.uint(64);
+    if (q.off(96) !== 160) return { why: "dst-settler-layout" };
+    if (recipient !== H) return { why: "dst-recipient" };
+    if (buy !== outTok) return { why: "dst-buy" };
+    if (minOut <= 0n) return { why: "dst-min" };
+    var acts = dynArrayBytes(q, 0, 160);
+    if (!acts.length) return { why: "dst-settler-actions" };
+    var pulled = false;
+    for (var i = 0; i < acts.length; i++) {
+      var a = acts[i], sel = a.slice(0, 8), ah = a.slice(8);
+      if (ah.length < 64) return { why: "dst-action-short" };
+      var w0 = ah.slice(0, 64);
+      if (!isCleanAddr(w0)) return { why: "dst-action-dirty" };
+      w0 = w0.slice(24);
+      if (VIP_ACTIONS[sel]) {
+        if (w0 !== target) return { why: "dst-vip-recipient" };
+        if (ah.length < 192) return { why: "dst-action-short" };
+        if (!isCleanAddr(ah.slice(64, 128)) || ah.slice(88, 128) !== bridged) return { why: "dst-vip-token" };
+        if (BigInt("0x" + ah.slice(128, 192)) !== bridgedAmount) return { why: "dst-amount" };
+        pulled = true;
+      } else if (RECIPIENT_ACTIONS[sel]) { if (w0 !== target && w0 !== H) return { why: "dst-action-recipient" }; }
+      else if (sel === "5f80abae") { if (w0 !== ZEROX_SLIPPAGE_FEE && w0 !== H && w0 !== target) return { why: "dst-slippage-recipient" }; }
+      else if (PLAIN_ACTIONS[sel]) { /* pays the Settler itself */ }
+      else return { why: "dst-action-unknown" };
+    }
+    if (!pulled) return { why: "dst-no-pull" };
+    return { minOut: minOut };
+  }
+  function decodeLifiDestSwap(call, bridged, outTok, bridgedAmount, user) {
+    if (call.slice(0, 8) !== "4666fc80") return { why: "dst-lifi-selector" };
+    var h = call.slice(8), r = new Reader(h), H = "0f7ae28de1c8532170ad4ee566b5801485c13a0e";
+    dynString(r, 0, r.off(32)); dynString(r, 0, r.off(64));
+    var receiver = r.addr(96), minAmount = r.uint(128), sOff = r.off(160);
+    if (receiver !== H) return { why: "dst-recipient" };
+    if (minAmount <= 0n) return { why: "dst-min" };
+    var callTo = r.addr(sOff), approveTo = r.addr(sOff + 32), sending = r.addr(sOff + 64), receiving = r.addr(sOff + 96);
+    var fromAmount = r.uint(sOff + 128), reqDep = r.uint(sOff + 192);
+    if (sending !== bridged) return { why: "dst-lifi-sending" };
+    if (receiving !== outTok) return { why: "dst-lifi-receiving" };
+    if (fromAmount !== bridgedAmount) return { why: "dst-amount" };
+    if (reqDep !== 1n) return { why: "dst-lifi-deposit" };
+    if (callTo === "0".repeat(40) || approveTo === "0".repeat(40)) return { why: "dst-lifi-target" };
+    if (callTo === user || approveTo === user || callTo === H || approveTo === H) return { why: "dst-lifi-target" };
+    if (r.bytes(sOff + r.off(sOff + 160)).data.length < 8) return { why: "dst-lifi-calldata" };
+    return { minOut: minAmount };
+  }
+
   // Destination instructions for routes that swap on the destination chain through the Uniswap router.
   // Expected: bridged token drained from the handler to the pinned router, the router swap, optional
   // unwrap of the wrapped native token, the 0.25% fee to the fee recipient, the rest drained to the
@@ -559,8 +624,9 @@
   function checkDestSwapInstructions(ins, x, bridged, outAmt) {
     var H = bare(x.dst.handler), FEE = bare(FEE_RECIPIENT), user = bare(x.user), E = bare(x.dst.emitter);
     var ur = UNI_UR[x.dst.id];
-    if (!ur) return { why: "dst-chain" };
+    if (!ur && !DEST_SWAP_CHAINS[x.dst.id]) return { why: "dst-chain" };
     if (ins.fallback !== user) return { why: "dst-fallback" };
+    if (!ur) return checkDestSwapInstructionsExchange(ins, x, bridged, outAmt);
     var cs = ins.calls;
     if (cs.length !== (x.nativeOut ? 7 : 6)) return { why: "dst-calls" };
     function isDrain(c, token, to) {
@@ -574,6 +640,53 @@
     var u = cs[1];
     if (!(u.target === ur && u.value === 0n)) return { why: "dst-router" };
     var sw = decodeUniswapDestSwap(u.data, bridged, outTok, outAmt);
+    if (sw.why) return sw;
+    var i = 2;
+    if (x.nativeOut) {
+      var w = cs[2];
+      if (!(w.target === H && w.value === 0n && w.data === expectedUnwrap(outTok))) return { why: "unwrap" };
+      i = 3;
+    }
+    var fee = sw.minOut * FEE_BPS / 10000n;
+    var f = cs[i];
+    if (x.nativeOut) {
+      if (!(f.target === FEE && f.data === "" && f.value === fee)) return { why: "fee" };
+    } else {
+      if (!(f.target === outTok && f.value === 0n && f.data.length === 8 + 128 && f.data.slice(0, 8) === "a9059cbb" &&
+        /^0{24}/.test(f.data.slice(8, 8 + 24)) && f.data.slice(8 + 24, 8 + 64) === FEE && BigInt("0x" + f.data.slice(8 + 64, 8 + 128)) === fee)) return { why: "fee" };
+    }
+    if (!isDrain(cs[i + 1], x.nativeOut ? "0".repeat(40) : outTok, user)) return { why: "drain" };
+    if (!isDrain(cs[i + 2], bridged, user)) return { why: "drain-bridged" };
+    var e = cs[i + 3];
+    if (!(e.target === E && e.value === 0n && e.data.slice(0, 8) === "d836083e")) return { why: "emit" };
+    return { minOut: sw.minOut, fee: fee };
+  }
+
+  // Destination instructions where the handler swaps through 0x or LI.FI (Arbitrum, Optimism, Base):
+  // approve the bridged token to the pinned exchange, the exchange swap, optional unwrap, the 0.25%
+  // fee to the fee recipient, the rest drained to the connected wallet, leftover bridged token drained
+  // to the connected wallet, and the Across event.
+  function checkDestSwapInstructionsExchange(ins, x, bridged, outAmt) {
+    var H = bare(x.dst.handler), FEE = bare(FEE_RECIPIENT), user = bare(x.user), E = bare(x.dst.emitter);
+    var cs = ins.calls;
+    if (cs.length !== (x.nativeOut ? 7 : 6)) return { why: "dst-calls" };
+    function isDrain(c, token, to) {
+      return c.target === H && c.value === 0n && c.data.length === 8 + 128 && c.data.slice(0, 8) === "ef8738d3" &&
+        /^0{24}/.test(c.data.slice(8, 8 + 24)) && c.data.slice(8 + 24, 8 + 64) === token &&
+        /^0{24}/.test(c.data.slice(8 + 64, 8 + 64 + 24)) && c.data.slice(8 + 64 + 24, 8 + 128) === to;
+    }
+    var outTok = x.nativeOut ? bare(x.dst.weth) : bare(x.dstToken);
+    if (x.nativeOut && !x.dst.weth) return { why: "native-out" };
+    var ex = cs[1].target, spender;
+    if (ex === ZEROX_ALLOWANCE_HOLDER) spender = ZEROX_ALLOWANCE_HOLDER;
+    else if (ex === LIFI_DIAMOND) spender = LIFI_DIAMOND;
+    else return { why: "dst-exchange" };
+    var ap = cs[0];
+    if (!(ap.target === bridged && ap.value === 0n && ap.data.length === 8 + 128 && ap.data.slice(0, 8) === "095ea7b3" &&
+      /^0{24}/.test(ap.data.slice(8, 8 + 24)) && ap.data.slice(8 + 24, 8 + 64) === spender)) return { why: "dst-approve" };
+    var u = cs[1];
+    if (u.value !== 0n) return { why: "dst-router" };
+    var sw = spender === ZEROX_ALLOWANCE_HOLDER ? decodeZeroExDestSwap(u.data, bridged, outTok, outAmt) : decodeLifiDestSwap(u.data, bridged, outTok, outAmt, user);
     if (sw.why) return sw;
     var i = 2;
     if (x.nativeOut) {
@@ -852,10 +965,10 @@
     btn.disabled = true;
     try {
       var q = last.q, x = buildExpect(q, account);
-      x.spender = isCrossAsset(q) && isOriginSwapTx(j.swapTx) ? PERIPHERY : x.src.spoke;
       await ensureChain(p, x.src.id);
       // Fresh quote right before signing, decoded and checked by the guard.
       var j = await getQuote(q, account);
+      x.spender = isCrossAsset(q) && isOriginSwapTx(j.swapTx) ? PERIPHERY : x.src.spoke;
       var tx = { to: lc(j.swapTx.to), data: lc(j.swapTx.data), value: j.swapTx.value || "0" };
       var g = guardRoute(tx, x, q);
       if (!g.ok) throw new Error(m.badTarget);
