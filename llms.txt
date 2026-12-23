@@ -20,6 +20,6 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 
 ## Planners
 
-- [X Money cash planner](https://botshelfvampire.github.io/xmoney/): compare keeping a dollar amount in X Money (published 4.00% or 6.00% APY, 1.75% instant withdrawal fee) with a live LI.FI quote for swapping the same amount of USDC on SwapRoute. Shareable link. X Money is for eligible US users only and does not hold crypto. The planner never connects to X Money; swaps are signed in the user own wallet.
+- [X Money cash planner](https://botshelfvampire.github.io/xmoney/): compare keeping a dollar amount in X Money (published 4.00% or 6.00% APY, 1.75% instant withdrawal fee) with a live LI.FI quote for swapping the same amount of USDC on SwapRoute. Shareable link. X Money is for eligible US users only and does not hold crypto. The planner never connects to X Money; swaps are signed in the user's own wallet.
 - [Large swaps](https://botshelfvampire.github.io/large-swap/) and [small swaps](https://botshelfvampire.github.io/small-swap/).
 - [Regional pages](https://botshelfvampire.github.io/regions/).
