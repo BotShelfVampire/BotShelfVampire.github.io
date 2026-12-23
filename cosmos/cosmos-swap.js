@@ -18,6 +18,10 @@ const TOKENS = {
   USDT: ["ibc/C04045E92DAB916D314B19A50796AF0ED1F9DC4E075040242C3D57BCA035D2FA", 6, "USDT"],
   OSMO: ["ibc/14F9BC3E44B8A9C1BE1FB08980FAB87034C9905EF17CF2F5008FC085218811CC", 6, "OSMO"],
   TIA: ["ibc/55148A7DA8BEC90853F68D58085D56ED3531907CEE97C379F9534BDEA7E64698", 6, "TIA"],
+  INJ: ["ibc/6469BDA6F62C4F4B8F76629FA1E72A02A3D1DD9E2B22DDB3C3B2296DEAD29AB8", 18, "INJ"],
+  STARS: ["factory/cosmos1s8qx0zvz8yd6e4x0mqmqf7fr9vvfn6226hkvrq/ustars", 6, "STARS"],
+  dATOM: ["ibc/AFC2F1B2FD45D549E34445E63921ECDECF1EAC68DA72412C2E087BEB503693F2", 6, "dATOM"],
+  SCRT: ["ibc/1542F8DC70E7999691E991E1EDEB1B47E65E3A217B1649D347098EE48ACB580F", 6, "SCRT"],
 };
 const PREFIX = { "cosmoshub-4": "cosmos", "osmosis-1": "osmo", "injective-1": "inj", "phoenix-1": "terra", "neutron-1": "neutron", "noble-1": "noble", "kaiyo-1": "kujira", "core-1": "core", "pacific-1": "sei", "juno-1": "juno", "stargaze-1": "stars", "akashnet-2": "akash", "crescent-1": "cre", "secret-4": "secret", "agoric-3": "agoric", "axelar-dojo-1": "axelar", "dydx-mainnet-1": "dydx", "celestia": "celestia", "stride-1": "stride", "migaloo-1": "migaloo", "archway-1": "archway", "dymension_1100-1": "dym", "chihuahua-1": "chihuahua", "carbon-1": "swth", "pio-mainnet-1": "pio", "regen-1": "regen", "omniflixhub-1": "omniflix", "kichain-2": "ki", "comdex-1": "comdex", "evmos_9001-2": "evmos", "haqq_11235-1": "haqq", "xpla_37-1": "xpla", "quicksilver-2": "quick", "umee-1": "umee", "terra-2": "terra" };
 const $ = (id) => document.getElementById(id);
