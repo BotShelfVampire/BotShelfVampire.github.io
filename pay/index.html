@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Crypto payment links | SwapRoute Pay</title>
+  <meta name="description" content="Create a free stablecoin payment link. The payer signs in their own wallet and the payment goes straight to your wallet. Non-custodial, 0.25% fee.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pay/">
+  <meta property="og:title" content="Crypto payment links | SwapRoute Pay">
+  <meta property="og:description" content="Free stablecoin payment links. Non-custodial: the payer signs in their own wallet and funds go straight to the recipient. 0.25% fee.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pay/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    @media(max-width:860px){.pay-grid{grid-template-columns:1fr}}
+    .field{margin:0 0 14px}
+    .field label{display:block;margin:0 0 6px}
+    .field input,.field select{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .out-link{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--surf2);border-radius:12px;padding:10px 12px;margin:10px 0}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;text-align:right}
+    .status.err{color:var(--bad)}
+    .big-amt{font-size:40px;font-weight:800;letter-spacing:-1px;margin:4px 0 10px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute Pay</a>
+  <nav class="main"><a href="../">SwapRoute</a></nav>
+</div></header>
+<main>
+
+<section class="hero" id="create"><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · payment links</p>
+    <h1>Get paid in stablecoins with one link</h1>
+    <p class="lead">Make a payment link in seconds and share it with your customer, client or fan. They open it, connect their wallet and pay. The stablecoins go straight from their wallet to yours.</p>
+    <p class="speed">No account, no sign-up, no one holding your money.</p>
+    <ul class="chips"><li>Non-custodial</li><li>USDC and USDT</li><li>7 EVM chains</li><li>0.25% fee</li></ul>
+    <p class="note">Useful for freelancers, online shops, digital goods sellers, streamers and independent creators of every kind, including adult creators (18+) whose card processors or payment apps restrict them. This page only moves payments. It does not host, sell or link to any content.</p>
+  </div>
+  <div class="swap">
+    <div class="swap-head"><h2>Create a payment link</h2></div>
+    <div class="field"><label for="c-to">Your receiving wallet (EVM address)</label><input id="c-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="42"></div>
+    <div class="row2">
+      <div class="field"><label for="c-chain">Network</label><select id="c-chain"></select></div>
+      <div class="field"><label for="c-token">Stablecoin</label><select id="c-token"></select></div>
+    </div>
+    <div class="field"><label for="c-amt">Amount the payer sends</label><input id="c-amt" type="text" inputmode="decimal" value="20" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label for="c-memo">Label (optional, shown to the payer)</label><input id="c-memo" type="text" maxlength="60" autocomplete="off" placeholder="Order #1042"></div>
+    <button class="btn primary wide" id="c-make" type="button">Create link</button>
+    <p class="status" id="c-status" role="status"></p>
+    <div id="c-out" hidden>
+      <div class="out-link" id="c-link"></div>
+      <button class="btn ghost" id="c-copy" type="button">Copy link</button>
+      <a class="btn primary" id="c-open" href="#" target="_blank" rel="noopener">Open link</a>
+    </div>
+    <p class="custody">SwapRoute Pay never holds funds. Payments go directly from the payer's wallet to your wallet in one transaction. A 0.25% fee is sent in the same transaction to the SwapRoute fee address.</p>
+  </div>
+</div></section>
+
+<section class="hero" id="checkout" hidden><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · checkout</p>
+    <h1>Pay with stablecoins</h1>
+    <p class="lead" id="p-memo"></p>
+    <p class="note">Check the recipient address before you pay. Crypto payments cannot be reversed.</p>
+  </div>
+  <div class="swap" aria-labelledby="p-title">
+    <div class="swap-head"><h2 id="p-title">Payment</h2><span class="pill" id="p-wallet"></span></div>
+    <div class="big-amt" id="p-amt"></div>
+    <div class="cdetails">
+      <div class="crow"><span>Network</span><span id="p-chain"></span></div>
+      <div class="crow"><span>Recipient</span><span id="p-to" class="mono"></span></div>
+      <div class="crow"><span>Recipient gets</span><span id="p-recv"></span></div>
+      <div class="crow"><span>Fee (0.25%)</span><span id="p-fee"></span></div>
+    </div>
+    <button class="btn primary wide" id="p-pay" type="button">Pay</button>
+    <p class="status" id="p-status" role="status"></p>
+    <p class="custody">You sign in your own wallet. SwapRoute Pay never holds your funds. The payment goes straight to the recipient.</p>
+  </div>
+</div></section>
+
+</main>
+<div class="modal" id="p-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="p-confirm-h">
+    <h2 id="p-confirm-h">Confirm payment</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Network</span><span id="cf-chain"></span></div>
+      <div class="crow"><span>Recipient</span><span id="cf-to" class="mono"></span></div>
+      <div class="crow"><span>Recipient gets</span><span id="cf-recv"></span></div>
+      <div class="crow"><span>Fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee address</span><span id="cf-feeto" class="mono"></span></div>
+    </div>
+    <p class="note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm payment</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute Pay · Non-custodial · 18+ where adult services are involved · <a href="./">Create a payment link</a> · <a href="../">SwapRoute</a></div></footer>
+<script src="pay.js" defer></script>
+</body>
+</html>
