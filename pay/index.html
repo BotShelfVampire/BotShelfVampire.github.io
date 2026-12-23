@@ -26,6 +26,13 @@
     .status.err{color:var(--bad)}
     .big-amt{font-size:40px;font-weight:800;letter-spacing:-1px;margin:4px 0 10px}
     [hidden]{display:none!important}
+    .check{display:flex;gap:8px;align-items:center;font-weight:400}
+    .check input{width:auto}
+    .qr{margin:14px 0 6px;background:#fff;display:inline-block;padding:8px;border-radius:12px}
+    .qr svg{display:block;width:200px;height:200px}
+    .how{margin:14px 0}
+    .how summary{cursor:pointer;font-weight:600}
+    .how li{margin:6px 0}
   </style>
 </head>
 <body>
@@ -52,6 +59,7 @@
       <div class="field"><label for="c-token">Stablecoin</label><select id="c-token"></select></div>
     </div>
     <div class="field"><label for="c-amt">Amount the payer sends</label><input id="c-amt" type="text" inputmode="decimal" value="20" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label class="check"><input id="c-any" type="checkbox"> Let the payer choose the amount (for tips, gifts and donations)</label></div>
     <div class="field"><label for="c-memo">Label (optional, shown to the payer)</label><input id="c-memo" type="text" maxlength="60" autocomplete="off" placeholder="Order #1042"></div>
     <button class="btn primary wide" id="c-make" type="button">Create link</button>
     <p class="status" id="c-status" role="status"></p>
@@ -59,7 +67,19 @@
       <div class="out-link" id="c-link"></div>
       <button class="btn ghost" id="c-copy" type="button">Copy link</button>
       <a class="btn primary" id="c-open" href="#" target="_blank" rel="noopener">Open link</a>
+      <div id="c-qr" class="qr" hidden></div>
+      <p class="note" id="c-qr-note" hidden>Scan the QR code with a phone camera to open the payment link.</p>
     </div>
+    <details class="how"><summary>How to use your payment link</summary>
+      <ol>
+        <li>Enter the wallet address where you want to receive, then choose the network and stablecoin. Pick a network where your payer already holds USDC or USDT; Base and Polygon usually have low network fees.</li>
+        <li>Set the amount, or tick "Let the payer choose the amount" for tips and gifts.</li>
+        <li>Press "Create link", then copy the link or share the QR code in your bio, profile, messages, invoices or stream.</li>
+        <li>The payer opens the link and pays from their own wallet. They need the chosen stablecoin on the chosen network, plus a little of that network's coin for the network fee.</li>
+        <li>Check your wallet for the incoming transfer. You receive 99.75% of the amount the payer sends.</li>
+      </ol>
+      <p class="note">Anyone can create a link for any receiving address, so payers should always check the recipient address shown at checkout. SwapRoute Pay does not host, sell or link to any content.</p>
+    </details>
     <p class="custody">SwapRoute Pay never holds funds. Payments go directly from the payer's wallet to your wallet. A 0.25% fee is sent from the payer's wallet to the SwapRoute fee address. The payer never gives a token approval to any contract.</p>
   </div>
 </div></section>
@@ -74,6 +94,7 @@
   <div class="swap" aria-labelledby="p-title">
     <div class="swap-head"><h2 id="p-title">Payment</h2><span class="pill" id="p-wallet"></span></div>
     <div class="big-amt" id="p-amt"></div>
+    <div class="field" id="p-any" hidden><label for="p-any-amt">Amount to pay (you choose)</label><input id="p-any-amt" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="e.g. 10"></div>
     <div class="cdetails">
       <div class="crow"><span>Network</span><span id="p-chain"></span></div>
       <div class="crow"><span>Recipient</span><span id="p-to" class="mono"></span></div>
@@ -105,6 +126,7 @@
   </div>
 </div>
 <footer><div class="wrap">SwapRoute Pay · Non-custodial · 18+ where adult services are involved · <a href="./">Create a payment link</a> · <a href="../">SwapRoute</a></div></footer>
+<script src="qrcode.js" defer></script>
 <script src="pay.js" defer></script>
 </body>
 </html>

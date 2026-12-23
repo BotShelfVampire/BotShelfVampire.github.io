@@ -50,16 +50,35 @@
     var to = $("c-to").value.trim(), cn = $("c-chain").value, tk = $("c-token").value, c = CHAINS[cn];
     if (!isAddr(to)) return cstatus("Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
     if (!c.tokens[tk]) return cstatus("Choose a stablecoin.", true);
-    var amt = toBase($("c-amt").value, c.tokens[tk][1]);
-    if (!amt || split(amt).fee === 0n) return cstatus("Enter an amount of at least 0.04.", true);
-    var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: fromBase(amt, c.tokens[tk][1]) });
+    var any = $("c-any") && $("c-any").checked;
+    var amt = any ? null : toBase($("c-amt").value, c.tokens[tk][1]);
+    if (!any && (!amt || split(amt).fee === 0n)) return cstatus("Enter an amount of at least 0.04.", true);
+    var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
     var memo = $("c-memo").value.trim().slice(0, 60);
     if (memo) q.set("label", memo);
     var url = location.origin + location.pathname + "?" + q.toString();
     $("c-link").textContent = url; $("c-open").href = url; $("c-out").hidden = false;
+    showQr(url);
+    if (any) { cstatus("The payer chooses the amount. You receive 99.75% of what the payer sends."); return; }
     var s = split(amt);
     cstatus("Payer sends " + fromBase(amt, c.tokens[tk][1]) + " " + tk + ". You receive " + fromBase(s.recv, c.tokens[tk][1]) + " " + tk + ".");
   });
+  function showQr(url) {
+    var box = $("c-qr"); if (!box) return;
+    box.textContent = ""; box.hidden = true; if ($("c-qr-note")) $("c-qr-note").hidden = true;
+    if (typeof qrcode !== "function") return;
+    try {
+      var qr = qrcode(0, "M"); qr.addData(url); qr.make();
+      // Library output is a plain SVG of rectangles; parse as image markup and keep only the SVG element.
+      var doc = new DOMParser().parseFromString(qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true }), "image/svg+xml");
+      var svg = doc.documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror, script")) return;
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      box.appendChild(document.importNode(svg, true));
+      box.hidden = false; if ($("c-qr-note")) $("c-qr-note").hidden = false;
+    } catch (e) { box.hidden = true; }
+  }
+  if ($("c-any")) $("c-any").onchange = function () { $("c-amt").disabled = $("c-any").checked; $("c-out").hidden = true; cstatus(""); };
   $("c-copy").addEventListener("click", function () {
     var b = $("c-copy"); if (!navigator.clipboard) return;
     navigator.clipboard.writeText($("c-link").textContent).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy link"; }, 1500); }).catch(function () {});
@@ -84,9 +103,28 @@
     var to = (qs.get("to") || "").trim(), cn = qs.get("chain") || "", tk = qs.get("token") || "";
     var c = CHAINS[cn];
     if (!isAddr(to) || !c || !c.tokens[tk]) { pstatus("This payment link is invalid. Ask the recipient for a new link.", true); $("p-pay").disabled = true; return; }
-    var amt = toBase(qs.get("amount"), c.tokens[tk][1]);
-    if (!amt || split(amt).fee === 0n) { pstatus("This payment link has an invalid amount.", true); $("p-pay").disabled = true; return; }
-    req = { to: to.toLowerCase(), cn: cn, c: c, tk: tk, token: c.tokens[tk][0], dec: c.tokens[tk][1], amt: amt };
+    var any = qs.get("amount") === "any";
+    var amt = any ? null : toBase(qs.get("amount"), c.tokens[tk][1]);
+    if (!any && (!amt || split(amt).fee === 0n)) { pstatus("This payment link has an invalid amount.", true); $("p-pay").disabled = true; return; }
+    req = { to: to.toLowerCase(), cn: cn, c: c, tk: tk, token: c.tokens[tk][0], dec: c.tokens[tk][1], amt: amt, any: any };
+    if (any) {
+      $("p-any").hidden = false; $("p-pay").disabled = true;
+      $("p-amt").textContent = tk;
+      $("p-chain").textContent = c.name; $("p-to").textContent = req.to;
+      $("p-recv").textContent = "\u2014"; $("p-fee").textContent = "\u2014";
+      var lb0 = (qs.get("label") || "").slice(0, 60);
+      $("p-memo").textContent = lb0 ? "Payment for: " + lb0 : "The payment goes straight to the recipient's wallet.";
+      $("p-any-amt").addEventListener("input", function () {
+        if (progress.recvDone) return;
+        var a = toBase($("p-any-amt").value, req.dec);
+        if (!a || split(a).fee === 0n) { req.amt = null; $("p-pay").disabled = true; $("p-recv").textContent = "\u2014"; $("p-fee").textContent = "\u2014"; $("p-amt").textContent = tk; return; }
+        req.amt = a; var sp = split(a); $("p-pay").disabled = false;
+        $("p-amt").textContent = fromBase(a, req.dec) + " " + tk;
+        $("p-recv").textContent = fromBase(sp.recv, req.dec) + " " + tk;
+        $("p-fee").textContent = fromBase(sp.fee, req.dec) + " " + tk;
+      });
+      return;
+    }
     var s = split(amt);
     $("p-amt").textContent = fromBase(amt, req.dec) + " " + tk;
     $("p-chain").textContent = c.name;
@@ -202,6 +240,7 @@
 
   $("p-pay").addEventListener("click", async function () {
     if (!req) return;
+    if (!req.amt) return pstatus("Enter the amount you want to pay (at least 0.04).", true);
     var p = provider();
     if (!p) return pstatus("No EVM wallet found in this browser. Open this link in a wallet app or install a wallet extension.", true);
     try {
