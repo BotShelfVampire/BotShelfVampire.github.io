@@ -1,10 +1,10 @@
-// SwapRoute LTC swap page: LTC -> BTC through THORChain.
+// SwapRoute LTC swap page: LTC -> BTC, SOL, AVAX, BNB, ETH (Base), TRX or USDT (TRON) through THORChain.
 // Non-custodial: the user's own Litecoin wallet signs one transaction that pays 99.75% of the entered LTC to the
 // THORChain vault (with the swap memo), pays one plain output of 0.25% to the fixed fee recipient, and returns the
 // change to the user. The page decodes the PSBT and checks every input and output before the wallet is asked to sign,
 // and checks the signed transaction again before it is broadcast.
 // The fee (0.25%) and its recipient are fixed here and never read from the URL, cookies or storage.
-import { btc, hex, base64 } from "./ltc-sdk.bundle.js";
+import { btc, hex, base64, bech32, bech32m } from "./ltc-sdk.bundle.js";
 
 const FEE_RECIPIENT = "ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru";
 const FEE_BPS = 25n; // 0.25%
@@ -36,6 +36,53 @@ function btcOk(a) {
   if (!/^bc1q[02-9ac-hj-np-z]{38,58}$/.test(a)) return false;
   try { const s = btc.OutScript.encode(btc.Address(BTCNET).decode(a)); return s.length === 22 || s.length === 34; } catch { return false; }
 }
+function ltcOk(a) {
+  if (!/^ltc1[02-9ac-hj-np-z]{6,87}$/.test(a)) return false;
+  try {
+    const d = a.startsWith("ltc1p") ? null : null;
+    // decode bech32 by reusing the script decoder through a temporary mapping is not possible; check charset and length via checksum libs in bundle
+    return bech32Check(a);
+  } catch { return false; }
+}
+function bech32Check(a) {
+  for (const lib of [bech32, bech32m]) {
+    try { const r = lib.decode(a, 90); if (r.prefix !== "ltc") continue; const prog = lib.fromWords(r.words.slice(1)); const ver = r.words[0]; if (ver === 0 && (prog.length === 20 || prog.length === 32) && lib === bech32) return true; if (ver === 1 && prog.length === 32 && lib === bech32m) return true; } catch {}
+  }
+  return false;
+}
+// Destination assets. codes are the asset identifiers THORChain accepts in the memo.
+const DESTS = {
+  BTC: { asset: "BTC.BTC", codes: ["b", "btc"], sym: "BTC", chain: "BTC", label: "Bitcoin", check: (a) => btcOk(a), hint: "a Bitcoin address that starts with bc1q" },
+  SOL: { asset: "SOL.SOL", codes: ["o", "sol"], sym: "SOL", chain: "SOL", label: "Solana", check: (a) => b58Len(a) === 32, hint: "a Solana address" },
+  AVAX: { asset: "AVAX.AVAX", codes: ["a", "avax"], sym: "AVAX", chain: "AVAX", label: "Avalanche", check: (a) => evmOk(a), hint: "an Avalanche C-Chain address that starts with 0x" },
+  BNB: { asset: "BSC.BNB", codes: ["s", "bsc"], sym: "BNB", chain: "BSC", label: "BNB Chain", check: (a) => evmOk(a), hint: "a BNB Chain address that starts with 0x" },
+  ETHBASE: { asset: "BASE.ETH", codes: ["f", "base"], sym: "ETH", chain: "BASE", label: "Base", check: (a) => evmOk(a), hint: "a Base address that starts with 0x" },
+  TRX: { asset: "TRON.TRX", codes: ["tr", "tron"], sym: "TRX", chain: "TRON", label: "TRON", check: (a) => tronOk(a), hint: "a TRON address that starts with T" },
+  USDTTRON: { asset: "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T", codes: ["tron.usdt", "usdt-tr7nhqjekqxgtci8q8zy4pl8otszgjlj6t"], sym: "USDT", chain: "TRON", label: "TRON", check: (a) => tronOk(a), hint: "a TRON address that starts with T" },
+};
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58Decode(a) {
+  if (!a || a.length > 90) return null;
+  let n = 0n;
+  for (const c of a) { const i = B58.indexOf(c); if (i < 0) return null; n = n * 58n + BigInt(i); }
+  let h = n.toString(16); if (h.length % 2) h = "0" + h;
+  let bytes = h === "00" ? [] : Array.from(h.match(/../g) || []).map((x) => parseInt(x, 16));
+  for (const c of a) { if (c === "1") bytes.unshift(0); else break; }
+  return bytes;
+}
+function b58Len(a) { const b = b58Decode(a); return b ? b.length : -1; }
+async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))); }
+async function tronOk(a) {
+  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) return false;
+  const b = b58Decode(a);
+  if (!b || b.length !== 25 || b[0] !== 0x41) return false;
+  const h = await sha256(await sha256(b.slice(0, 21)));
+  return h.slice(0, 4).every((x, i) => x === b[21 + i]);
+}
+function evmOk(a) { return /^0x[0-9a-fA-F]{40}$/.test(a) && !/^0x0{40}$/.test(a); }
+function destChoice() { const el = $("sw-to"); const k = el && DESTS[el.value] ? el.value : "BTC"; return DESTS[k]; }
+function fmtOut(raw, sym) { const n = BigInt(raw); const w = n / 100000000n; const f = (n % 100000000n).toString().padStart(8, "0").slice(0, 6).replace(/0+$/, ""); return w.toString() + (f ? "." + f : "") + " " + sym; }
+
 function userOk(a) {
   try { const s = addrScript(a); return a.startsWith("ltc1q") && s.length === 22; } catch { return false; }
 }
@@ -51,26 +98,29 @@ async function j(u, opt) {
 
 let last = null, busy = false, wallet = null;
 
-async function plan(amount, dest) {
-  if (!btcOk(dest)) throw new Error("Enter a Bitcoin address that starts with bc1q.");
-  const inb = (await j(THOR + "/inbound_addresses")).find((x) => x.chain === "LTC");
+async function plan(amount, dest, d = destChoice()) {
+  if (!(await d.check(dest))) throw new Error("Enter " + d.hint + ".");
+  const inbs = await j(THOR + "/inbound_addresses");
+  const inb = inbs.find((x) => x.chain === "LTC");
   if (!inb || inb.halted || inb.global_trading_paused || inb.chain_trading_paused) throw new Error("Litecoin swaps through THORChain are paused right now.");
-  const btcIn = (await j(THOR + "/inbound_addresses")).find((x) => x.chain === "BTC");
-  if (!btcIn || btcIn.halted || btcIn.global_trading_paused || btcIn.chain_trading_paused) throw new Error("Bitcoin payouts from THORChain are paused right now.");
+  const outb = inbs.find((x) => x.chain === d.chain);
+  if (!outb || outb.halted || outb.chain_trading_paused) throw new Error(d.label + " payouts from THORChain are paused right now.");
   if (!/^ltc1q[02-9ac-hj-np-z]{38}$/.test(inb.address)) throw new Error("The THORChain vault address is not supported.");
   const fee = (amount * FEE_BPS) / 10000n;
   const swapIn = amount - fee;
   if (fee < MIN_FEE_OUT || swapIn <= 0n) throw new Error("Enter a larger amount (at least 0.4 LTC).");
-  const q = await j(THOR + "/quote/swap?from_asset=LTC.LTC&to_asset=BTC.BTC&amount=" + swapIn + "&destination=" + encodeURIComponent(dest));
+  const q = await j(THOR + "/quote/swap?from_asset=LTC.LTC&to_asset=" + encodeURIComponent(d.asset) + "&amount=" + swapIn + "&destination=" + encodeURIComponent(dest));
   if (q.inbound_address !== inb.address) throw new Error("The quote uses an unexpected vault address.");
   const memo = String(q.memo || "");
   const parts = memo.split(":");
-  if (!(parts[0] === "=" || parts[0] === "s") || parts[1] !== "b" || parts[2] !== dest || parts.length > 6 || memo.length > 80) throw new Error("The swap memo does not match the Bitcoin address.");
+  const sameDest = parts[2] !== undefined && (dest.startsWith("0x") ? parts[2].toLowerCase() === dest.toLowerCase() : parts[2] === dest);
+  const okMemo = (parts[0] === "=" || parts[0] === "s") && d.codes.includes(String(parts[1] || "").toLowerCase()) && sameDest && parts.length <= 6 && memo.length <= 80 && parts.slice(3).every((x) => /^[0-9/]*$/.test(x));
+  if (!okMemo) throw new Error("The swap memo does not match the receiving address.");
   if (swapIn < BigInt(q.dust_threshold || 100000)) throw new Error("Enter a larger amount.");
   if (q.recommended_min_amount_in && swapIn < BigInt(q.recommended_min_amount_in)) throw new Error("Enter a larger amount.");
   const fr = await j(LTCSPACE + "/v1/fees/recommended");
   const rate = BigInt(Math.max(1, Math.ceil(Number(fr.halfHourFee) || 1), Math.ceil(Number(inb.gas_rate) || 1)));
-  return { amount, fee, swapIn, dest, memo, vault: inb.address, rate, q };
+  return { amount, fee, swapIn, dest, memo, vault: inb.address, rate, q, d };
 }
 
 function vsize(nin, noutWithChange, memoLen) {
@@ -192,8 +242,8 @@ async function finalizeToRaw(signedHexOrB64, ctx) {
 function openModal() {
   const p = last;
   $("cf-pay").textContent = fmtL(p.amount);
-  $("cf-recv").textContent = fmtB(p.q.expected_amount_out);
-  $("cf-route").textContent = "THORChain (LTC \u2192 BTC)";
+  $("cf-recv").textContent = fmtOut(p.q.expected_amount_out, p.d.sym);
+  $("cf-route").textContent = "THORChain (LTC \u2192 " + p.d.sym + (p.d.sym === "USDT" || p.d.sym === "ETH" ? " on " + p.d.label : "") + ")";
   $("cf-dest").textContent = p.dest;
   $("cf-fee").textContent = fmtL(p.fee) + " (taken from the LTC you pay)";
   $("cf-feeto").textContent = FEE_RECIPIENT;
@@ -210,8 +260,8 @@ async function getQuote() {
   if (!amount) { status("Enter an amount in LTC.", true); return; }
   busy = true; status("Getting a quote\u2026");
   try {
-    last = await plan(amount, dest);
-    $("sw-preview").textContent = fmtB(last.q.expected_amount_out);
+    last = await plan(amount, dest, destChoice());
+    $("sw-preview").textContent = fmtOut(last.q.expected_amount_out, last.d.sym);
     status("");
     openModal();
   } catch (e) {
@@ -226,11 +276,11 @@ async function confirmSwap() {
   try {
     const user = await connect();
     cstatus("Preparing the transaction for your wallet\u2026");
-    const p = await plan(last.amount, last.dest);
+    const p = await plan(last.amount, last.dest, last.d);
     const b = await buildChecked(p, user);
     b.ctx.unsigned = b.checked.unsigned;
     last = p;
-    $("cf-recv").textContent = fmtB(p.q.expected_amount_out);
+    $("cf-recv").textContent = fmtOut(p.q.expected_amount_out, p.d.sym);
     $("cf-miner").textContent = fmtL(b.minerFee);
     cstatus("Approve the swap in your wallet\u2026");
     const signed = await signPsbt(b.psbt);
@@ -251,3 +301,13 @@ $("cf-confirm").addEventListener("click", confirmSwap);
 $("cf-back").addEventListener("click", closeModal);
 $("sw-modal").addEventListener("click", (e) => { if (e.target === $("sw-modal")) closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+function syncDest() {
+  const d = destChoice();
+  $("sw-dest-label").textContent = "Your " + d.label + " receiving address";
+  $("sw-dest").placeholder = d.sym === "BTC" ? "bc1q..." : d.sym === "SOL" ? "Solana address" : d.chain === "TRON" ? "T..." : "0x...";
+  $("sw-title").textContent = "Swap LTC to " + d.sym;
+  $("sw-preview").textContent = "-";
+  status("");
+}
+if ($("sw-to")) { $("sw-to").addEventListener("change", syncDest); syncDest(); }
