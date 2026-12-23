@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SwapRoute — Non-custodial crypto swap and on-chain tools</title>
+  <meta name="description" content="Official home of SwapRoute's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/swaproute/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
+  <meta property="og:title" content="SwapRoute — Non-custodial crypto swap and on-chain tools">
+  <meta property="og:description" content="Official home of SwapRoute's non-custodial tools: cross-chain swaps, token migration exits, Sui reward sweeping, margin top-ups, fee comparison, a pay-per-call on-chain API, and protocol diagnostics. No accounts, no private keys.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/swaproute/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="apple-touch-icon" href="../apple-touch-icon.png"></head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href=""><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#support">Support</a></nav>
+  <div class="langs"><a href="" lang="en" aria-current="page">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans">中文</a><a href="../ko/" lang="ko">한국어</a><a href="../es/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Non-custodial crypto tools that never touch your keys</h1>
+    <p class="lead">Swap across chains, move funds out of tokens that are being migrated, sweep Sui staking rewards, and check on-chain data. Every transaction is built unsigned and signed in your own wallet. No account, no identity check, no custody.</p>
+    <div class="hero-cta"><a class="btn ghost" href="#tools">See all tools</a></div>
+    <p class="speed">No account and no KYC. Connect your wallet, click Swap once, confirm once, and sign in your wallet.</p>
+    <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Same-chain swaps are also available on the <a href="../same-chain/">same-chain swap page</a>. Cross-chain transfers of USDC, USDT and ETH between EVM chains are on the <a href="../cross-chain/">cross-chain swap page</a>. Swaps on Sui are on the <a href="../sui/">Sui swap page</a>. Swaps on Aptos are on the <a href="../aptos/">Aptos swap page</a>. SOL swaps on Solana are on the <a href="../solana/">Solana swap page</a>. ATOM swaps on Cosmos Hub are on the <a href="../cosmos/">Cosmos Hub swap page</a>. TON swaps on TON are on the <a href="../ton/">TON swap page</a>. BTC to LTC swaps are on the <a href="../btc/">Bitcoin swap page</a>. LTC to BTC swaps are on the <a href="../ltc/">Litecoin swap page</a>.</p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <h2>The tools</h2>
+  <p class="sub">Each tool is open source (MIT) and runs in the browser or as an MCP server for AI agents.</p>
+  <table>
+    <thead><tr><th>Tool</th><th>What it does</th><th>Fee</th></tr></thead>
+    <tbody>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></td><td>MCP server, CLI and browser quote widget for same-chain and cross-chain swaps through LI.FI, plus KyberSwap, ParaSwap, Jupiter, STON.fi and Cetus. Returns quotes and unsigned transactions.</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/chainexit/">ChainExit</a></td><td>Deadline checker for token migrations (ICX to SODA closes 31 Dec 2026, CPOOL to CLEAR, THOR to METRO) and an exit swap into USDC, ETH or SOL.</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/suisweep/">SuiSweep</a></td><td>Collects Sui staking and DeFi rewards and swaps them in one programmable transaction block, routed by Cetus Aggregator V3.</td><td class="fee">0.35%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/marginshield/">MarginShield</a></td><td>Moves idle USDC from EVM chains or Solana to Hyperliquid, HyperEVM or Solana perps accounts, comparing the fastest and cheapest LI.FI routes.</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/dexfeecheck/">DexFeeCheck</a></td><td>Calculator that compares trading fees and referral discounts across Solana trading apps.</td><td class="fee">Free</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/xmoney/">X Money cash planner</a></td><td>Compare keeping a dollar balance in X Money with moving it into crypto and swapping on SwapRoute. X Money is for eligible US users only. This planner never opens or holds an X Money account.</td><td class="fee">Free</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a></td><td>Pay-per-call on-chain API: balances, portfolios, transaction decoding, Solana token checks and contract preflight. Paid per request in USDC over x402.</td><td class="fee">$0.002–$0.10 per call</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/address/">Which network is this address?</a></td><td>Paste a crypto address and see which blockchain network it looks like, for free. The full format and checksum check is one request.</td><td class="fee">Free lookup, $0.05 full check</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/kits">SwapRoute Kits</a></td><td>Developer kits sold as one-time downloads: an x402 seller template and an offline crypto address checker. Paid per download in USDC over x402.</td><td class="fee">$0.50–$1.00 per download</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/units/">Token unit converter</a></td><td>Convert a token amount to its smallest units (wei, lamports, USDC units) or back, using the token decimals, with exact math. Common token decimals are free.</td><td class="fee">Free decimals, $0.05 per conversion</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/tx-status/">Is this transaction confirmed?</a></td><td>Paste a transaction hash and see whether it is confirmed, pending or failed, with its confirmation count, on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, Bitcoin and TRON.</td><td class="fee">Free format check, $0.05 per status</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/swap-fee/">Swap fee compare</a></td><td>Compare the SwapRoute platform fee of 0.25% with another swap fee for a given amount, and see the difference.</td><td class="fee">Free rate, $0.05 per comparison</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/account-type/">Is this address a wallet or a contract?</a></td><td>Paste an EVM address and see whether it is a normal wallet, a smart contract, or an EIP-7702 delegated wallet, with its code size, on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche. Useful before sending tokens.</td><td class="fee">Free format check, $0.05 per answer</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/allowance/">How much of my token can this spender move?</a></td><td>Enter an ERC-20 token, the wallet that approved it, and the spender (for example a swap router), and see the current allowance and whether the approval is unlimited, on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche. Read-only.</td><td class="fee">Free input check, $0.05 per answer</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app/token-info/">What are this token's decimals and symbol?</a></td><td>Paste an ERC-20 token contract and see its name, symbol, decimals, total supply, and how many smallest units make one token, on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche. Useful before converting or sending an amount. Read-only.</td><td class="fee">Free input check, $0.05 per answer</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/pay/">SwapRoute Pay</a></td><td>Create a free stablecoin payment link. The payer opens it and pays USDC or USDT from their own wallet on Base, Arbitrum, Polygon, Optimism, Ethereum, BNB Chain or Avalanche, with no token approval. Payments go straight to the recipient.</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/pay/gift/">Christmas and year-end gift links</a></td><td>Make a stablecoin gift or tip link with a QR code for Christmas and year-end. The sender can choose the amount, and the gift goes straight to the recipient's wallet.</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/pay/button/">Pay with stablecoins button</a></td><td>Make a payment button to paste into a website, shop, invoice page or profile. Customers click it and pay USDC or USDT from their own wallet, straight to the recipient.</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/surfacefix/">SurfaceFix</a></td><td>Diagnostic reports for DeFi protocols: measured fee, routing and liquidity issues, with a fixed-price buyout of the full findings.</td><td class="fee">Fixed price per report</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How the fees work</h2>
+  <ul><li>The fee is a small percentage of the swap, set in the route request to the aggregator (for example LI.FI distributionFees).</li><li>It is paid on-chain as part of the swap itself, directly to a fixed receive-only address. The tools never hold your funds.</li><li>The fee and its recipient are shown with every quote before you sign.</li></ul>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>Security</h2>
+  <ul><li>Non-custodial by design: no tool asks for, stores or transmits private keys or seed phrases.</li><li>Fee recipient addresses are fixed in the code. They are not read from the URL, cookies or browser storage.</li><li>Pages ship a strict Content-Security-Policy and load no third-party scripts, fonts or analytics.</li><li>Source code for the browser tools is public on GitHub, so the fee logic and addresses can be checked before use.</li></ul>
+  <p><strong>We will never ask you for a seed phrase. Check the address in your browser before connecting a wallet.</strong></p>
+</div></section>
+
+<section id="support"><div class="wrap">
+  <h2>Support the project</h2>
+  <p class="sub">If these tools are useful, you can leave an optional tip. Tips are voluntary donations to support open-source maintenance. They are not payments for a service, carry no repayment, warranty or support obligation, and are not an investment.</p>
+  <table class="tips">
+    <thead><tr><th>Network</th><th>Receive-only address</th><th></th></tr></thead>
+    <tbody>
+        <tr><td>Ethereum / EVM (ETH, and tokens on Base, Arbitrum, BNB Chain, etc.)</td><td>0xa22BbF67c85264e2606E133315858f9567DEfF8D</td><td><button type="button" data-copy="0xa22BbF67c85264e2606E133315858f9567DEfF8D">Copy</button></td></tr>
+        <tr><td>Solana (SOL)</td><td>27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR</td><td><button type="button" data-copy="27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR">Copy</button></td></tr>
+        <tr><td>Bitcoin (BTC)</td><td>bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4</td><td><button type="button" data-copy="bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4">Copy</button></td></tr>
+        <tr><td>USDT (TRC-20, TRON)</td><td>TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg</td><td><button type="button" data-copy="TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg">Copy</button></td></tr>
+        <tr><td>TON</td><td>UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV</td><td><button type="button" data-copy="UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV">Copy</button></td></tr>
+        <tr><td>Sui (SUI)</td><td>0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557</td><td><button type="button" data-copy="0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557">Copy</button></td></tr>
+        <tr><td>Aptos (APT)</td><td>0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c</td><td><button type="button" data-copy="0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c">Copy</button></td></tr>
+        <tr><td>Cosmos Hub (ATOM)</td><td>cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u</td><td><button type="button" data-copy="cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u">Copy</button></td></tr>
+        <tr><td>NEAR</td><td>099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e</td><td><button type="button" data-copy="099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e">Copy</button></td></tr>
+        <tr><td>Litecoin (LTC)</td><td>ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru</td><td><button type="button" data-copy="ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru">Copy</button></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="walkthrough"><div class="wrap">
+  <h2>Watch how SwapRoute works</h2>
+  <p class="sub">A screen recording of the SwapRoute site: the swap panel, the tools list and the Security section, followed by the confirmation screen that opens after pressing Swap. The confirmation screen was captured from the live site earlier on 2026-12-23. Quotes are estimates. Review the transaction in your wallet before signing.</p>
+  <video class="walk wide" controls preload="metadata" playsinline poster="../media/poster_walkthrough_en.png" aria-label="Watch how SwapRoute works">
+    <source src="../media/swaproute_walkthrough_en.mp4" type="video/mp4">
+  </video>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Not connected yet"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Price impact (incl. fees)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Max slippage</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="custody" id="cf-custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="../donate/">Donate</a> · <a href="../agents/">Agents &amp; bots</a> · <a href="../embed-guide/">Embed</a> · <a href="https://chain-intel-x402.netlify.app/kits">Kits</a> · <a href="https://chain-intel-x402.netlify.app/address/">Address lookup</a> · <a href="https://chain-intel-x402.netlify.app/units/">Unit converter</a> · <a href="https://chain-intel-x402.netlify.app/tx-status/">Transaction status</a> · <a href="https://chain-intel-x402.netlify.app/swap-fee/">Swap fee compare</a> · <a href="../pay/">Payment links</a> · <a href="../pay/gift/">Gift links</a> · <a href="../pay/button/">Payment button</a> · <a href="../regions/">Regions</a></div></footer>
+<script src="../swap.js" defer></script>
+<script src="../tips.js" defer></script>
+</body>
+</html>

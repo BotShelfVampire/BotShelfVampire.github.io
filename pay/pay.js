@@ -95,6 +95,8 @@
     var q = new URLSearchParams({ to: ltcn ? window.SR_LTC_ADDR.norm(to) : aptn ? window.SR_APT_ADDR.norm(to) : atomn ? to : suin ? window.SR_SUI_ADDR.norm(to) : btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
     var memo = $("c-memo").value.trim().slice(0, 60);
     if (memo) q.set("label", memo);
+    var pgLang = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+    if (["ja", "zh", "ko", "es"].indexOf(pgLang) >= 0) q.set("lang", pgLang);
     var url = location.origin + location.pathname + "?" + q.toString();
     $("c-link").textContent = url; $("c-open").href = url; $("c-out").hidden = false;
     if ($("c-tg")) $("c-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(memo ? "Payment request: " + memo : "Payment request (USDC or USDT)");
