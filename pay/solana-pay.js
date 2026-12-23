@@ -334,6 +334,59 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     show();
     if ($("p-leftover")) $("p-leftover").hidden = true;
 
+    // Receipt: a clear summary the payer can copy or keep after the payment.
+    function showReceipt(payer, sig, statusText) {
+      const box = $("p-receipt"); if (!box || !req || !req.amt) return;
+      const sp = split(req.amt);
+      const lines = [
+        ["Status", statusText],
+        ["Amount paid", fmt(req.amt, dec) + " " + tk],
+        ["Recipient received", fmt(sp.recv, dec) + " " + tk],
+        ["Fee (0.25%)", fmt(sp.fee, dec) + " " + tk],
+        ["Network", "Solana"],
+        ["Recipient", req.to],
+      ];
+      if (payer) lines.push(["Paid from", payer]);
+      if (label) lines.push(["Label", label]);
+      lines.push(["Time", new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC"]);
+      if (sig) lines.push(["Transaction", sig]);
+      box.textContent = "";
+      const h = document.createElement("h3"); h.textContent = "Payment receipt"; box.appendChild(h);
+      const det = document.createElement("div"); det.className = "cdetails";
+      for (const [k, v] of lines) {
+        const row = document.createElement("div"); row.className = "crow";
+        const a = document.createElement("span"); a.textContent = k; row.appendChild(a);
+        let b;
+        if (k === "Transaction") { b = document.createElement("a"); b.href = "https://solscan.io/tx/" + v; b.target = "_blank"; b.rel = "noopener noreferrer"; }
+        else b = document.createElement("span");
+        b.className = "mono"; b.textContent = v; row.appendChild(b);
+        det.appendChild(row);
+      }
+      box.appendChild(det);
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost"; btn.textContent = "Copy receipt";
+      btn.addEventListener("click", () => {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText("SwapRoute Pay receipt\n" + lines.map(([k, v]) => k + ": " + v).join("\n")).then(() => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy receipt"; }, 1500); }).catch(() => {});
+      });
+      box.appendChild(btn);
+      const note = document.createElement("p"); note.className = "note";
+      note.textContent = "Keep this receipt or send it to the recipient as proof of payment. The transaction link shows the payment on Solscan.";
+      box.appendChild(note);
+      box.hidden = false;
+    }
+    async function waitConfirmed(sig) {
+      for (let i = 0; i < 40; i++) {
+        try {
+          const r = await rpc("getSignatureStatuses", [[sig], { searchTransactionHistory: true }]);
+          const v = r && r.value && r.value[0];
+          if (v && v.err) return "Failed on Solana. Check the transaction before paying again.";
+          if (v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized")) return "Confirmed on Solana";
+        } catch (e) {}
+        await new Promise((res) => setTimeout(res, 2500));
+      }
+      return "Submitted to Solana (confirmation not seen yet; check the transaction link)";
+    }
+
     $("p-pay").addEventListener("click", () => {
       if (!req.amt || done) return pstatus("Enter the amount you want to pay.", true);
       const s = split(req.amt);
@@ -395,8 +448,11 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         const sig = s0 ? (typeof s0 === "string" ? s0 : b58encode(s0)) : null;
         done = true; $("p-modal").hidden = true;
         const el = $("p-status"); el.className = "status"; el.textContent = "Payment submitted. ";
-        if (sig && /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig)) { const x = document.createElement("a"); x.href = "https://solscan.io/tx/" + sig; x.target = "_blank"; x.rel = "noopener noreferrer"; x.textContent = sig; el.appendChild(x); }
+        const sigOk = sig && /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig);
+        if (sigOk) { const x = document.createElement("a"); x.href = "https://solscan.io/tx/" + sig; x.target = "_blank"; x.rel = "noopener noreferrer"; x.textContent = sig; el.appendChild(x); }
         $("p-pay").disabled = true; $("p-pay").textContent = "Paid";
+        showReceipt(payer, sigOk ? sig : null, "Submitted to Solana (waiting for confirmation)");
+        if (sigOk) waitConfirmed(sig).then((st) => { showReceipt(payer, sig, st); }).catch(() => {});
       } catch (e) {
         const m = e && e.message ? e.message : String(e);
         cfstatus(/reject|declin|cancel/i.test(m) ? "The request was declined in the wallet." : m.slice(0, 240), true);

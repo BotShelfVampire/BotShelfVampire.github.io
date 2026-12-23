@@ -110,7 +110,7 @@
   var req = null, account = null;
   var MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"; // only checked for leftover approvals from an earlier version
   var TRANSFER = "0xa9059cbb";
-  var progress = { recvDone: false, feeDone: false, recvHash: null, feeHash: null, batchId: null };
+  var progress = { recvDone: false, feeDone: false, recvHash: null, feeHash: null, batchId: null, batchConfirmed: false };
   function pstatus(msg, err) { var el = $("p-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
   function cfstatus(msg, err) { var el = $("cf-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
   (function parse() {
@@ -199,6 +199,59 @@
     if (!/^0x[0-9a-fA-F]{64}$/.test(hash || "")) return document.createTextNode(String(hash || ""));
     var a = document.createElement("a"); a.href = req.c.ex + hash; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = hash; return a;
   }
+  // Receipt: a clear summary the payer can copy or keep after the payment.
+  function receiptRow(box, k, v, href) {
+    var row = document.createElement("div"); row.className = "crow";
+    var a = document.createElement("span"); a.textContent = k; row.appendChild(a);
+    var b;
+    if (href) { b = document.createElement("a"); b.href = href; b.target = "_blank"; b.rel = "noopener noreferrer"; }
+    else { b = document.createElement("span"); }
+    b.className = "mono"; b.textContent = v; row.appendChild(b);
+    box.appendChild(row);
+  }
+  function showReceipt() {
+    var box = $("p-receipt"); if (!box || !req || !req.amt) return;
+    var sp = split(req.amt);
+    var label = (qs.get("label") || "").slice(0, 60);
+    var stamp = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+    var batchPending = !!progress.batchId && !progress.batchConfirmed;
+    var statusText = batchPending ? "Submitted to the network (confirmation not checked yet)" : "Confirmed on " + req.c.name;
+    var lines = [];
+    lines.push(["Status", statusText]);
+    lines.push(["Amount paid", fromBase(req.amt, req.dec) + " " + req.tk]);
+    lines.push(["Recipient received", fromBase(sp.recv, req.dec) + " " + req.tk]);
+    lines.push(["Fee (0.25%)", fromBase(sp.fee, req.dec) + " " + req.tk]);
+    lines.push(["Network", req.c.name]);
+    lines.push(["Recipient", req.to]);
+    if (account) lines.push(["Paid from", account]);
+    if (label) lines.push(["Label", label]);
+    lines.push(["Time", stamp]);
+    var txs = [];
+    var okHash = function (h) { return /^0x[0-9a-fA-F]{64}$/.test(h || ""); };
+    if (okHash(progress.recvHash)) txs.push(["Recipient transfer", progress.recvHash]);
+    if (okHash(progress.feeHash) && progress.feeHash !== progress.recvHash) txs.push(["Fee transfer", progress.feeHash]);
+    if (txs.length === 1 && progress.feeHash && progress.feeHash === progress.recvHash) txs[0][0] = "Payment transaction";
+    txs.forEach(function (t) { lines.push([t[0], t[1]]); });
+    if (progress.batchId && !txs.length) lines.push(["Batch", String(progress.batchId)]);
+    box.textContent = "";
+    var h = document.createElement("h3"); h.textContent = "Payment receipt"; box.appendChild(h);
+    var det = document.createElement("div"); det.className = "cdetails";
+    lines.forEach(function (l) {
+      var t = txs.filter(function (x) { return x[0] === l[0]; })[0];
+      receiptRow(det, l[0], l[1], t ? req.c.ex + t[1] : null);
+    });
+    box.appendChild(det);
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost"; btn.textContent = "Copy receipt";
+    btn.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText("SwapRoute Pay receipt\n" + lines.map(function (l) { return l[0] + ": " + l[1]; }).join("\n")).then(function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy receipt"; }, 1500); }).catch(function () {});
+    });
+    box.appendChild(btn);
+    var note = document.createElement("p"); note.className = "note";
+    note.textContent = "Keep this receipt or send it to the recipient as proof of payment. The transaction link shows the payment on the block explorer.";
+    box.appendChild(note);
+    box.hidden = false;
+  }
   function showDone() {
     $("p-modal").hidden = true;
     var el = $("p-status"); el.className = "status"; el.textContent = "Payment sent. ";
@@ -206,6 +259,7 @@
     if (progress.feeHash) { el.appendChild(document.createTextNode("Fee transfer: ")); el.appendChild(link(progress.feeHash)); }
     if (progress.batchId && !progress.recvHash) el.appendChild(document.createTextNode("Batch: " + progress.batchId));
     $("p-pay").disabled = true; $("p-pay").textContent = "Paid";
+    showReceipt();
   }
   function showPartial() {
     $("p-modal").hidden = true;
@@ -310,6 +364,7 @@
         progress.batchId = typeof id === "string" ? id : (id && id.id) || "";
         cfstatus("Waiting for the payment to confirm\u2026");
         var ok = progress.batchId ? await waitBatch(p, progress.batchId) : null;
+        progress.batchConfirmed = ok === true;
         progress.recvDone = true; progress.feeDone = true;
         showDone();
         return;

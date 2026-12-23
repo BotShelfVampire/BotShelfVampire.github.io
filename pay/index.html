@@ -26,6 +26,9 @@
     .status.err{color:var(--bad)}
     .big-amt{font-size:40px;font-weight:800;letter-spacing:-1px;margin:4px 0 10px}
     [hidden]{display:none!important}
+    .receipt{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surf2)}
+    .receipt h3{margin:0 0 8px;font-size:17px}
+    .receipt .btn{margin-top:10px}
     .check{display:flex;gap:8px;align-items:center;font-weight:400}
     .check input{width:auto}
     .qr{margin:14px 0 6px;background:#fff;display:inline-block;padding:8px;border-radius:12px}
@@ -106,6 +109,7 @@
     </div>
     <button class="btn primary wide" id="p-pay" type="button">Pay</button>
     <p class="status" id="p-status" role="status"></p>
+    <div id="p-receipt" class="receipt" hidden></div>
     <div id="p-leftover" class="note" hidden>This wallet still has a token approval for Multicall3 left over from an earlier version of this page. Anyone can spend such an approval, so revoking it is recommended. <button class="btn ghost" id="p-revoke" type="button">Revoke approval</button></div>
     <p class="custody">You sign in your own wallet. No token approval is requested. SwapRoute Pay never holds your funds. The payment goes straight to the recipient.</p>
   </div>
