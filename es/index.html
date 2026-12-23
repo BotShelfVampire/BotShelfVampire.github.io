@@ -34,6 +34,7 @@
     <h1>Herramientas cripto sin custodia que nunca tocan tus claves</h1>
     <p class="lead">Haz swaps entre cadenas, saca fondos de tokens que están migrando, recoge recompensas de staking en Sui y consulta datos on-chain. Cada transacción se genera sin firmar y la firmas en tu propia wallet. Sin cuenta, sin verificación de identidad y sin custodia.</p>
     <div class="hero-cta"><a class="btn ghost" href="#tools">Ver todas las herramientas</a></div>
+    <p class="speed">Sin cuenta y sin KYC. Conecta tu wallet, pulsa Swap una vez, confirma una vez y firma en tu wallet.</p>
     <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
   </div>
   <div class="swap" aria-labelledby="sw-title">
@@ -50,6 +51,7 @@
     <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
     <p class="note">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
@@ -108,13 +110,17 @@
     <div class="crow big"><span>Pagas</span><strong id="cf-pay"></strong></div>
     <div class="crow big"><span>Recibes (estimado)</span><strong id="cf-recv"></strong></div>
     <div class="cdetails">
+      <div class="crow"><span>Tu wallet de recepción</span><span id="cf-recvto" class="mono" data-none="Aún sin conectar"></span></div>
       <div class="crow"><span>Ruta</span><span id="cf-route"></span></div>
       <div class="crow"><span>Mínimo recibido</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Impacto en el precio (incl. comisiones)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Deslizamiento máximo</span><span id="cf-slip"></span></div>
       <div class="crow"><span>Comisión de ruta (0,25 %)</span><span id="cf-fee"></span></div>
       <div class="crow"><span>Destinatario de la comisión</span><span id="cf-feeto" class="mono"></span></div>
       <div class="crow"><span>Comisión de red (est.)</span><span id="cf-gas"></span></div>
     </div>
     <p class="note" id="cf-note">Al confirmar se abre tu wallet. No se firma nada hasta que lo apruebes allí.</p>
+    <p class="custody" id="cf-custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
     <p class="status" id="cf-status" role="status"></p>
     <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Volver</button><button class="btn primary" id="cf-confirm" type="button">Confirmar swap</button></div>
   </div>

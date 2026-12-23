@@ -34,6 +34,7 @@
     <h1>Non-custodial crypto tools that never touch your keys</h1>
     <p class="lead">Swap across chains, move funds out of tokens that are being migrated, sweep Sui staking rewards, and check on-chain data. Every transaction is built unsigned and signed in your own wallet. No account, no identity check, no custody.</p>
     <div class="hero-cta"><a class="btn ghost" href="#tools">See all tools</a></div>
+    <p class="speed">No account and no KYC. Connect your wallet, click Swap once, confirm once, and sign in your wallet.</p>
     <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
   </div>
   <div class="swap" aria-labelledby="sw-title">
@@ -50,6 +51,7 @@
     <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
     <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
@@ -108,13 +110,17 @@
     <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
     <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
     <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Not connected yet"></span></div>
       <div class="crow"><span>Route</span><span id="cf-route"></span></div>
       <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Price impact (incl. fees)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Max slippage</span><span id="cf-slip"></span></div>
       <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
       <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
       <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
     </div>
     <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="custody" id="cf-custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
     <p class="status" id="cf-status" role="status"></p>
     <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
   </div>

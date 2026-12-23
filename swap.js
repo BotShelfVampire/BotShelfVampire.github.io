@@ -71,8 +71,9 @@
     try { var a = await p.request({ method: "eth_accounts" }); return a && a[0] ? String(a[0]) : null; } catch (e) { return null; }
   }
 
-  async function fetchRoute(fc, tc, fts, tts, amountRaw, from, fee) {
+  async function fetchRoute(fc, tc, fts, tts, amountRaw, from, fee, order) {
     var qs = new URLSearchParams({ fromChain: fc.key, toChain: tc.key, fromToken: fc.tokens[fts][0], toToken: tc.tokens[tts][0], fromAmount: amountRaw, fromAddress: from });
+    if (order) qs.set("order", order);
     qs.set("distributionFees[0][receiver]", fee);
     qs.set("distributionFees[0][percentage]", "0.0025");
     var r = await fetch("https://li.quest/v1/quote?" + qs.toString(), { headers: { accept: "application/json" }, referrerPolicy: "no-referrer" });
@@ -117,6 +118,14 @@
       var from = (account && fc.family === "evm") ? account : fee;
       status(m.loading);
       var j = await fetchRoute(fc, tc, fts, tts, amountRaw, from, fee);
+      // Prefer the route with the higher output (lower cost and price impact), which matters most for large sizes.
+      var routeNote = "";
+      try {
+        var alt = await fetchRoute(fc, tc, fts, tts, amountRaw, from, fee, "CHEAPEST");
+        if (alt && alt.estimate && alt.estimate.toAmount && j.estimate && j.estimate.toAmount && BigInt(alt.estimate.toAmount) > BigInt(j.estimate.toAmount)) {
+          if (alt.transactionRequest || !j.transactionRequest) { j = alt; }
+        }
+      } catch (e) {}
       var est = j.estimate || {};
       var dist = (est.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
       var recips = dist && dist.feeSplit && dist.feeSplit.recipients || [];
@@ -131,7 +140,12 @@
       $("cf-min").textContent = fromBase(est.toAmountMin, tc.tokens[tts][1]) + " " + tts;
       $("cf-fee").textContent = dist ? fromBase(dist.amount, fc.tokens[fts][1]) + " " + ((dist.token && dist.token.symbol) || fts) : "-";
       $("cf-feeto").textContent = fee;
+      var rt = $("cf-recvto"); rt.textContent = (account && fc.family === "evm") ? account : rt.getAttribute("data-none");
       $("cf-gas").textContent = est.gasCosts && est.gasCosts.length ? est.gasCosts.map(function (g) { return "$" + g.amountUSD; }).join(" + ") : "-";
+      var fi = Number(est.fromAmountUSD), ti = Number(est.toAmountUSD);
+      $("cf-impact").textContent = (fi > 0 && ti > 0) ? ((ti - fi) / fi * 100).toFixed(2) + "%" : "-";
+      var slip = j.action && j.action.slippage;
+      $("cf-slip").textContent = slip !== undefined && slip !== null ? (Number(slip) * 100).toFixed(2) + "%" : "0.50%";
       var btn = $("cf-confirm");
       btn.textContent = m.confirm; btn.disabled = false; btn.dataset.mode = "confirm";
       status("");

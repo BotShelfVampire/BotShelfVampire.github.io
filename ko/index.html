@@ -34,6 +34,7 @@
     <h1>개인키를 절대 다루지 않는 비수탁형 암호화폐 도구</h1>
     <p class="lead">체인 간 스왑, 마이그레이션 대상 토큰에서 자금 이동, Sui 스테이킹 보상 수집, 온체인 데이터 확인이 가능합니다. 모든 거래는 서명되지 않은 상태로 만들어지며 본인의 지갑에서 서명합니다. 계정 가입이나 신원 확인이 필요 없고, 자산을 보관하지 않습니다.</p>
     <div class="hero-cta"><a class="btn ghost" href="#tools">전체 도구 보기</a></div>
+    <p class="speed">계정 가입도 KYC도 필요 없습니다. 지갑을 연결하고 스왑을 한 번 누른 뒤 한 번 확정하고 지갑에서 서명하면 됩니다.</p>
     <ul class="chips"><li>Non-custodial</li><li>No KYC</li><li>0.25% fee</li><li>EVM + Solana</li></ul>
   </div>
   <div class="swap" aria-labelledby="sw-title">
@@ -50,6 +51,7 @@
     <button class="btn primary wide" id="sw-quote" type="button">스왑</button>
     <p class="status" id="sw-status" role="status"></p>
     <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
     <p class="note">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
   </div>
 </div></section>
@@ -108,13 +110,17 @@
     <div class="crow big"><span>지불</span><strong id="cf-pay"></strong></div>
     <div class="crow big"><span>예상 수령</span><strong id="cf-recv"></strong></div>
     <div class="cdetails">
+      <div class="crow"><span>내 수령 지갑</span><span id="cf-recvto" class="mono" data-none="아직 연결되지 않음"></span></div>
       <div class="crow"><span>경로</span><span id="cf-route"></span></div>
       <div class="crow"><span>최소 수령</span><span id="cf-min"></span></div>
+      <div class="crow"><span>가격 영향 (수수료 포함)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>최대 슬리피지</span><span id="cf-slip"></span></div>
       <div class="crow"><span>라우팅 수수료 (0.25%)</span><span id="cf-fee"></span></div>
       <div class="crow"><span>수수료 수취 주소</span><span id="cf-feeto" class="mono"></span></div>
       <div class="crow"><span>네트워크 수수료 (예상)</span><span id="cf-gas"></span></div>
     </div>
     <p class="note" id="cf-note">확정하면 지갑이 열립니다. 지갑에서 승인하기 전에는 서명되지 않습니다.</p>
+    <p class="custody" id="cf-custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
     <p class="status" id="cf-status" role="status"></p>
     <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">뒤로</button><button class="btn primary" id="cf-confirm" type="button">스왑 확정</button></div>
   </div>
