@@ -46,6 +46,20 @@
     return BigInt(s.replace(".", "")).toString();
   }
   var seq = 0, lastCost = null;
+  // Same LI.FI endpoints as the SwapRoute swap panel: /v1/quote, then /v1/advanced/routes if the quote endpoint fails.
+  async function getQuote(qs, p, a) {
+    var r = await fetch("https://li.quest/v1/quote?" + qs.toString(), { headers: { accept: "application/json" }, referrerPolicy: "no-referrer" }).catch(function () { return null; });
+    if (r && r.ok) { var j = await r.json().catch(function () { return {}; }); if (j.estimate) return j; }
+    var body = { fromChainId: Number(p.from[0]), toChainId: Number(p.toChain), fromTokenAddress: p.from[1], toTokenAddress: p.to, fromAmount: toBase(a, 6), fromAddress: FEE, options: { order: "RECOMMENDED", distributionFees: [{ receiver: FEE, percentage: 0.0025 }] } };
+    var r2 = await fetch("https://li.quest/v1/advanced/routes", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body), referrerPolicy: "no-referrer" });
+    var j2 = await r2.json().catch(function () { return {}; });
+    if (!r2.ok || !j2.routes || !j2.routes.length) throw new Error("quote");
+    var best = j2.routes.filter(function (x) { return (x.tags || []).indexOf("RECOMMENDED") >= 0; })[0] || j2.routes[0];
+    var step = best.steps && best.steps[0] ? best.steps[0] : best;
+    var e = step.estimate || best;
+    if (!e.toAmountMin && best.toAmountMin) e.toAmountMin = best.toAmountMin;
+    return { estimate: e, tool: step.tool || best.tool, includedSteps: step.includedSteps || [] };
+  }
   async function quote() {
     var my = ++seq;
     var a = amount(), p = PAIRS[pair()];
@@ -57,10 +71,7 @@
     qs.set("distributionFees[0][receiver]", FEE);
     qs.set("distributionFees[0][percentage]", "0.0025");
     try {
-      var r = await fetch("https://li.quest/v1/quote?" + qs.toString(), { headers: { accept: "application/json" }, referrerPolicy: "no-referrer" });
-      var j = await r.json().catch(function () { return {}; });
-      if (my !== seq) return;
-      if (!r.ok || !j.estimate) throw new Error("quote");
+      var j = await getQuote(qs, p, a);
       var e = j.estimate;
       var fromUSD = Number(e.fromAmountUSD), toUSD = Number(e.toAmountUSD);
       $("r-send").textContent = num(a, 2) + " USDC";
