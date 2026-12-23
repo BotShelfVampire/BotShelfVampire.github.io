@@ -14,11 +14,12 @@
     solana: { solana: true, name: "Solana", tokens: { USDC: 6, SOL: 9 } },
     ton: { ton: true, name: "TON", tokens: { TON: 9 } },
     bitcoin: { bitcoin: true, name: "Bitcoin", tokens: { BTC: 8 } },
-    sui: { sui: true, name: "Sui", tokens: { SUI: 9 } }
+    sui: { sui: true, name: "Sui", tokens: { SUI: 9 } },
+    cosmos: { cosmos: true, name: "Cosmos Hub", tokens: { ATOM: 6 } }
   };
   var $ = function (id) { return document.getElementById(id); };
   // Messages: English by default; a localized page sets window.SR_GIFT_I18N before the user acts.
-  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_ton: "Enter a valid TON wallet address.", bad_btc: "Enter a valid Bitcoin address.", bad_sui: "Enter a valid Sui address.", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", ok_any: "The sender chooses the amount. You receive 99.75% of what the sender sends.", ok_fixed: "Sender sends {a} {t}. You receive 99.75% of it.", copied: "Copied", copy: "Copy link" };
+  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_ton: "Enter a valid TON wallet address.", bad_btc: "Enter a valid Bitcoin address.", bad_sui: "Enter a valid Sui address.", bad_atom: "Enter a valid Cosmos Hub address (cosmos1...).", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", ok_any: "The sender chooses the amount. You receive 99.75% of what the sender sends.", ok_fixed: "Sender sends {a} {t}. You receive 99.75% of it.", copied: "Copied", copy: "Copy link" };
   function T(k, v) { var d = window.SR_GIFT_I18N || {}, m = (typeof d[k] === "string" ? d[k] : EN[k]); v = v || {}; return m.replace(/\{(a|t)\}/g, function (_, n) { return v[n]; }); }
   // Works from /pay/gift/ and from localized /pay/gift/<lang>/.
   var CHECKOUT = new URL(location.pathname.indexOf("/pay/gift/") >= 0 ? location.pathname.split("/pay/gift/")[0] + "/pay/" : "../", location.href);
@@ -89,7 +90,8 @@
     var sol = !!(c && c.solana), ton = !!(c && c.ton);
     var btcn = !!(c && c.bitcoin), btcOk = !!(window.SR_BTC_ADDR && window.SR_BTC_ADDR.ok(to));
     var suin = !!(c && c.sui), suiOk = !!(window.SR_SUI_ADDR && window.SR_SUI_ADDR.ok(to));
-    if (suin ? !suiOk : btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return status(suin ? T("bad_sui") : btcn ? T("bad_btc") : ton ? T("bad_ton") : sol ? "Enter a valid Solana wallet address." : T("bad_addr"), true);
+    var atomn = !!(c && c.cosmos), atomOk = !!(window.SR_ATOM_ADDR && window.SR_ATOM_ADDR.ok(to));
+    if (atomn ? !atomOk : suin ? !suiOk : btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return status(atomn ? T("bad_atom") : suin ? T("bad_sui") : btcn ? T("bad_btc") : ton ? T("bad_ton") : sol ? "Enter a valid Solana wallet address." : T("bad_addr"), true);
     if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("g-any").checked, amount = "any";
     if (!any) {
@@ -97,7 +99,7 @@
       if (!amount) return status(T("bad_amt"), true);
       if (btcn && Math.round(parseFloat(amount) * 1e8) * 25 / 10000 < 546) return status("Enter an amount of at least 0.002184 BTC so the 0.25% fee is above the Bitcoin dust limit.", true);
     }
-    var q = new URLSearchParams({ to: suin ? window.SR_SUI_ADDR.norm(to) : btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
+    var q = new URLSearchParams({ to: atomn ? to : suin ? window.SR_SUI_ADDR.norm(to) : btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("g-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
     var url = new URL("?" + q.toString(), CHECKOUT).href;
