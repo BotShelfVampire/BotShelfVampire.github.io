@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gateway.liquify.com https://litecoinspace.org; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Litecoin swaps | SwapRoute</title>
+  <meta name="description" content="Non-custodial Litecoin swaps: swap LTC for BTC through THORChain. You sign in your own Litecoin wallet. 0.25% fee, paid in LTC in the same transaction.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ltc/">
+  <meta property="og:title" content="Litecoin swaps | SwapRoute">
+  <meta property="og:description" content="Non-custodial Litecoin swaps: swap LTC for BTC through THORChain. You sign in your own Litecoin wallet. 0.25% fee, paid in LTC in the same transaction.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ltc/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="../">SwapRoute home</a></nav>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · THORChain · Litecoin</p>
+    <h1>Non-custodial Litecoin swaps</h1>
+    <p class="lead">Swap LTC for BTC from your own Litecoin wallet. The swap on this page goes through THORChain, and the BTC is sent to the Bitcoin address you enter.</p>
+    <p class="speed">Enter an amount, click Swap once, check the confirmation once, and approve in your wallet.</p>
+    <ul class="chips"><li>Non-custodial</li><li>Litecoin network</li><li>0.25% fee</li><li>Litescribe Wallet</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap LTC to BTC</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><span>LTC</span></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="1" maxlength="20" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><span>BTC</span></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-dest">Your Bitcoin receiving address</label></div>
+      <input id="sw-dest" class="amount" type="text" placeholder="bc1q..." maxlength="90" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to the Bitcoin address you enter. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Quotes come from the public THORChain API and can change before the swap is picked up. The 0.25% fee is paid in LTC in the same transaction, and the Litecoin network fee is paid on top. Your wallet must use a native SegWit address (ltc1q...). Always read the transaction in your wallet before approving. Swaps from BTC to LTC are on the <a href="../btc/">Bitcoin swap page</a>.</p>
+  </div>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your Bitcoin receiving address</span><span id="cf-dest" class="mono"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Route fee (0.25%, paid in LTC)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Litecoin network fee (est.)</span><span id="cf-miner">Shown before you sign</span></div>
+    </div>
+    <p class="note" id="cf-wallets-note">Confirming asks you to connect your Litecoin wallet if it is not connected yet. Nothing is signed until you approve it in the wallet.</p>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to the Bitcoin address you enter. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../">SwapRoute home</a> · <a href="../fees/">Fees</a></div></footer>
+<script src="ltc-swap.js" type="module"></script>
+</body>
+</html>

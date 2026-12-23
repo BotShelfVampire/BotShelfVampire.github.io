@@ -133,6 +133,19 @@
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
       "note": "BTC to LTC. THORChain swap fees and price impact are inside the quoted rate; the Bitcoin network fee is separate. The 0.25% fee is one plain BTC output to the fee recipient's Bitcoin address in the same transaction that the user's wallet signs for the THORChain swap. The page decodes the transaction and checks every input and output before the wallet is asked to sign."
+    },
+    {
+      "id": "ltc-thorchain",
+      "url": "https://botshelfvampire.github.io/ltc/",
+      "provider": "THORChain",
+      "chains": [
+        "litecoin"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "the LTC paid (taken out before the swap)",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "LTC to BTC. THORChain swap fees and price impact are inside the quoted rate; the Litecoin network fee is separate. The 0.25% fee is one plain LTC output to the fee recipient's Litecoin address in the same transaction that the user's wallet signs for the THORChain swap. The page decodes the transaction and checks every input and output before the wallet is asked to sign."
     }
   ]
 }
