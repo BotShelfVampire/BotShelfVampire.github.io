@@ -59,7 +59,7 @@
   </div>
   <div class="swap">
     <div class="swap-head"><h2>支払いボタンを作る</h2></div>
-    <div class="field"><label for="b-to">受け取りウォレット（EVM、SolanaまたはTONアドレス）</label><input id="b-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="48"></div>
+    <div class="field"><label for="b-to">受け取りウォレット（EVM、Solana、TONまたはBitcoinアドレス）</label><input id="b-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="90"></div>
     <div class="row2">
       <div class="field"><label for="b-chain">ネットワーク</label><select id="b-chain"></select></div>
       <div class="field"><label for="b-token">ステーブルコイン</label><select id="b-token"></select></div>
@@ -84,5 +84,6 @@
 <footer><div class="wrap">SwapRoute Pay · ノンカストディアル · 18+ · <a href="../../">支払いリンクを作る</a> · <a href="../../gift/">ギフトリンク</a> · <a href="../../../">SwapRoute</a></div></footer>
 <script src="../button.js" defer></script>
 <script src="button.ja.js" defer></script>
+<script src="../../btc-pay.js" type="module"></script>
 </body>
 </html>

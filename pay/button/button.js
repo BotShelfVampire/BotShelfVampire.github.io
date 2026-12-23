@@ -12,12 +12,13 @@
     bnb: { name: "BNB Chain", tokens: { USDC: 18, USDT: 18 } },
     avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } },
     solana: { solana: true, name: "Solana", tokens: { USDC: 6, SOL: 9 } },
-    ton: { ton: true, name: "TON", tokens: { TON: 9 } }
+    ton: { ton: true, name: "TON", tokens: { TON: 9 } },
+    bitcoin: { bitcoin: true, name: "Bitcoin", tokens: { BTC: 8 } }
   };
   var STYLE = "display:inline-block;padding:12px 20px;border-radius:12px;background:#7c5cff;color:#ffffff;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none";
   var $ = function (id) { return document.getElementById(id); };
   // Messages: English by default; a localized page sets window.SR_BUTTON_I18N before the user acts.
-  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_sol: "Enter a valid Solana wallet address.", bad_ton: "Enter a valid TON wallet address.", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", tip: "Tip with stablecoins", pay: "Pay with stablecoins", ok_any: "The customer chooses the amount. You receive 99.75% of what the customer sends.", ok_fixed: "Customer pays {a} {t} on {c}. You receive 99.75% of it.", copied: "Copied", copy: "Copy HTML" };
+  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_sol: "Enter a valid Solana wallet address.", bad_ton: "Enter a valid TON wallet address.", bad_btc: "Enter a valid Bitcoin address.", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", tip: "Tip with stablecoins", pay: "Pay with stablecoins", ok_any: "The customer chooses the amount. You receive 99.75% of what the customer sends.", ok_fixed: "Customer pays {a} {t} on {c}. You receive 99.75% of it.", copied: "Copied", copy: "Copy HTML" };
   function T(k, v) { var d = window.SR_BUTTON_I18N || {}, m = (typeof d[k] === "string" ? d[k] : EN[k]); v = v || {}; return m.replace(/\{(a|t|c)\}/g, function (_, n) { return v[n]; }); }
   // Works from /pay/button/ and from localized /pay/button/<lang>/.
   var CHECKOUT = new URL(location.pathname.indexOf("/pay/button/") >= 0 ? location.pathname.split("/pay/button/")[0] + "/pay/" : "../", location.href);
@@ -73,14 +74,16 @@
   $("b-make").addEventListener("click", function () {
     var to = $("b-to").value.trim(), cn = $("b-chain").value, tk = $("b-token").value, c = CHAINS[cn];
     var sol = !!(c && c.solana), ton = !!(c && c.ton);
-    if (ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return status(ton ? T("bad_ton") : sol ? T("bad_sol") : T("bad_addr"), true);
+    var btcn = !!(c && c.bitcoin), btcOk = !!(window.SR_BTC_ADDR && window.SR_BTC_ADDR.ok(to));
+    if (btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return status(btcn ? T("bad_btc") : ton ? T("bad_ton") : sol ? T("bad_sol") : T("bad_addr"), true);
     if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("b-any").checked, amount = "any";
     if (!any) {
       amount = validAmount($("b-amt").value, c.tokens[tk]);
       if (!amount) return status(T("bad_amt"), true);
+      if (btcn && Math.round(parseFloat(amount) * 1e8) * 25 / 10000 < 546) return status("Enter an amount of at least 0.002184 BTC so the 0.25% fee is above the Bitcoin dust limit.", true);
     }
-    var q = new URLSearchParams({ to: (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
+    var q = new URLSearchParams({ to: btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("b-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
     var url = new URL("?" + q.toString(), CHECKOUT).href;

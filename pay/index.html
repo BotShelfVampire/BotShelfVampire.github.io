@@ -51,12 +51,12 @@
     <h1>Get paid in stablecoins with one link</h1>
     <p class="lead">Make a payment link in seconds and share it with your customer, client or fan. They open it, connect their wallet and pay. The stablecoins go straight from their wallet to yours.</p>
     <p class="speed">No account, no sign-up, no one holding your money.</p>
-    <ul class="chips"><li>Non-custodial</li><li>USDC and USDT</li><li>SOL on Solana</li><li>TON</li><li>7 EVM chains</li><li>0.25% fee</li></ul>
+    <ul class="chips"><li>Non-custodial</li><li>USDC and USDT</li><li>SOL on Solana</li><li>TON</li><li>Bitcoin</li><li>7 EVM chains</li><li>0.25% fee</li></ul>
     <p class="note">Useful for freelancers, online shops, digital goods sellers, streamers and independent creators of every kind, including adult creators (18+) whose card processors or payment apps restrict them. This page only moves payments. It does not host, sell or link to any content.</p>
   </div>
   <div class="swap">
     <div class="swap-head"><h2>Create a payment link</h2></div>
-    <div class="field"><label for="c-to">Your receiving wallet (EVM, Solana or TON address)</label><input id="c-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…, Solana or TON address" maxlength="48"></div>
+    <div class="field"><label for="c-to">Your receiving wallet (EVM, Solana, TON or Bitcoin address)</label><input id="c-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…, Solana, TON or Bitcoin address" maxlength="90"></div>
     <div class="row2">
       <div class="field"><label for="c-chain">Network</label><select id="c-chain"></select></div>
       <div class="field"><label for="c-token">Stablecoin</label><select id="c-token"></select></div>
@@ -137,5 +137,6 @@
 <script src="pay.js" defer></script>
 <script src="solana-pay.js" type="module"></script>
 <script src="ton-pay.js" type="module"></script>
+<script src="btc-pay.js" type="module"></script>
 </body>
 </html>

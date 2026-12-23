@@ -16,7 +16,8 @@
     bnb: { id: 56, name: "BNB Chain", ex: "https://bscscan.com/tx/", tokens: { USDC: ["0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", 18], USDT: ["0x55d398326f99059ff775485246999027b3197955", 18] } },
     avalanche: { id: 43114, name: "Avalanche", ex: "https://snowtrace.io/tx/", tokens: { USDC: ["0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e", 6], USDT: ["0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7", 6] } },
     solana: { solana: true, name: "Solana", tokens: { USDC: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", 6], SOL: ["", 9] } },
-    ton: { ton: true, name: "TON", tokens: { TON: ["", 9] } }
+    ton: { ton: true, name: "TON", tokens: { TON: ["", 9] } },
+    bitcoin: { bitcoin: true, name: "Bitcoin", tokens: { BTC: ["", 8] } }
   };
   var $ = function (id) { return document.getElementById(id); };
   function pad32(h) { return String(h).replace(/^0x/, "").toLowerCase().padStart(64, "0"); }
@@ -75,12 +76,14 @@
   $("c-make").addEventListener("click", function () {
     var to = $("c-to").value.trim(), cn = $("c-chain").value, tk = $("c-token").value, c = CHAINS[cn];
     var sol = !!(c && c.solana), ton = !!(c && c.ton);
-    if (ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return cstatus(ton ? "Enter a valid TON wallet address." : sol ? "Enter a valid Solana wallet address." : "Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
+    var btcn = !!(c && c.bitcoin), btcOk = !!(window.SR_BTC_ADDR && window.SR_BTC_ADDR.ok(to));
+    if (btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return cstatus(btcn ? "Enter a valid Bitcoin address." : ton ? "Enter a valid TON wallet address." : sol ? "Enter a valid Solana wallet address." : "Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
     if (!c.tokens[tk]) return cstatus("Choose a stablecoin.", true);
     var any = $("c-any") && $("c-any").checked;
     var amt = any ? null : toBase($("c-amt").value, c.tokens[tk][1]);
     if (!any && (!amt || split(amt).fee === 0n)) return cstatus("Enter an amount of at least 0.04.", true);
-    var q = new URLSearchParams({ to: (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
+    if (btcn && !any && amt * 25n / 10000n < 546n) return cstatus("Enter an amount of at least 0.002184 BTC so the 0.25% fee is above the Bitcoin dust limit.", true);
+    var q = new URLSearchParams({ to: btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
     var memo = $("c-memo").value.trim().slice(0, 60);
     if (memo) q.set("label", memo);
     var url = location.origin + location.pathname + "?" + q.toString();
@@ -124,6 +127,8 @@
   if (qs.get("chain") === "solana") { window.SR_PAY_SOLANA = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   // TON payment links are handled by ton-pay.js.
   if (qs.get("chain") === "ton") { window.SR_PAY_TON = true; $("create").hidden = true; $("checkout").hidden = false; return; }
+  // Bitcoin payment links are handled by btc-pay.js.
+  if (qs.get("chain") === "bitcoin") { window.SR_PAY_BTC = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   $("create").hidden = true; $("checkout").hidden = false;
   var req = null, account = null;
   var MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"; // only checked for leftover approvals from an earlier version
