@@ -36,4 +36,5 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [On-chain sports and price markets](https://botshelfvampire.github.io/markets/): links to Overtime sports and speed markets. Link-only page, no wallet connection; trades are signed in the user's own wallet on Overtime.
 
 - [Sui swaps](https://botshelfvampire.github.io/sui/): non-custodial swaps on Sui via the Cetus Aggregator, 0.25% fee taken from the output token; the page checks the built transaction before the wallet is asked to sign.
+- [Aptos swaps](https://botshelfvampire.github.io/aptos/): non-custodial swaps on Aptos via the Panora swap API, 0.25% fee; the page checks the swap payload before the wallet is asked to sign.
 - [SwapRoute Kits](https://chain-intel-x402.netlify.app/kits): one-time digital downloads paid in USDC over x402 on Solana or Base. x402 Seller Kit ($1.00), Address Check Kit ($0.50). Catalog: https://chain-intel-x402.netlify.app/kits/catalog.json

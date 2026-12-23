@@ -68,6 +68,19 @@
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
       "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. Simulated Sui to USDC: fee receiver credited 140899 USDC units on a quote overlay fee of 140899."
+    },
+    {
+      "id": "aptos-panora",
+      "url": "https://botshelfvampire.github.io/aptos/",
+      "provider": "Panora swap API",
+      "chains": [
+        "aptos"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "output, settled mostly in APT",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. Panora splits the integrator fee with the integrator; in simulation the fee recipient received about half of the quoted 0.25% fee, paid in APT."
     }
   ]
 }
