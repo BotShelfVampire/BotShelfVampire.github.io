@@ -20,7 +20,7 @@ let last = null, busy = false;
 let tc = null, account = null;
 const client = new TonClient({ endpoint: TONCENTER });
 
-const raw = (a) => Address.parse(a).toRawString();
+const raw = (a) => (typeof a === "string" ? Address.parse(a) : a).toRawString();
 const FEE_RAW = raw(FEE_RECIPIENT);
 const ROUTER_RAW = raw(ROUTER_V1);
 
@@ -28,7 +28,7 @@ function status(msg, err) { const el = $("sw-status"); el.textContent = msg || "
 function cstatus(msg, err) { const el = $("cf-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
 function short(a) { return a ? a.slice(0, 6) + "\u2026" + a.slice(-4) : ""; }
 function fmt(n, dec) { n = BigInt(n); const b = 10n ** BigInt(dec); const s = (n / b).toString() + "." + (n % b).toString().padStart(dec, "0"); return s.replace(/\.?0+$/, "") || "0"; }
-function friendly(a) { return Address.parse(a).toString({ bounceable: false }); }
+function friendly(a) { return (typeof a === "string" ? Address.parse(a) : a).toString({ bounceable: false }); }
 
 function closeModal() { $("sw-modal").hidden = true; }
 function reset() { last = null; $("sw-preview").textContent = "-"; status(""); closeModal(); }
