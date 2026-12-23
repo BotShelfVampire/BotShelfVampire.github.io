@@ -14,6 +14,11 @@
   };
   var STYLE = "display:inline-block;padding:12px 20px;border-radius:12px;background:#7c5cff;color:#ffffff;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none";
   var $ = function (id) { return document.getElementById(id); };
+  // Messages: English by default; a localized page sets window.SR_BUTTON_I18N before the user acts.
+  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", tip: "Tip with stablecoins", pay: "Pay with stablecoins", ok_any: "The customer chooses the amount. You receive 99.75% of what the customer sends.", ok_fixed: "Customer pays {a} {t} on {c}. You receive 99.75% of it.", copied: "Copied", copy: "Copy HTML" };
+  function T(k, v) { var d = window.SR_BUTTON_I18N || {}, m = (typeof d[k] === "string" ? d[k] : EN[k]); v = v || {}; return m.replace(/\{(a|t|c)\}/g, function (_, n) { return v[n]; }); }
+  // Works from /pay/button/ and from localized /pay/button/<lang>/.
+  var CHECKOUT = new URL(location.pathname.indexOf("/pay/button/") >= 0 ? location.pathname.split("/pay/button/")[0] + "/pay/" : "../", location.href);
   function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || "") && !/^0x0{40}$/i.test(a); }
   function validAmount(amount, dec) {
     var s = String(amount || "").trim().replace(",", ".");
@@ -41,27 +46,27 @@
 
   $("b-make").addEventListener("click", function () {
     var to = $("b-to").value.trim(), cn = $("b-chain").value, tk = $("b-token").value, c = CHAINS[cn];
-    if (!isAddr(to)) return status("Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
-    if (!c || !(tk in c.tokens)) return status("Choose a stablecoin.", true);
+    if (!isAddr(to)) return status(T("bad_addr"), true);
+    if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("b-any").checked, amount = "any";
     if (!any) {
       amount = validAmount($("b-amt").value, c.tokens[tk]);
-      if (!amount) return status("Enter an amount of at least 0.04.", true);
+      if (!amount) return status(T("bad_amt"), true);
     }
     var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("b-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
-    var url = new URL("../?" + q.toString(), location.href).href;
-    var text = $("b-text").value.trim().slice(0, 40) || (any ? "Tip with stablecoins" : "Pay with stablecoins");
+    var url = new URL("?" + q.toString(), CHECKOUT).href;
+    var text = $("b-text").value.trim().slice(0, 40) || (any ? T("tip") : T("pay"));
     var html = '<a href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer" style="' + STYLE + '">' + escHtml(text) + "</a>";
     $("b-html").value = html;
     $("b-md").value = "[" + escMd(text) + "](" + url.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")";
     var pv = $("b-preview"); pv.href = url; pv.textContent = text; pv.setAttribute("style", STYLE);
     $("b-out").hidden = false;
-    status(any ? "The customer chooses the amount. You receive 99.75% of what the customer sends." : "Customer pays " + amount + " " + tk + " on " + c.name + ". You receive 99.75% of it.");
+    status(any ? T("ok_any") : T("ok_fixed", { a: amount, t: tk, c: c.name }));
   });
   $("b-copy").addEventListener("click", function () {
     var b = $("b-copy"); if (!navigator.clipboard) return;
-    navigator.clipboard.writeText($("b-html").value).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy HTML"; }, 1500); }).catch(function () {});
+    navigator.clipboard.writeText($("b-html").value).then(function () { b.textContent = T("copied"); setTimeout(function () { b.textContent = T("copy"); }, 1500); }).catch(function () {});
   });
 })();

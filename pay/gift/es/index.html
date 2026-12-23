@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Enlaces de regalo para Navidad y fin de año | SwapRoute Pay</title>
+  <meta name="description" content="Crea gratis un enlace de regalo o propina en stablecoins para Navidad y fin de año. Tus seguidores y amigos lo abren y envían el regalo directamente a tu wallet. Sin custodia, comisión del 0,25 %.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pay/gift/es/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/pay/gift/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/pay/gift/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/pay/gift/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/pay/gift/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/pay/gift/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/pay/gift/">
+  <meta property="og:title" content="Enlaces de regalo para Navidad y fin de año | SwapRoute Pay">
+  <meta property="og:description" content="Crea gratis un enlace de regalo o propina en stablecoins para Navidad y fin de año. Tus seguidores y amigos lo abren y envían el regalo directamente a tu wallet. Sin custodia, comisión del 0,25 %.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pay/gift/es/">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <style>
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    @media(max-width:860px){.pay-grid{grid-template-columns:1fr}}
+    .field{margin:0 0 14px}
+    .field label{display:block;margin:0 0 6px}
+    .field input,.field select{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .out-link{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--surf2);border-radius:12px;padding:10px 12px;margin:10px 0}
+    .status.err{color:var(--bad)}
+    .check{display:flex;gap:8px;align-items:center;font-weight:400}
+    .check input{width:auto}
+    .qr{margin:14px 0 6px;background:#fff;display:inline-block;padding:8px;border-radius:12px}
+    .qr svg{display:block;width:200px;height:200px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../../favicon.svg" alt="" width="26" height="26">SwapRoute Pay</a>
+  <nav class="main"><a href="../../">Enlaces de pago</a> <a href="../../../">SwapRoute</a></nav>
+  <div class="langs" aria-label="Language"><a href="../" lang="en" hreflang="en">English</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../es/" lang="es" hreflang="es" aria-current="page">Español</a></div>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · Navidad y fin de año</p>
+    <h1>Un enlace de regalo para Navidad y fin de año</h1>
+    <p class="lead">Crea un enlace para que tus seguidores, amigos o quienes te apoyan te envíen un regalo o una propina en stablecoins. Compártelo en tu biografía, perfil, boletín o directo. Lo abren, eligen o confirman el importe y pagan desde su propia wallet. El regalo llega directamente a tu wallet.</p>
+    <p class="speed">Sin cuenta, sin registro y sin que nadie guarde tu dinero.</p>
+    <ul class="chips"><li>Sin custodia</li><li>USDC y USDT</li><li>7 cadenas EVM</li><li>Comisión 0,25 %</li></ul>
+    <p class="note">Para creadores, streamers, freelancers y cualquier persona que reciba regalos o propinas de temporada, incluidos creadores para adultos (18+). Esta página solo mueve pagos. No aloja, vende ni enlaza ningún contenido.</p>
+    <ol class="note">
+      <li>Escribe la dirección de la wallet donde quieres recibir los regalos.</li>
+      <li>Deja marcada &quot;Quien envía elige el importe&quot; para propinas, o desmárcala para pedir un importe fijo.</li>
+      <li>Pulsa &quot;Crear enlace de regalo&quot; y comparte el enlace o el código QR.</li>
+    </ol>
+  </div>
+  <div class="swap">
+    <div class="swap-head"><h2>Crear un enlace de regalo</h2></div>
+    <div class="field"><label for="g-to">Tu wallet de recepción (dirección EVM)</label><input id="g-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="42"></div>
+    <div class="row2">
+      <div class="field"><label for="g-chain">Red</label><select id="g-chain"></select></div>
+      <div class="field"><label for="g-token">Stablecoin</label><select id="g-token"></select></div>
+    </div>
+    <div class="field"><label class="check"><input id="g-any" type="checkbox" checked> Quien envía elige el importe</label></div>
+    <div class="field" id="g-amt-box" hidden><label for="g-amt">Importe fijo del regalo</label><input id="g-amt" type="text" inputmode="decimal" value="10" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label for="g-label">Mensaje que ve quien envía</label><input id="g-label" type="text" maxlength="60" autocomplete="off" value="Regalo de Navidad"></div>
+    <button class="btn primary wide" id="g-make" type="button">Crear enlace de regalo</button>
+    <p class="status" id="g-status" role="status"></p>
+    <div id="g-out" hidden>
+      <div class="out-link" id="g-link"></div>
+      <button class="btn ghost" id="g-copy" type="button">Copiar enlace</button>
+      <a class="btn primary" id="g-open" href="#" target="_blank" rel="noopener">Abrir enlace</a>
+      <div id="g-qr" class="qr" hidden></div>
+    </div>
+    <p class="custody">SwapRoute Pay nunca guarda fondos. Los regalos van directamente de la wallet de quien envía a tu wallet. Una comisión del 0,25 % se envía desde la wallet de quien envía a la dirección de comisiones de SwapRoute. Quien envía nunca da una aprobación de tokens a ningún contrato. El enlace de regalo abre el pago normal de SwapRoute Pay, que comprueba cada transferencia antes de pedir la firma a la wallet.</p>
+  </div>
+</div></section>
+
+</main>
+<footer><div class="wrap">SwapRoute Pay · Sin custodia · 18+ · <a href="../../">Crear un enlace de pago</a> · <a href="../../../">SwapRoute</a></div></footer>
+<script src="../../qrcode.js" defer></script>
+<script src="../gift.js" defer></script>
+<script src="gift.es.js" defer></script>
+</body>
+</html>

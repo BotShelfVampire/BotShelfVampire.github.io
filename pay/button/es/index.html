@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Botón &quot;Pagar con stablecoins&quot; para tu web | SwapRoute Pay</title>
+  <meta name="description" content="Crea gratis un botón &quot;Pagar con stablecoins&quot; para tu web, tienda, factura o perfil. Tus clientes lo pulsan y pagan USDC o USDT directamente a tu wallet. Sin custodia, comisión del 0,25 %.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pay/button/es/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/pay/button/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/pay/button/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/pay/button/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/pay/button/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/pay/button/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/pay/button/">
+  <meta property="og:title" content="Botón &quot;Pagar con stablecoins&quot; para tu web | SwapRoute Pay">
+  <meta property="og:description" content="Crea gratis un botón &quot;Pagar con stablecoins&quot; para tu web, tienda, factura o perfil. Tus clientes lo pulsan y pagan USDC o USDT directamente a tu wallet. Sin custodia, comisión del 0,25 %.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pay/button/es/">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <style>
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    @media(max-width:860px){.pay-grid{grid-template-columns:1fr}}
+    .field{margin:0 0 14px}
+    .field label{display:block;margin:0 0 6px}
+    .field input,.field select,.field textarea{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+    .field textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:110px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .status.err{color:var(--bad)}
+    .check{display:flex;gap:8px;align-items:center;font-weight:400}
+    .check input{width:auto}
+    .preview{margin:12px 0}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../../favicon.svg" alt="" width="26" height="26">SwapRoute Pay</a>
+  <nav class="main"><a href="../../">Enlaces de pago</a> <a href="../../../">SwapRoute</a></nav>
+  <div class="langs" aria-label="Language"><a href="../" lang="en" hreflang="en">English</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../es/" lang="es" hreflang="es" aria-current="page">Español</a></div>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · botón para webs</p>
+    <h1>Un botón &quot;Pagar con stablecoins&quot; para tu web</h1>
+    <p class="lead">Crea un botón de pago y pégalo en tu web, tienda, página de factura, boletín o perfil. Tus clientes lo pulsan y pagan USDC o USDT desde su propia wallet. El pago llega directamente a tu wallet.</p>
+    <p class="speed">Sin cuenta, sin registro, sin plugin y sin que nadie guarde tu dinero.</p>
+    <ul class="chips"><li>Sin custodia</li><li>USDC y USDT</li><li>7 cadenas EVM</li><li>Comisión 0,25 %</li></ul>
+    <p class="note">Para tiendas online, vendedores de productos digitales, freelancers, streamers y creadores independientes de todo tipo, incluidos creadores para adultos (18+). Esta página solo mueve pagos. No aloja, vende ni enlaza ningún contenido.</p>
+    <ol class="note">
+      <li>Escribe la dirección de la wallet donde quieres recibir los pagos.</li>
+      <li>Fija un precio, o deja que el cliente elija el importe para propinas y donaciones.</li>
+      <li>Pulsa &quot;Crear botón&quot;, copia el HTML y pégalo donde debe aparecer el botón.</li>
+    </ol>
+  </div>
+  <div class="swap">
+    <div class="swap-head"><h2>Crear un botón de pago</h2></div>
+    <div class="field"><label for="b-to">Tu wallet de recepción (dirección EVM)</label><input id="b-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="42"></div>
+    <div class="row2">
+      <div class="field"><label for="b-chain">Red</label><select id="b-chain"></select></div>
+      <div class="field"><label for="b-token">Stablecoin</label><select id="b-token"></select></div>
+    </div>
+    <div class="field"><label for="b-amt">Precio que paga el cliente</label><input id="b-amt" type="text" inputmode="decimal" value="20" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label class="check"><input id="b-any" type="checkbox"> El cliente elige el importe (propinas y donaciones)</label></div>
+    <div class="field"><label for="b-label">Etiqueta (opcional, la ve el cliente)</label><input id="b-label" type="text" maxlength="60" autocomplete="off" placeholder="Pedido #1042"></div>
+    <div class="field"><label for="b-text">Texto del botón</label><input id="b-text" type="text" maxlength="40" autocomplete="off" value="Pagar con stablecoins"></div>
+    <button class="btn primary wide" id="b-make" type="button">Crear botón</button>
+    <p class="status" id="b-status" role="status"></p>
+    <div id="b-out" hidden>
+      <div class="preview"><a id="b-preview" href="#" target="_blank" rel="noopener noreferrer"></a></div>
+      <div class="field"><label for="b-html">HTML para pegar</label><textarea id="b-html" readonly spellcheck="false"></textarea></div>
+      <button class="btn ghost" id="b-copy" type="button">Copiar HTML</button>
+      <div class="field" style="margin-top:14px"><label for="b-md">Enlace Markdown, para perfiles y boletines</label><textarea id="b-md" readonly spellcheck="false" style="min-height:60px"></textarea></div>
+    </div>
+    <p class="custody">El botón es un enlace normal. No carga ningún script en tu sitio. Abre el pago de SwapRoute Pay, donde el cliente firma en su propia wallet y el pago llega directamente a tu wallet. Una comisión del 0,25 % se envía desde la wallet del cliente a la dirección de comisiones de SwapRoute. No se pide ninguna aprobación de tokens y SwapRoute Pay nunca guarda fondos.</p>
+  </div>
+</div></section>
+
+</main>
+<footer><div class="wrap">SwapRoute Pay · Sin custodia · 18+ · <a href="../../">Crear un enlace de pago</a> · <a href="../../gift/">Enlaces de regalo</a> · <a href="../../../">SwapRoute</a></div></footer>
+<script src="../button.js" defer></script>
+<script src="button.es.js" defer></script>
+</body>
+</html>

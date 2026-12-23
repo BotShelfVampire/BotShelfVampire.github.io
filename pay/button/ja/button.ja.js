@@ -1,0 +1,2 @@
+// Localized messages and default button texts for the payment button page. Loaded after ../button.js.
+window.SR_BUTTON_I18N = {"bad_addr": "正しいEVMウォレットアドレス（0x のあとに16進数40文字）を入力してください。", "bad_token": "ステーブルコインを選んでください。", "bad_amt": "0.04以上の金額を入力してください。", "tip": "ステーブルコインで投げ銭", "pay": "ステーブルコインで支払う", "ok_any": "金額はお客さまが選びます。送られた金額の99.75%を受け取れます。", "ok_fixed": "お客さまは {c} で {a} {t} を支払います。そのうち99.75%を受け取れます。", "copied": "コピーしました", "copy": "HTMLをコピー"};

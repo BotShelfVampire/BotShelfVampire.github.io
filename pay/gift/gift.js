@@ -13,6 +13,11 @@
     avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } }
   };
   var $ = function (id) { return document.getElementById(id); };
+  // Messages: English by default; a localized page sets window.SR_GIFT_I18N before the user acts.
+  var EN = { bad_addr: "Enter a valid EVM wallet address (0x followed by 40 hex characters).", bad_token: "Choose a stablecoin.", bad_amt: "Enter an amount of at least 0.04.", ok_any: "The sender chooses the amount. You receive 99.75% of what the sender sends.", ok_fixed: "Sender sends {a} {t}. You receive 99.75% of it.", copied: "Copied", copy: "Copy link" };
+  function T(k, v) { var d = window.SR_GIFT_I18N || {}, m = (typeof d[k] === "string" ? d[k] : EN[k]); v = v || {}; return m.replace(/\{(a|t)\}/g, function (_, n) { return v[n]; }); }
+  // Works from /pay/gift/ and from localized /pay/gift/<lang>/.
+  var CHECKOUT = new URL(location.pathname.indexOf("/pay/gift/") >= 0 ? location.pathname.split("/pay/gift/")[0] + "/pay/" : "../", location.href);
   function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || "") && !/^0x0{40}$/i.test(a); }
   // Same minimum as the checkout: the 0.25% fee must be at least 1 base unit.
   function validAmount(amount, dec) {
@@ -53,23 +58,23 @@
 
   $("g-make").addEventListener("click", function () {
     var to = $("g-to").value.trim(), cn = $("g-chain").value, tk = $("g-token").value, c = CHAINS[cn];
-    if (!isAddr(to)) return status("Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
-    if (!c || !(tk in c.tokens)) return status("Choose a stablecoin.", true);
+    if (!isAddr(to)) return status(T("bad_addr"), true);
+    if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("g-any").checked, amount = "any";
     if (!any) {
       amount = validAmount($("g-amt").value, c.tokens[tk]);
-      if (!amount) return status("Enter an amount of at least 0.04.", true);
+      if (!amount) return status(T("bad_amt"), true);
     }
     var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("g-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
-    var url = new URL("../?" + q.toString(), location.href).href;
+    var url = new URL("?" + q.toString(), CHECKOUT).href;
     $("g-link").textContent = url; $("g-open").href = url; $("g-out").hidden = false;
     showQr(url);
-    status(any ? "The sender chooses the amount. You receive 99.75% of what the sender sends." : "Sender sends " + amount + " " + tk + ". You receive 99.75% of it.");
+    status(any ? T("ok_any") : T("ok_fixed", { a: amount, t: tk }));
   });
   $("g-copy").addEventListener("click", function () {
     var b = $("g-copy"); if (!navigator.clipboard) return;
-    navigator.clipboard.writeText($("g-link").textContent).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy link"; }, 1500); }).catch(function () {});
+    navigator.clipboard.writeText($("g-link").textContent).then(function () { b.textContent = T("copied"); setTimeout(function () { b.textContent = T("copy"); }, 1500); }).catch(function () {});
   });
 })();

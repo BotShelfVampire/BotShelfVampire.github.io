@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>웹사이트용 &quot;스테이블코인으로 결제&quot; 버튼 | SwapRoute Pay</title>
+  <meta name="description" content="웹사이트, 쇼핑몰, 청구서 페이지, 프로필용 &quot;스테이블코인으로 결제&quot; 버튼을 무료로 만드세요. 고객이 버튼을 누르면 USDC 또는 USDT를 내 지갑으로 바로 결제합니다. 비수탁, 수수료 0.25%.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pay/button/ko/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/pay/button/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/pay/button/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/pay/button/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/pay/button/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/pay/button/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/pay/button/">
+  <meta property="og:title" content="웹사이트용 &quot;스테이블코인으로 결제&quot; 버튼 | SwapRoute Pay">
+  <meta property="og:description" content="웹사이트, 쇼핑몰, 청구서 페이지, 프로필용 &quot;스테이블코인으로 결제&quot; 버튼을 무료로 만드세요. 고객이 버튼을 누르면 USDC 또는 USDT를 내 지갑으로 바로 결제합니다. 비수탁, 수수료 0.25%.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pay/button/ko/">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <style>
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    @media(max-width:860px){.pay-grid{grid-template-columns:1fr}}
+    .field{margin:0 0 14px}
+    .field label{display:block;margin:0 0 6px}
+    .field input,.field select,.field textarea{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+    .field textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:110px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .status.err{color:var(--bad)}
+    .check{display:flex;gap:8px;align-items:center;font-weight:400}
+    .check input{width:auto}
+    .preview{margin:12px 0}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../../favicon.svg" alt="" width="26" height="26">SwapRoute Pay</a>
+  <nav class="main"><a href="../../">결제 링크</a> <a href="../../../">SwapRoute</a></nav>
+  <div class="langs" aria-label="Language"><a href="../" lang="en" hreflang="en">English</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="../ko/" lang="ko" hreflang="ko" aria-current="page">한국어</a><a href="../es/" lang="es" hreflang="es">Español</a></div>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · 웹사이트 버튼</p>
+    <h1>웹사이트용 &quot;스테이블코인으로 결제&quot; 버튼</h1>
+    <p class="lead">결제 버튼을 만들어 웹사이트, 쇼핑몰, 청구서 페이지, 뉴스레터, 프로필에 붙여 넣으세요. 고객은 버튼을 누르고 자기 지갑에서 USDC 또는 USDT로 결제합니다. 결제 금액은 내 지갑으로 바로 들어옵니다.</p>
+    <p class="speed">계정 없음, 가입 없음, 플러그인 없음, 내 돈을 대신 보관하는 사람도 없습니다.</p>
+    <ul class="chips"><li>비수탁</li><li>USDC·USDT</li><li>EVM 체인 7개</li><li>수수료 0.25%</li></ul>
+    <p class="note">온라인 쇼핑몰, 디지털 상품 판매자, 프리랜서, 스트리머, 모든 종류의 독립 크리에이터(성인 크리에이터 포함, 18세 이상)에게 맞습니다. 이 페이지는 결제만 처리하며, 어떤 콘텐츠도 게시·판매·링크하지 않습니다.</p>
+    <ol class="note">
+      <li>결제를 받을 지갑 주소를 입력합니다.</li>
+      <li>고정 가격을 정하거나, 후원·기부를 위해 고객이 금액을 선택하게 합니다.</li>
+      <li>&quot;버튼 만들기&quot;를 누른 뒤 HTML을 복사해 버튼이 보일 곳에 붙여 넣습니다.</li>
+    </ol>
+  </div>
+  <div class="swap">
+    <div class="swap-head"><h2>결제 버튼 만들기</h2></div>
+    <div class="field"><label for="b-to">받을 지갑(EVM 주소)</label><input id="b-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="42"></div>
+    <div class="row2">
+      <div class="field"><label for="b-chain">네트워크</label><select id="b-chain"></select></div>
+      <div class="field"><label for="b-token">스테이블코인</label><select id="b-token"></select></div>
+    </div>
+    <div class="field"><label for="b-amt">고객이 결제할 가격</label><input id="b-amt" type="text" inputmode="decimal" value="20" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label class="check"><input id="b-any" type="checkbox"> 고객이 금액 선택(후원·기부)</label></div>
+    <div class="field"><label for="b-label">라벨(선택, 고객에게 표시)</label><input id="b-label" type="text" maxlength="60" autocomplete="off" placeholder="주문 #1042"></div>
+    <div class="field"><label for="b-text">버튼 문구</label><input id="b-text" type="text" maxlength="40" autocomplete="off" value="스테이블코인으로 결제"></div>
+    <button class="btn primary wide" id="b-make" type="button">버튼 만들기</button>
+    <p class="status" id="b-status" role="status"></p>
+    <div id="b-out" hidden>
+      <div class="preview"><a id="b-preview" href="#" target="_blank" rel="noopener noreferrer"></a></div>
+      <div class="field"><label for="b-html">붙여 넣을 HTML</label><textarea id="b-html" readonly spellcheck="false"></textarea></div>
+      <button class="btn ghost" id="b-copy" type="button">HTML 복사</button>
+      <div class="field" style="margin-top:14px"><label for="b-md">Markdown 링크(프로필·뉴스레터용)</label><textarea id="b-md" readonly spellcheck="false" style="min-height:60px"></textarea></div>
+    </div>
+    <p class="custody">버튼은 단순한 링크입니다. 사이트에서 스크립트를 불러오지 않습니다. 버튼은 SwapRoute Pay 결제 화면을 열며, 그곳에서 고객이 자기 지갑으로 서명하고 결제 금액은 내 지갑으로 바로 들어옵니다. 수수료 0.25%는 고객의 지갑에서 SwapRoute 수수료 주소로 전송됩니다. 토큰 승인을 요청하지 않으며, SwapRoute Pay는 자금을 보관하지 않습니다.</p>
+  </div>
+</div></section>
+
+</main>
+<footer><div class="wrap">SwapRoute Pay · 비수탁 · 18+ · <a href="../../">결제 링크 만들기</a> · <a href="../../gift/">선물 링크</a> · <a href="../../../">SwapRoute</a></div></footer>
+<script src="../button.js" defer></script>
+<script src="button.ko.js" defer></script>
+</body>
+</html>

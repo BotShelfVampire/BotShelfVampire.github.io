@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>圣诞与年末礼物链接 | SwapRoute Pay</title>
+  <meta name="description" content="免费制作圣诞和年末用的稳定币礼物或打赏链接。粉丝和朋友打开链接，即可把礼物直接发送到你的钱包。非托管，手续费 0.25%。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pay/gift/zh/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/pay/gift/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/pay/gift/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/pay/gift/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/pay/gift/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/pay/gift/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/pay/gift/">
+  <meta property="og:title" content="圣诞与年末礼物链接 | SwapRoute Pay">
+  <meta property="og:description" content="免费制作圣诞和年末用的稳定币礼物或打赏链接。粉丝和朋友打开链接，即可把礼物直接发送到你的钱包。非托管，手续费 0.25%。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pay/gift/zh/">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <style>
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    @media(max-width:860px){.pay-grid{grid-template-columns:1fr}}
+    .field{margin:0 0 14px}
+    .field label{display:block;margin:0 0 6px}
+    .field input,.field select{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .out-link{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--surf2);border-radius:12px;padding:10px 12px;margin:10px 0}
+    .status.err{color:var(--bad)}
+    .check{display:flex;gap:8px;align-items:center;font-weight:400}
+    .check input{width:auto}
+    .qr{margin:14px 0 6px;background:#fff;display:inline-block;padding:8px;border-radius:12px}
+    .qr svg{display:block;width:200px;height:200px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../../favicon.svg" alt="" width="26" height="26">SwapRoute Pay</a>
+  <nav class="main"><a href="../../">收款链接</a> <a href="../../../">SwapRoute</a></nav>
+  <div class="langs" aria-label="Language"><a href="../" lang="en" hreflang="en">English</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../es/" lang="es" hreflang="es">Español</a></div>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap pay-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute Pay · 圣诞与年末</p>
+    <h1>圣诞与年末的礼物链接</h1>
+    <p class="lead">制作一个链接，让粉丝、朋友或支持者用稳定币给你送礼物或打赏。可以分享在个人简介、主页、邮件通讯或直播中。对方打开链接，选择或确认金额，用自己的钱包付款。礼物直接到达你的钱包。</p>
+    <p class="speed">无需账户，无需注册，没有人替你保管资金。</p>
+    <ul class="chips"><li>非托管</li><li>USDC 和 USDT</li><li>7 条 EVM 链</li><li>手续费 0.25%</li></ul>
+    <p class="note">适合创作者、主播、自由职业者以及所有接收节日礼物或打赏的人，包括成人创作者（18 岁以上）。本页面只处理付款，不托管、不销售、不链接任何内容。</p>
+    <ol class="note">
+      <li>输入你希望接收礼物的钱包地址。</li>
+      <li>用于打赏时保留勾选“由发送者选择金额”；需要固定金额时取消勾选。</li>
+      <li>点击“生成礼物链接”，然后分享链接或二维码。</li>
+    </ol>
+  </div>
+  <div class="swap">
+    <div class="swap-head"><h2>生成礼物链接</h2></div>
+    <div class="field"><label for="g-to">你的收款钱包（EVM 地址）</label><input id="g-to" type="text" spellcheck="false" autocomplete="off" placeholder="0x…" maxlength="42"></div>
+    <div class="row2">
+      <div class="field"><label for="g-chain">网络</label><select id="g-chain"></select></div>
+      <div class="field"><label for="g-token">稳定币</label><select id="g-token"></select></div>
+    </div>
+    <div class="field"><label class="check"><input id="g-any" type="checkbox" checked> 由发送者选择金额</label></div>
+    <div class="field" id="g-amt-box" hidden><label for="g-amt">固定礼物金额</label><input id="g-amt" type="text" inputmode="decimal" value="10" maxlength="24" autocomplete="off"></div>
+    <div class="field"><label for="g-label">显示给发送者的留言</label><input id="g-label" type="text" maxlength="60" autocomplete="off" value="圣诞礼物"></div>
+    <button class="btn primary wide" id="g-make" type="button">生成礼物链接</button>
+    <p class="status" id="g-status" role="status"></p>
+    <div id="g-out" hidden>
+      <div class="out-link" id="g-link"></div>
+      <button class="btn ghost" id="g-copy" type="button">复制链接</button>
+      <a class="btn primary" id="g-open" href="#" target="_blank" rel="noopener">打开链接</a>
+      <div id="g-qr" class="qr" hidden></div>
+    </div>
+    <p class="custody">SwapRoute Pay 从不保管资金。礼物从发送者的钱包直接到达你的钱包。0.25% 的手续费由发送者的钱包发送到 SwapRoute 手续费地址。发送者无需向任何合约授权代币。礼物链接会打开常规的 SwapRoute Pay 付款页面，该页面会在钱包请求签名之前检查每一笔转账。</p>
+  </div>
+</div></section>
+
+</main>
+<footer><div class="wrap">SwapRoute Pay · 非托管 · 18+ · <a href="../../">创建收款链接</a> · <a href="../../../">SwapRoute</a></div></footer>
+<script src="../../qrcode.js" defer></script>
+<script src="../gift.js" defer></script>
+<script src="gift.zh.js" defer></script>
+</body>
+</html>
