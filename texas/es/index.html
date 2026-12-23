@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://aggregator-api.kyberswap.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Texas y los términos de LI.FI | SwapRoute</title>
-  <meta name="description" content="Los términos de LI.FI exigen confirmar que el usuario no es persona estadounidense ni se encuentra en Estados Unidos. Esta página no ofrece swaps a usuarios en Texas.">
+  <title>Swap en Texas | SwapRoute</title>
+  <meta name="description" content="Swaps no custodiales en la misma cadena para usuarios en Texas, con rutas del agregador de KyberSwap. Firmas en tu propia wallet. Comisión del 0,25 %.">
   <link rel="canonical" href="https://botshelfvampire.github.io/texas/es/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/texas/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/texas/es/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/texas/">
-  <meta property="og:title" content="Texas y los términos de LI.FI | SwapRoute">
-  <meta property="og:description" content="Los términos de LI.FI exigen confirmar que el usuario no es persona estadounidense ni se encuentra en Estados Unidos. Esta página no ofrece swaps a usuarios en Texas.">
+  <meta property="og:title" content="Swap en Texas | SwapRoute">
+  <meta property="og:description" content="Swaps no custodiales en la misma cadena para usuarios en Texas, con rutas del agregador de KyberSwap. Firmas en tu propia wallet. Comisión del 0,25 %.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/texas/es/">
   <link rel="stylesheet" href="../../style.css">
@@ -25,14 +25,54 @@
   <div class="langs"><a href="../../texas/" lang="en">English</a><a href="../../texas/es/" lang="es" aria-current="page">Español</a></div>
 </div></header>
 <main>
-<section class="hero" id="notice"><div class="wrap">
+<section class="hero" id="swap"><div class="wrap hero-grid">
   <div class="hero-copy">
-    <p class="eyebrow">SwapRoute</p>
-    <h1>Los swaps de SwapRoute no se ofrecen a usuarios en Texas</h1>
-    <p class="lead">SwapRoute obtiene sus cotizaciones y rutas de swap de LI.FI. Los <a href="https://li.fi/legal/terms-and-conditions">términos y condiciones de LI.FI</a> exigen que cada usuario confirme que no es ciudadano de Estados Unidos, residente permanente, entidad constituida bajo leyes estadounidenses ni persona que se encuentre en Estados Unidos. Por eso, esta página no muestra un panel de swap ni invita a hacer swaps desde Texas.</p>
+    <p class="eyebrow">SwapRoute · Agregador de KyberSwap</p>
+    <h1>Swaps no custodiales para Texas</h1>
+    <p class="lead">Intercambia tokens en la misma cadena desde tu propia wallet. Las rutas de esta página vienen del agregador de KyberSwap, cuyas jurisdicciones excluidas publicadas no incluyen Estados Unidos. En esta página no se usa LI.FI, porque los términos de LI.FI piden a los usuarios confirmar que no se encuentran en Estados Unidos.</p>
+    <p class="speed">Conecta tu wallet, pulsa Swap una vez, confirma una vez y firma en tu wallet.</p>
+    <ul class="chips"><li>No custodial</li><li>Swaps en la misma cadena</li><li>Comisión 0,25 %</li><li>Cadenas EVM</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Importe</label><div class="leg-sel"><select id="sw-fc" aria-label="Cadena"></select><select id="sw-ft" aria-label="Token de origen"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>Recibes (estimado)</label><div class="leg-sel"><select id="sw-tt" aria-label="Token de destino"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <p class="custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los tokens del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="note">Las cotizaciones vienen de la API pública del agregador de KyberSwap y pueden cambiar antes de firmar. Lee siempre la transacción en tu wallet antes de aprobarla. Consulta las <a href="https://docs.kyberswap.com/getting-started/quickstart/faq">preguntas frecuentes de KyberSwap sobre países disponibles</a> y los <a href="https://li.fi/legal/terms-and-conditions">términos de LI.FI</a>.</p>
   </div>
 </div></section>
 </main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirmar swap</h2>
+    <div class="crow big"><span>Pagas</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>Recibes (estimado)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Tu wallet de recepción</span><span id="cf-recvto" class="mono" data-none="Aún sin conectar"></span></div>
+      <div class="crow"><span>Ruta</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Mínimo recibido</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Impacto en el precio (comisiones incl.)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Deslizamiento máximo</span><span>0.5%</span></div>
+      <div class="crow"><span>Comisión de ruta (0,25 %)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Destinatario de la comisión</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Comisión de red (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note">Al confirmar se abre tu wallet. No se firma nada hasta que lo apruebes allí.</p>
+    <p class="custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los tokens del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Atrás</button><button class="btn primary" id="cf-confirm" type="button">Confirmar swap</button></div>
+  </div>
+</div>
 <footer><div class="wrap">SwapRoute · MIT · <a href="../../">Inicio de SwapRoute</a></div></footer>
+<script src="../kyber-swap.js" defer></script>
 </body>
 </html>

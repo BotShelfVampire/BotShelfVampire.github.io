@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Move USDC from Base to Arbitrum | SwapRoute</title>
+  <meta name="description" content="Move USDC from Base to Arbitrum without an account or KYC. The swap panel is prefilled for 10000 USDC on Base. Review price impact, minimum received and the 0.25% fee, then sign in your own wallet.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/pairs/usdc-base-to-usdc-arbitrum/">
+  <meta property="og:title" content="Move USDC from Base to Arbitrum | SwapRoute">
+  <meta property="og:description" content="Move USDC from Base to Arbitrum without an account or KYC. The swap panel is prefilled for 10000 USDC on Base. Review price impact, minimum received and the 0.25% fee, then sign in your own wallet.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/pairs/usdc-base-to-usdc-arbitrum/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1" data-pair="base,USDC,arbitrum,USDC,10000">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../">Swap pairs</a><a href="../../large-swap/">Large swaps</a><a href="../../">SwapRoute home</a></nav>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Move USDC from Base to Arbitrum</h1>
+    <p class="lead">This page opens with USDC on Base to USDC on Arbitrum already selected, starting at 10000 USDC. Change the amount or the tokens if you like. For larger amounts, SwapRoute compares the recommended route with the route that returns the most and keeps the higher output.</p>
+    <ul class="points"><li>No account and no KYC. Connect your wallet, click Swap once, confirm once, and sign.</li><li>The swap moves value between Base and Arbitrum in one flow.</li><li>You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>Live quote for this page</h2>
+  <p class="sub">Read-only quote from the public LI.FI API for the amount above. It changes with the market. Nothing is signed by loading this page.</p>
+  <table class="kv live"><tbody>
+    <tr><td>You send</td><td id="lq-send">-</td></tr>
+    <tr><td>Estimated received</td><td id="lq-recv">-</td></tr>
+    <tr><td>Minimum received</td><td id="lq-min">-</td></tr>
+    <tr><td>Price impact (incl. fees)</td><td id="lq-impact">-</td></tr>
+    <tr><td>Route fee (0.25%)</td><td id="lq-fee">-</td></tr>
+    <tr><td>Route</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">Loading live quote…</p>
+</div></section>
+
+<section id="share"><div class="wrap">
+  <h2>Share this quote setup</h2>
+  <p class="sub">This link opens the page with the chains, tokens and amount currently selected. It carries no wallet address and no fee settings.</p>
+  <p><a id="share-link" href="https://botshelfvampire.github.io/pairs/usdc-base-to-usdc-arbitrum/">https://botshelfvampire.github.io/pairs/usdc-base-to-usdc-arbitrum/</a></p>
+  <button class="btn ghost" id="share-copy" type="button" data-done="Copied">Copy link</button>
+</div></section>
+
+<section id="other-pairs"><div class="wrap">
+  <h2>Other swap pairs</h2>
+  <ul><li><a href="../usdc-arbitrum-to-usdc-base/">Move USDC from Arbitrum to Base</a></li><li><a href="../eth-to-usdc-ethereum/">Swap ETH for USDC on Ethereum</a></li><li><a href="../usdc-to-eth-ethereum/">Swap USDC for ETH on Ethereum</a></li><li><a href="../eth-base-to-usdc-base/">Swap ETH for USDC on Base</a></li><li><a href="../usdc-ethereum-to-usdc-solana/">Move USDC from Ethereum to Solana</a></li><li><a href="../sol-to-usdc-solana/">Swap SOL for USDC on Solana</a></li><li><a href="../usdc-ethereum-to-usdt-ethereum/">Swap USDC for USDT on Ethereum</a></li></ul>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Not connected yet"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Price impact (incl. fees)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Max slippage</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Route fee (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Network fee (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Confirming opens your wallet. Nothing is signed until you approve it there.</p>
+    <p class="custody" id="cf-custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../">SwapRoute home</a> · <a href="../">Swap pairs</a></div></footer>
+<script src="../../swap.js" defer></script>
+<script src="../pair-prefill.js" defer></script>
+</body>
+</html>
