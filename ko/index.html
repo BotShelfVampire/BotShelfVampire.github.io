@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>BotShelf Vampire — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구</title>
+  <meta name="description" content="BotShelf Vampire 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ko/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
+  <meta property="og:title" content="BotShelf Vampire — 개인키를 맡지 않는 암호화폐 스왑 및 온체인 도구">
+  <meta property="og:description" content="BotShelf Vampire 비수탁형 도구 공식 사이트: 크로스체인 스왑, 토큰 마이그레이션 출구, Sui 보상 수집, 증거금 이동, 수수료 비교, 호출당 결제 온체인 API, 프로토콜 진단. 계정 불필요, 개인키 불필요.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ko/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../ko/">BotShelf Vampire</a>
+  <nav class="main"><a href="#swap">스왑</a><a href="#tools">도구</a><a href="#security">보안</a><a href="#support">후원</a></nav>
+  <div class="langs"><a href="../" lang="en">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans">中文</a><a href="../ko/" lang="ko" aria-current="page">한국어</a><a href="../es/" lang="es">Español</a></div>
+</div></header>
+<main>
+<div class="wrap hero">
+  <h1>개인키를 절대 다루지 않는 비수탁형 암호화폐 도구</h1>
+  <p>체인 간 스왑, 마이그레이션 대상 토큰에서 자금 이동, Sui 스테이킹 보상 수집, 온체인 데이터 확인이 가능합니다. 모든 거래는 서명되지 않은 상태로 만들어지며 본인의 지갑에서 서명합니다. 계정 가입이나 신원 확인이 필요 없고, 자산을 보관하지 않습니다.</p>
+  <a class="btn" href="#swap">스왑하기</a> <a class="btn alt" href="#tools">전체 도구 보기</a>
+</div>
+
+<section id="swap"><div class="wrap">
+  <h2>스왑</h2>
+  <p class="sub">동일 체인 또는 크로스체인 스왑의 실시간 LI.FI 경로를 조회합니다. 수량과 0.25% 분배 수수료를 확인한 뒤 EVM 지갑을 연결하고, 승인과 전송은 직접 진행하세요. 이 페이지는 개인키나 시드 구문을 절대 요구하지 않습니다.</p>
+  <div class="swap">
+    <div class="grid">
+      <div><label for="sw-fc">출발 체인</label><select id="sw-fc"></select></div>
+      <div><label for="sw-ft">보낼 토큰</label><select id="sw-ft"></select></div>
+      <div><label for="sw-tc">도착 체인</label><select id="sw-tc"></select></div>
+      <div><label for="sw-tt">받을 토큰</label><select id="sw-tt"></select></div>
+      <div><label for="sw-amt">수량</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div style="margin-top:12px"><label for="sw-addr">내 지갑 주소(공개 주소만, 연결 전까지 선택)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
+    <div class="actions">
+      <button class="btn" id="sw-quote" type="button">견적 받기</button>
+      <button class="btn alt" id="sw-connect" type="button">지갑 연결</button>
+      <button class="btn" id="sw-send" type="button" disabled>지갑에서 스왑</button>
+    </div>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="note" style="margin-top:14px">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <h2>도구</h2>
+  <p class="sub">각 도구는 오픈소스(MIT)이며 브라우저에서 실행되거나 AI 에이전트용 MCP 서버로 동작합니다.</p>
+  <table>
+    <thead><tr><th>도구</th><th>기능</th><th>수수료</th></tr></thead>
+    <tbody>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></td><td>LI.FI를 통한 동일 체인 및 크로스체인 스왑용 MCP 서버, CLI, 브라우저 견적 위젯. KyberSwap, ParaSwap, Jupiter, STON.fi, Cetus도 지원합니다. 견적과 미서명 트랜잭션을 반환합니다.</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/chainexit/">ChainExit</a></td><td>토큰 마이그레이션 마감 확인(ICX→SODA는 2026년 12월 31일 마감, CPOOL→CLEAR, THOR→METRO) 및 USDC, ETH, SOL로의 출구 스왑.</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/suisweep/">SuiSweep</a></td><td>Sui 스테이킹 및 DeFi 보상을 모아 Cetus Aggregator V3를 통해 하나의 프로그래머블 트랜잭션 블록으로 스왑합니다.</td><td class="fee">0.35%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/marginshield/">MarginShield</a></td><td>EVM 체인이나 Solana의 유휴 USDC를 Hyperliquid, HyperEVM, Solana 무기한 선물 계정으로 옮기며, LI.FI의 가장 빠른 경로와 가장 저렴한 경로를 비교합니다.</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/dexfeecheck/">DexFeeCheck</a></td><td>Solana 트레이딩 앱 간의 거래 수수료와 추천 할인을 비교하는 계산기.</td><td class="fee">무료</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a></td><td>호출당 결제 온체인 API: 잔액, 포트폴리오, 트랜잭션 해석, Solana 토큰 점검, 컨트랙트 사전 점검. x402를 통해 요청마다 USDC로 결제합니다.</td><td class="fee">호출당 $0.002–$0.10</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/surfacefix/">SurfaceFix</a></td><td>DeFi 프로토콜용 진단 보고서: 수수료, 라우팅, 유동성 문제를 실측하며, 전체 결과를 고정 가격으로 제공할 수 있습니다.</td><td class="fee">보고서별 고정 가격</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>수수료 방식</h2>
+  <ul><li>수수료는 스왑 금액의 작은 비율이며, 애그리게이터에 경로를 요청할 때 지정됩니다(예: LI.FI의 distributionFees).</li><li>스왑 자체의 일부로 온체인에서 고정된 수신 전용 주소로 직접 지급됩니다. 도구가 자금을 보관하는 일은 없습니다.</li><li>수수료와 수취 주소는 서명 전 모든 견적에 표시됩니다.</li></ul>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>보안</h2>
+  <ul><li>설계상 비수탁형입니다. 어떤 도구도 개인키나 시드 구문을 요구하거나 저장, 전송하지 않습니다.</li><li>수수료 수취 주소는 코드에 고정되어 있으며 URL, 쿠키, 브라우저 저장소에서 읽지 않습니다.</li><li>페이지에는 엄격한 콘텐츠 보안 정책(CSP)이 적용되며 제3자 스크립트, 글꼴, 분석 도구를 불러오지 않습니다.</li><li>브라우저 도구의 소스 코드는 GitHub에 공개되어 있어 사용 전에 수수료 로직과 주소를 확인할 수 있습니다.</li></ul>
+  <p><strong>저희가 시드 구문을 요청하는 일은 절대 없습니다. 지갑을 연결하기 전에 주소창에 botshelfvampire.github.io가 표시되는지 확인하세요.</strong></p>
+</div></section>
+
+<section id="support"><div class="wrap">
+  <h2>프로젝트 후원</h2>
+  <p class="sub">도구가 도움이 되었다면 선택적으로 팁을 보내실 수 있습니다. 팁은 오픈소스 유지보수를 위한 자발적 기부입니다. 서비스 대가가 아니며 환불, 보증, 지원 의무가 없고 투자 권유도 아닙니다.</p>
+  <table class="tips">
+    <thead><tr><th>네트워크</th><th>수신 전용 주소</th><th></th></tr></thead>
+    <tbody>
+        <tr><td>Ethereum / EVM (ETH, and tokens on Base, Arbitrum, BNB Chain, etc.)</td><td>0xa22BbF67c85264e2606E133315858f9567DEfF8D</td><td><button type="button" data-copy="0xa22BbF67c85264e2606E133315858f9567DEfF8D">복사</button></td></tr>
+        <tr><td>Solana (SOL)</td><td>27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR</td><td><button type="button" data-copy="27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR">복사</button></td></tr>
+        <tr><td>Bitcoin (BTC)</td><td>bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4</td><td><button type="button" data-copy="bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4">복사</button></td></tr>
+        <tr><td>USDT (TRC-20, TRON)</td><td>TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg</td><td><button type="button" data-copy="TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg">복사</button></td></tr>
+        <tr><td>TON</td><td>UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV</td><td><button type="button" data-copy="UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV">복사</button></td></tr>
+        <tr><td>Sui (SUI)</td><td>0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557</td><td><button type="button" data-copy="0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557">복사</button></td></tr>
+        <tr><td>Aptos (APT)</td><td>0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c</td><td><button type="button" data-copy="0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c">복사</button></td></tr>
+        <tr><td>Cosmos Hub (ATOM)</td><td>cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u</td><td><button type="button" data-copy="cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u">복사</button></td></tr>
+        <tr><td>NEAR</td><td>099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e</td><td><button type="button" data-copy="099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e">복사</button></td></tr>
+        <tr><td>Litecoin (LTC)</td><td>ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru</td><td><button type="button" data-copy="ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru">복사</button></td></tr>
+    </tbody>
+  </table>
+</div></section>
+</main>
+<footer><div class="wrap">BotShelf Vampire · MIT 라이선스 오픈소스 도구 · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<script src="../swap.js" defer></script>
+<script src="../tips.js" defer></script>
+</body>
+</html>

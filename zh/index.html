@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>BotShelf Vampire — 非托管加密货币兑换与链上工具</title>
+  <meta name="description" content="BotShelf Vampire 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/zh/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
+  <meta property="og:title" content="BotShelf Vampire — 非托管加密货币兑换与链上工具">
+  <meta property="og:description" content="BotShelf Vampire 非托管工具官方网站：跨链兑换、代币迁移退出、Sui 奖励归集、保证金转移、手续费比较、按次付费的链上 API 以及协议诊断。无需账户，不接触私钥。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/zh/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../zh/">BotShelf Vampire</a>
+  <nav class="main"><a href="#swap">兑换</a><a href="#tools">工具</a><a href="#security">安全</a><a href="#support">支持</a></nav>
+  <div class="langs"><a href="../" lang="en">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans" aria-current="page">中文</a><a href="../ko/" lang="ko">한국어</a><a href="../es/" lang="es">Español</a></div>
+</div></header>
+<main>
+<div class="wrap hero">
+  <h1>从不接触您私钥的非托管加密货币工具</h1>
+  <p>跨链兑换、将资金从正在迁移的代币中转出、归集 Sui 质押奖励、查询链上数据。所有交易都以未签名形式生成，由您自己的钱包签名。无需注册账户，无需身份验证，我们不托管任何资产。</p>
+  <a class="btn" href="#swap">立即兑换</a> <a class="btn alt" href="#tools">查看全部工具</a>
+</div>
+
+<section id="swap"><div class="wrap">
+  <h2>兑换</h2>
+  <p class="sub">获取同链或跨链兑换的实时 LI.FI 路由，核对数量和 0.25% 的分配手续费，然后连接 EVM 钱包，由您自己授权并发送交易。本页面绝不会索要私钥或助记词。</p>
+  <div class="swap">
+    <div class="grid">
+      <div><label for="sw-fc">源链</label><select id="sw-fc"></select></div>
+      <div><label for="sw-ft">源代币</label><select id="sw-ft"></select></div>
+      <div><label for="sw-tc">目标链</label><select id="sw-tc"></select></div>
+      <div><label for="sw-tt">目标代币</label><select id="sw-tt"></select></div>
+      <div><label for="sw-amt">数量</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div style="margin-top:12px"><label for="sw-addr">您的钱包地址（仅公开地址，连接前可选）</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
+    <div class="actions">
+      <button class="btn" id="sw-quote" type="button">获取报价</button>
+      <button class="btn alt" id="sw-connect" type="button">连接钱包</button>
+      <button class="btn" id="sw-send" type="button" disabled>在钱包中兑换</button>
+    </div>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="note" style="margin-top:14px">报价来自 LI.FI 公共 API，签名前可能发生变化。授权前请务必在钱包中核对交易内容。Solana 路由在此仅提供报价；如需签名 Solana 兑换，请使用 SwapRoute MCP 生成的未签名交易配合您的 Solana 钱包。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <h2>工具</h2>
+  <p class="sub">每个工具都是开源的（MIT），可在浏览器中运行，或作为面向 AI 代理的 MCP 服务器运行。</p>
+  <table>
+    <thead><tr><th>工具</th><th>功能</th><th>费用</th></tr></thead>
+    <tbody>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></td><td>通过 LI.FI 进行同链和跨链兑换的 MCP 服务器、命令行工具和浏览器报价组件，同时支持 KyberSwap、ParaSwap、Jupiter、STON.fi 和 Cetus。返回报价和未签名交易。</td><td class="fee">0.25%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/chainexit/">ChainExit</a></td><td>代币迁移截止日检查（ICX 转 SODA 于 2026 年 12 月 31 日截止、CPOOL 转 CLEAR、THOR 转 METRO），以及兑换为 USDC、ETH 或 SOL 的退出兑换。</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/suisweep/">SuiSweep</a></td><td>归集 Sui 质押和 DeFi 奖励，通过 Cetus Aggregator V3 路由，在一个可编程交易块中完成兑换。</td><td class="fee">0.35%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/marginshield/">MarginShield</a></td><td>将 EVM 链或 Solana 上的闲置 USDC 转移到 Hyperliquid、HyperEVM 或 Solana 永续合约账户，并比较 LI.FI 最快和最便宜的路由。</td><td class="fee">0.30%</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/dexfeecheck/">DexFeeCheck</a></td><td>比较各 Solana 交易应用的交易手续费和推荐折扣的计算器。</td><td class="fee">免费</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a></td><td>按次付费的链上 API：余额、投资组合、交易解析、Solana 代币检查和合约预检。通过 x402 以 USDC 按请求付费。</td><td class="fee">每次 $0.002–$0.10</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/surfacefix/">SurfaceFix</a></td><td>面向 DeFi 协议的诊断报告：实测手续费、路由和流动性问题，完整结果可按固定价格买断。</td><td class="fee">每份报告固定价格</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>费用如何收取</h2>
+  <ul><li>费用是兑换金额的一小部分，在向聚合器请求路由时设定（例如 LI.FI 的 distributionFees）。</li><li>费用作为兑换本身的一部分在链上直接支付到固定的只收地址。工具从不持有您的资金。</li><li>签名前，每次报价都会显示费用及其收款地址。</li></ul>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>安全</h2>
+  <ul><li>设计上即为非托管：任何工具都不会索要、存储或传输私钥或助记词。</li><li>手续费收款地址固定在代码中，不会从网址、Cookie 或浏览器存储中读取。</li><li>页面采用严格的内容安全策略（CSP），不加载任何第三方脚本、字体或统计工具。</li><li>浏览器工具的源代码在 GitHub 上公开，使用前可以检查费用逻辑和地址。</li></ul>
+  <p><strong>我们绝不会向您索要助记词。连接钱包前，请确认地址栏显示的是 botshelfvampire.github.io。</strong></p>
+</div></section>
+
+<section id="support"><div class="wrap">
+  <h2>支持本项目</h2>
+  <p class="sub">如果这些工具对您有帮助，可以自愿留下打赏。打赏是支持开源维护的自愿捐赠，不是服务付款，不附带退款、保证或支持义务，也不是投资。</p>
+  <table class="tips">
+    <thead><tr><th>网络</th><th>只收地址</th><th></th></tr></thead>
+    <tbody>
+        <tr><td>Ethereum / EVM (ETH, and tokens on Base, Arbitrum, BNB Chain, etc.)</td><td>0xa22BbF67c85264e2606E133315858f9567DEfF8D</td><td><button type="button" data-copy="0xa22BbF67c85264e2606E133315858f9567DEfF8D">复制</button></td></tr>
+        <tr><td>Solana (SOL)</td><td>27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR</td><td><button type="button" data-copy="27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR">复制</button></td></tr>
+        <tr><td>Bitcoin (BTC)</td><td>bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4</td><td><button type="button" data-copy="bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4">复制</button></td></tr>
+        <tr><td>USDT (TRC-20, TRON)</td><td>TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg</td><td><button type="button" data-copy="TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg">复制</button></td></tr>
+        <tr><td>TON</td><td>UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV</td><td><button type="button" data-copy="UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV">复制</button></td></tr>
+        <tr><td>Sui (SUI)</td><td>0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557</td><td><button type="button" data-copy="0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557">复制</button></td></tr>
+        <tr><td>Aptos (APT)</td><td>0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c</td><td><button type="button" data-copy="0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c">复制</button></td></tr>
+        <tr><td>Cosmos Hub (ATOM)</td><td>cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u</td><td><button type="button" data-copy="cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u">复制</button></td></tr>
+        <tr><td>NEAR</td><td>099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e</td><td><button type="button" data-copy="099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e">复制</button></td></tr>
+        <tr><td>Litecoin (LTC)</td><td>ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru</td><td><button type="button" data-copy="ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru">复制</button></td></tr>
+    </tbody>
+  </table>
+</div></section>
+</main>
+<footer><div class="wrap">BotShelf Vampire · 基于 MIT 许可证的开源工具 · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<script src="../swap.js" defer></script>
+<script src="../tips.js" defer></script>
+</body>
+</html>

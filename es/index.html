@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>BotShelf Vampire — Swap de cripto sin custodia y herramientas on-chain</title>
+  <meta name="description" content="Sitio oficial de las herramientas sin custodia de BotShelf Vampire: swaps entre cadenas, salidas de migraciones de tokens, recolección de recompensas en Sui, traslado de margen, comparación de comisiones, API on-chain de pago por llamada y diagnósticos de protocolos. Sin cuentas ni claves privadas.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/es/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/">
+  <meta property="og:title" content="BotShelf Vampire — Swap de cripto sin custodia y herramientas on-chain">
+  <meta property="og:description" content="Sitio oficial de las herramientas sin custodia de BotShelf Vampire: swaps entre cadenas, salidas de migraciones de tokens, recolección de recompensas en Sui, traslado de margen, comparación de comisiones, API on-chain de pago por llamada y diagnósticos de protocolos. Sin cuentas ni claves privadas.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/es/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../es/">BotShelf Vampire</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="#tools">Herramientas</a><a href="#security">Seguridad</a><a href="#support">Apoyar</a></nav>
+  <div class="langs"><a href="../" lang="en">English</a><a href="../ja/" lang="ja">日本語</a><a href="../zh/" lang="zh-Hans">中文</a><a href="../ko/" lang="ko">한국어</a><a href="../es/" lang="es" aria-current="page">Español</a></div>
+</div></header>
+<main>
+<div class="wrap hero">
+  <h1>Herramientas cripto sin custodia que nunca tocan tus claves</h1>
+  <p>Haz swaps entre cadenas, saca fondos de tokens que están migrando, recoge recompensas de staking en Sui y consulta datos on-chain. Cada transacción se genera sin firmar y la firmas en tu propia wallet. Sin cuenta, sin verificación de identidad y sin custodia.</p>
+  <a class="btn" href="#swap">Hacer un swap</a> <a class="btn alt" href="#tools">Ver todas las herramientas</a>
+</div>
+
+<section id="swap"><div class="wrap">
+  <h2>Swap</h2>
+  <p class="sub">Obtén una ruta LI.FI en vivo para un swap en la misma cadena o entre cadenas, revisa los importes y la comisión de distribución del 0,25 %, y luego conecta una wallet EVM para aprobar y enviar la transacción tú mismo. Esta página nunca pide una clave privada ni una frase semilla.</p>
+  <div class="swap">
+    <div class="grid">
+      <div><label for="sw-fc">Cadena de origen</label><select id="sw-fc"></select></div>
+      <div><label for="sw-ft">Token de origen</label><select id="sw-ft"></select></div>
+      <div><label for="sw-tc">Cadena de destino</label><select id="sw-tc"></select></div>
+      <div><label for="sw-tt">Token de destino</label><select id="sw-tt"></select></div>
+      <div><label for="sw-amt">Cantidad</label><input id="sw-amt" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div style="margin-top:12px"><label for="sw-addr">Dirección de tu wallet (solo pública, opcional hasta conectar)</label><input id="sw-addr" type="text" maxlength="64" autocomplete="off" spellcheck="false"></div>
+    <div class="actions">
+      <button class="btn" id="sw-quote" type="button">Obtener cotización</button>
+      <button class="btn alt" id="sw-connect" type="button">Conectar wallet</button>
+      <button class="btn" id="sw-send" type="button" disabled>Swap en la wallet</button>
+    </div>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="note" style="margin-top:14px">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <h2>Las herramientas</h2>
+  <p class="sub">Cada herramienta es de código abierto (MIT) y funciona en el navegador o como servidor MCP para agentes de IA.</p>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Qué hace</th><th>Comisión</th></tr></thead>
+    <tbody>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></td><td>Servidor MCP, CLI y widget de cotización en el navegador para swaps en la misma cadena y entre cadenas mediante LI.FI, además de KyberSwap, ParaSwap, Jupiter, STON.fi y Cetus. Devuelve cotizaciones y transacciones sin firmar.</td><td class="fee">0,25 %</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/chainexit/">ChainExit</a></td><td>Comprobador de plazos de migraciones de tokens (ICX a SODA cierra el 31 dic 2026, CPOOL a CLEAR, THOR a METRO) y swap de salida a USDC, ETH o SOL.</td><td class="fee">0,30 %</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/suisweep/">SuiSweep</a></td><td>Recoge recompensas de staking y DeFi en Sui y las intercambia en un solo bloque de transacción programable, con rutas de Cetus Aggregator V3.</td><td class="fee">0,35 %</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/marginshield/">MarginShield</a></td><td>Mueve USDC inactivo desde cadenas EVM o Solana a cuentas de perpetuos en Hyperliquid, HyperEVM o Solana, comparando las rutas LI.FI más rápida y más barata.</td><td class="fee">0,30 %</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/dexfeecheck/">DexFeeCheck</a></td><td>Calculadora que compara comisiones de trading y descuentos por referido entre aplicaciones de trading de Solana.</td><td class="fee">Gratis</td></tr>
+        <tr><td class="name"><a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a></td><td>API on-chain de pago por llamada: saldos, carteras, decodificación de transacciones, comprobaciones de tokens en Solana y revisión previa de contratos. Se paga por solicitud en USDC mediante x402.</td><td class="fee">$0.002–$0.10 por llamada</td></tr>
+        <tr><td class="name"><a href="https://botshelfvampire.github.io/surfacefix/">SurfaceFix</a></td><td>Informes de diagnóstico para protocolos DeFi: problemas medidos de comisiones, enrutamiento y liquidez, con compra a precio fijo de los hallazgos completos.</td><td class="fee">Precio fijo por informe</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>Cómo funcionan las comisiones</h2>
+  <ul><li>La comisión es un pequeño porcentaje del swap, fijado en la solicitud de ruta al agregador (por ejemplo, distributionFees de LI.FI).</li><li>Se paga on-chain como parte del propio swap, directamente a una dirección fija de solo recepción. Las herramientas nunca custodian tus fondos.</li><li>La comisión y su destinatario se muestran en cada cotización antes de firmar.</li></ul>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>Seguridad</h2>
+  <ul><li>Sin custodia por diseño: ninguna herramienta pide, guarda ni transmite claves privadas ni frases semilla.</li><li>Las direcciones que reciben la comisión están fijadas en el código. No se leen de la URL, las cookies ni el almacenamiento del navegador.</li><li>Las páginas incluyen una Content-Security-Policy estricta y no cargan scripts, fuentes ni analítica de terceros.</li><li>El código fuente de las herramientas de navegador es público en GitHub, así que la lógica de comisiones y las direcciones pueden revisarse antes de usarlas.</li></ul>
+  <p><strong>Nunca te pediremos una frase semilla. Comprueba que la barra de direcciones muestre botshelfvampire.github.io antes de conectar una wallet.</strong></p>
+</div></section>
+
+<section id="support"><div class="wrap">
+  <h2>Apoya el proyecto</h2>
+  <p class="sub">Si estas herramientas te resultan útiles, puedes dejar una propina opcional. Las propinas son donaciones voluntarias para apoyar el mantenimiento del código abierto. No son pagos por un servicio, no implican reembolso, garantía ni obligación de soporte, y no son una inversión.</p>
+  <table class="tips">
+    <thead><tr><th>Red</th><th>Dirección de solo recepción</th><th></th></tr></thead>
+    <tbody>
+        <tr><td>Ethereum / EVM (ETH, and tokens on Base, Arbitrum, BNB Chain, etc.)</td><td>0xa22BbF67c85264e2606E133315858f9567DEfF8D</td><td><button type="button" data-copy="0xa22BbF67c85264e2606E133315858f9567DEfF8D">Copiar</button></td></tr>
+        <tr><td>Solana (SOL)</td><td>27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR</td><td><button type="button" data-copy="27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR">Copiar</button></td></tr>
+        <tr><td>Bitcoin (BTC)</td><td>bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4</td><td><button type="button" data-copy="bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4">Copiar</button></td></tr>
+        <tr><td>USDT (TRC-20, TRON)</td><td>TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg</td><td><button type="button" data-copy="TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg">Copiar</button></td></tr>
+        <tr><td>TON</td><td>UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV</td><td><button type="button" data-copy="UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV">Copiar</button></td></tr>
+        <tr><td>Sui (SUI)</td><td>0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557</td><td><button type="button" data-copy="0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557">Copiar</button></td></tr>
+        <tr><td>Aptos (APT)</td><td>0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c</td><td><button type="button" data-copy="0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c">Copiar</button></td></tr>
+        <tr><td>Cosmos Hub (ATOM)</td><td>cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u</td><td><button type="button" data-copy="cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u">Copiar</button></td></tr>
+        <tr><td>NEAR</td><td>099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e</td><td><button type="button" data-copy="099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e">Copiar</button></td></tr>
+        <tr><td>Litecoin (LTC)</td><td>ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru</td><td><button type="button" data-copy="ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru">Copiar</button></td></tr>
+    </tbody>
+  </table>
+</div></section>
+</main>
+<footer><div class="wrap">BotShelf Vampire · Herramientas de código abierto con licencia MIT · <a href="https://github.com/BotShelfVampire">GitHub</a></div></footer>
+<script src="../swap.js" defer></script>
+<script src="../tips.js" defer></script>
+</body>
+</html>

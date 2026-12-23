@@ -1,0 +1,15 @@
+# BotShelf Vampire
+
+Official home: https://botshelfvampire.github.io/
+
+Non-custodial, open-source (MIT) crypto tools. Transactions are built unsigned and signed in the user's own wallet. No tool asks for private keys or seed phrases.
+
+## Tools
+
+- [SwapRoute MCP](https://botshelfvampire.github.io/swaproute-mcp/): MCP server and CLI for same-chain and cross-chain swaps via LI.FI (0.25% distribution fee). Source: https://github.com/BotShelfVampire/swaproute-mcp
+- [ChainExit](https://botshelfvampire.github.io/chainexit/): token migration deadline checker and exit swap (0.30%).
+- [SuiSweep](https://botshelfvampire.github.io/suisweep/): Sui reward sweeper via Cetus Aggregator V3 (0.35%).
+- [MarginShield](https://botshelfvampire.github.io/marginshield/): margin top-up router to perps venues via LI.FI (0.30%).
+- [DexFeeCheck](https://botshelfvampire.github.io/dexfeecheck/): Solana trading app fee comparison.
+- [Chain Intel x402](https://chain-intel-x402.netlify.app): pay-per-call on-chain intelligence API (x402, USDC).
+- [SurfaceFix](https://botshelfvampire.github.io/surfacefix/): diagnostic reports for DeFi protocols.
