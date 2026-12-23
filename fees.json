@@ -107,6 +107,19 @@
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
       "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. The 0.25% fee is one plain bank send appended to the Skip Go IBC transfer, paid directly to the fee recipient's Cosmos Hub address. Simulated: fee recipient credited 25000 uatom on 10 ATOM to USDC."
+    },
+    {
+      "id": "ton-stonfi",
+      "url": "https://botshelfvampire.github.io/ton/",
+      "provider": "STON.fi",
+      "chains": [
+        "ton"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "the TON paid (taken out before the swap)",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "DEX pool fees and price impact are inside the quoted rate; network fees are separate. The 0.25% fee is one plain TON transfer sent by the user's wallet in the same transaction as the STON.fi swap, paid directly to the fee recipient's TON address. Emulated: fee recipient credited 25000000 nanotons on 10 TON to USDT."
     }
   ]
 }

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.ston.fi https://ton.access.orbs.network https://*.tonapi.io https://bridge.tonapi.io https://*.tonhubapi.com https://config.ton.org https:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TON swaps | SwapRoute</title>
+  <meta name="description" content="Non-custodial TON swaps on TON routed by STON.fi. You sign in your own TON wallet. 0.25% fee, paid in TON.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ton/">
+  <meta property="og:title" content="TON swaps | SwapRoute">
+  <meta property="og:description" content="Non-custodial TON swaps on TON routed by STON.fi. You sign in your own TON wallet. 0.25% fee, paid in TON.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ton/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="../">SwapRoute home</a></nav>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · STON.fi · TON</p>
+    <h1>Non-custodial TON swaps on TON</h1>
+    <p class="lead">Swap TON for USDT from your own TON wallet through TON Connect. The swap on this page goes through a STON.fi pool.</p>
+    <p class="speed">Enter an amount, click Swap once, check the confirmation once, and approve in your wallet.</p>
+    <ul class="chips"><li>Non-custodial</li><li>TON network</li><li>0.25% fee</li><li>TON Connect</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap on TON</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><span>TON</span></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><span>USDT</span></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped tokens go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="note">Quotes come from the public STON.fi API and can change before you sign. The 0.25% fee is paid in TON in the same transaction, and network fees are paid in TON on top. Always read the transaction in your wallet before approving. Connects with TON Connect wallets such as Tonkeeper. For EVM chains, use the <a href="../same-chain/">same-chain swap page</a>.</p>
+  </div>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirm swap</h2>
+    <div class="crow big"><span>You pay</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>You receive (estimated)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Your receiving wallet</span><span id="cf-recvto" class="mono" data-none="Chosen when you connect"></span></div>
+      <div class="crow"><span>Route</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Minimum received</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Max slippage</span><span>1%</span></div>
+      <div class="crow"><span>Route fee (0.25%, paid in TON)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Fee recipient</span><span id="cf-feeto" class="mono"></span></div>
+    </div>
+    <p class="note" id="cf-wallets-note">Confirming asks you to connect your TON wallet if it is not connected yet. Nothing is signed until you approve it in the wallet.</p>
+    <div id="cf-wallets"></div><div id="tonconnect"></div>
+    <p class="custody">You sign in your own wallet. SwapRoute never holds your funds. The swapped tokens go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Back</button><button class="btn primary" id="cf-confirm" type="button">Confirm swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../">SwapRoute home</a> · <a href="../fees/">Fees</a></div></footer>
+<script src="ton-swap.js" type="module"></script>
+</body>
+</html>
