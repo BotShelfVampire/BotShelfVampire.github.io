@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Embed the SwapRoute swap on your site or app — non-custodial, 0.25% fee</title>
+  <meta name="description" content="Add a non-custodial crypto swap to any website, app or Telegram mini app with one script tag or an iframe. Users sign in their own wallet. The disclosed fee is 0.25%.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/embed-guide/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../donate/donate.css">
+  <link rel="stylesheet" href="page.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26"> SwapRoute</a>
+  <nav class="main"><a href="../#swap">Swap</a><a href="../#tools">Tools</a><a href="../agents/">Agents</a><a href="../embed-guide/">Embed</a><a href="../donate/">Donate</a></nav>
+</div></header>
+<main class="wrap doc">
+
+  <h1>Embed the SwapRoute swap</h1>
+  <p class="sub">Add a non-custodial swap to a website, web app, dashboard or Telegram mini app. Visitors connect their own wallet and sign there. The host site never touches funds or keys.</p>
+  <p><span class="fee">Swap fee: 0.25% (25 bps), fixed</span></p>
+
+  <h2>Option A: script and web component</h2>
+<pre><code>&lt;script src="https://botshelfvampire.github.io/embed/dist/swaproute-embed.js" defer&gt;&lt;/script&gt;
+&lt;swaproute-swap from-chain="base" from-token="USDC" to-chain="arbitrum" to-token="USDC" amount="100" lang="en"&gt;&lt;/swaproute-swap&gt;</code></pre>
+
+  <h2>Option B: iframe, for hosts that cannot run scripts</h2>
+<pre><code>&lt;iframe src="https://botshelfvampire.github.io/embed/?from-chain=base&amp;from-token=USDC&amp;to-chain=arbitrum&amp;to-token=USDC&amp;amount=100&amp;lang=en"
+        width="100%" height="680" style="border:0" title="SwapRoute swap" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+
+  <h2>Parameters</h2>
+  <p><code>from-chain</code>, <code>from-token</code>, <code>to-chain</code>, <code>to-token</code>, <code>amount</code>, <code>lang</code>, <code>recipient</code>, <code>theme</code> (light or dark), <code>quote-only</code>. Fee settings cannot be changed by attributes or URL parameters.</p>
+  <p>Host Content-Security-Policy: <code>script-src</code> must allow <code>https://botshelfvampire.github.io</code>, and <code>connect-src</code> must allow <code>https://li.quest</code>. For iframes, allow the frame from <code>https://botshelfvampire.github.io</code>.</p>
+
+  <h2>Live previews</h2>
+  <ul>
+    <li><a href="../embed/?from-chain=base&amp;from-token=USDC&amp;to-chain=arbitrum&amp;to-token=USDC&amp;amount=100&amp;lang=en">Standalone embed</a></li>
+    <li><a href="../telegram/">Telegram mini app version</a></li>
+  </ul>
+
+  <h2>Fees and safety</h2>
+  <ul>
+    <li>The 0.25% fee and its receive-only recipient are fixed in the embed and shown before the visitor confirms.</li>
+    <li>The embed checks the transaction target, approval spender, amount and receiver before asking the wallet to sign.</li>
+    <li>No account, API key or identity check. No third-party scripts, fonts or analytics.</li>
+  </ul>
+  <p class="sub">For agents and bots: <a href="../agents/">SwapRoute for AI agents and trading bots</a>. Optional donations: <a href="../donate/">donate</a>.</p>
+</main>
+<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="../">Home</a> · <a href="../donate/">Donate</a> · <a href="../regions/">Regions</a></div></footer>
+<script src="../tips.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "project": "SwapRoute",
+  "page": "https://botshelfvampire.github.io/donate/",
+  "purpose": "Optional voluntary donations to MIT-licensed open-source tools. Not an investment; no returns, tokens, or support obligation.",
+  "addresses": [
+    {
+      "network": "Ethereum and EVM chains",
+      "assets": "ETH, USDC, USDT and other tokens on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche",
+      "address": "0xa22BbF67c85264e2606E133315858f9567DEfF8D"
+    },
+    {
+      "network": "Solana",
+      "assets": "SOL, USDC, USDT and SPL tokens",
+      "address": "27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR"
+    },
+    {
+      "network": "Bitcoin",
+      "assets": "BTC (native SegWit)",
+      "address": "bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4"
+    },
+    {
+      "network": "TRON",
+      "assets": "USDT (TRC-20) and TRX",
+      "address": "TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg"
+    },
+    {
+      "network": "TON",
+      "assets": "TON and jettons",
+      "address": "UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV"
+    },
+    {
+      "network": "Sui",
+      "assets": "SUI and Sui coins",
+      "address": "0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557"
+    },
+    {
+      "network": "Aptos",
+      "assets": "APT and Aptos coins",
+      "address": "0x8153e3b24171a17a8dce96b11e11d95328cc4ec193595b3865f31cc91b93422c"
+    },
+    {
+      "network": "Cosmos Hub",
+      "assets": "ATOM",
+      "address": "cosmos156ga4ygep3tsle8kd3rezk7r8r0uzpma3tpt3u"
+    },
+    {
+      "network": "NEAR",
+      "assets": "NEAR",
+      "address": "099388ec47e5c114dc1d8203e7edf5de59db2d2aa3a3ad6514bac06574e33b7e"
+    },
+    {
+      "network": "Litecoin",
+      "assets": "LTC (native SegWit)",
+      "address": "ltc1q36gg8k4t2arwpz307p4pkqhkdnudgfw6hlkfru"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SwapRoute for AI agents and trading bots — 0.25% swap fee, unsigned transactions</title>
+  <meta name="description" content="Non-custodial swap routing for AI agents, trading bots and multi-leg strategies: MCP server, CLI and embeddable widget. Disclosed 0.25% fee, unsigned transactions signed in your own wallet, pay-per-call on-chain data over x402.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/agents/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../donate/donate.css">
+  <link rel="stylesheet" href="page.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26"> SwapRoute</a>
+  <nav class="main"><a href="../#swap">Swap</a><a href="../#tools">Tools</a><a href="../agents/">Agents</a><a href="../embed-guide/">Embed</a><a href="../donate/">Donate</a></nav>
+</div></header>
+<main class="wrap doc">
+
+  <h1>SwapRoute for AI agents and trading bots</h1>
+  <p class="sub">Quote and build swaps from an agent, a bot or a script. SwapRoute returns quotes and <strong>unsigned</strong> transactions; your own wallet or signer signs them. SwapRoute never holds funds or keys.</p>
+  <p><span class="fee">Swap fee: 0.25% (25 bps)</span></p>
+
+  <h2>Why bots that chain many swaps care about the fee</h2>
+  <p>Strategies that move value through several swaps, bridges or legs pay a routing fee on every leg. The fee is part of the cost of each leg, so a lower disclosed fee leaves more of each leg's result. SwapRoute's own fee is a flat, disclosed <strong>0.25%</strong> of the swap, paid on-chain inside the swap itself to a fixed receive-only address, and shown with every quote before signing. Same-chain routes through KyberSwap or ParaSwap carry only this 0.25%; some routes add the router or bridge provider's own fee, and the measured total for each route is listed on the <a href="../fees/">fees page</a>. Nothing is promised about profit: quotes, gas, slippage and bridge costs still apply, and every strategy can lose money.</p>
+
+  <h2>Ways to use it</h2>
+  <table>
+    <tr><th>Interface</th><th>What it does</th></tr>
+    <tr><td>MCP server</td><td><code>list_supported_chains</code>, <code>get_swap_quote</code>, <code>build_unsigned_swap_tx</code>, <code>check_swap_status</code>. Source and docs: <a href="https://github.com/BotShelfVampire/swaproute-mcp">swaproute-mcp</a>.</td></tr>
+    <tr><td>CLI</td><td>Same quotes and unsigned transactions from the shell, with <code>--json</code> output for scripts.</td></tr>
+    <tr><td>Browser pages</td><td><a href="../">Swap</a>, <a href="../same-chain/">same-chain swaps</a>, <a href="../cross-chain/">cross-chain swaps</a>. Each checks the transaction before the wallet is asked to sign.</td></tr>
+    <tr><td>Embed</td><td>Put the swap on your own site or app: <a href="../embed-guide/">embed guide</a>.</td></tr>
+    <tr><td>On-chain data</td><td>Pay-per-call balances, portfolios, transaction decoding and token checks for agents, paid per request in USDC over x402: <a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a>.</td></tr>
+  </table>
+
+  <h2>MCP configuration</h2>
+<pre><code>{
+  "mcpServers": {
+    "swaproute": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:BotShelfVampire/swaproute-mcp", "swaproute-mcp"]
+    }
+  }
+}</code></pre>
+
+  <h2>CLI examples</h2>
+<pre><code>npx github:BotShelfVampire/swaproute-mcp chains
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain arbitrum --from USDC --to WETH --amount 1000 --router kyberswap --json
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain arbitrum --from USDC --to WETH --amount 100 --to-chain base --json
+npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain base --from ETH --to USDC --amount 0.1 --sender 0xYourWalletAddress --json</code></pre>
+  <p>Replace <code>0xYourWalletAddress</code> with the address that will sign.</p>
+
+  <h2>Chains and routers</h2>
+  <table>
+    <tr><th>Chains</th><th>Routers</th></tr>
+    <tr><td>Ethereum, Base, Arbitrum</td><td>ParaSwap, KyberSwap, LI.FI</td></tr>
+    <tr><td>Optimism, Polygon, BNB Chain, Avalanche</td><td>ParaSwap, KyberSwap, LI.FI</td></tr>
+    <tr><td>Solana</td><td>LI.FI</td></tr>
+    <tr><td>TON</td><td>STON.fi</td></tr>
+    <tr><td>Sui</td><td>Cetus Aggregator</td></tr>
+  </table>
+  <p>Cross-chain routes between EVM chains and Solana use LI.FI. No account, API key or identity check is needed.</p>
+
+  <h2>Safety</h2>
+  <ul>
+    <li>Transactions are returned unsigned. Review the transaction in your wallet or signer before signing.</li>
+    <li>The browser pages refuse transactions whose target, approval spender, amount or receiver does not match the quote.</li>
+    <li>The fee and its recipient are shown with every quote.</li>
+    <li>SwapRoute will never ask for a seed phrase or private key.</li>
+  </ul>
+  <p class="sub">Machine-readable summary: <a href="../llms.txt">llms.txt</a>. Optional donations: <a href="../donate/">donate</a>.</p>
+</main>
+<footer><div class="wrap">SwapRoute · Open-source tools under the MIT License · <a href="../">Home</a> · <a href="../donate/">Donate</a> · <a href="../regions/">Regions</a></div></footer>
+<script src="../tips.js" defer></script>
+</body>
+</html>

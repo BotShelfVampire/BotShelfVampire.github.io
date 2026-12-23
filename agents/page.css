@@ -1,0 +1,9 @@
+.doc{padding:48px 24px 56px;max-width:900px}
+.doc h1{font-size:2rem;margin:0 0 10px;letter-spacing:-.02em}
+.doc h2{font-size:1.25rem;margin:34px 0 10px}
+.doc p,.doc li{color:#c9ceda}
+.doc pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.86rem;color:var(--ink)}
+.doc code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.93rem}
+.doc th,.doc td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.doc .fee{display:inline-block;background:rgba(94,224,181,.12);border:1px solid rgba(94,224,181,.35);color:var(--accent);border-radius:999px;padding:4px 12px;font-weight:700}
