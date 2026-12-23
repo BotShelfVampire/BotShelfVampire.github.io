@@ -25,7 +25,7 @@
   <div class="hero-copy">
     <p class="eyebrow">SwapRoute · STON.fi · TON</p>
     <h1>Non-custodial TON swaps on TON</h1>
-    <p class="lead">Swap TON for USDT from your own TON wallet through TON Connect. The swap on this page goes through a STON.fi pool.</p>
+    <p class="lead">Swap TON for USDT, UTYA, CATS, REDO or CHERRY from your own TON wallet through TON Connect. The swap on this page goes through a STON.fi pool.</p>
     <p class="speed">Enter an amount, click Swap once, check the confirmation once, and approve in your wallet.</p>
     <ul class="chips"><li>Non-custodial</li><li>TON network</li><li>0.25% fee</li><li>TON Connect</li></ul>
   </div>
@@ -37,7 +37,13 @@
     </div>
     <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
     <div class="leg">
-      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><span>USDT</span></div></div>
+      <div class="leg-top"><label for="sw-to">You receive (estimated)</label><div class="leg-sel"><select id="sw-to" aria-label="Token to receive">
+          <option value="USDT">USDT</option>
+          <option value="UTYA">UTYA</option>
+          <option value="CATS">CATS</option>
+          <option value="REDO">REDO</option>
+          <option value="CHERRY">CHERRY</option>
+        </select></div></div>
       <output id="sw-preview" class="amount out">-</output>
     </div>
     <button class="btn primary wide" id="sw-quote" type="button">Swap</button>

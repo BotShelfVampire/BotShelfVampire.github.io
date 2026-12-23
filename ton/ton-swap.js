@@ -1,4 +1,4 @@
-// SwapRoute TON swap panel. Swaps TON for USDT through a STON.fi pool; the swap message is built locally with the STON.fi SDK.
+// SwapRoute TON swap panel. Swaps TON for USDT, UTYA, CATS, REDO or CHERRY through a STON.fi pool; the swap message is built locally with the STON.fi SDK.
 // Non-custodial: the user's own TON wallet sends two messages in one transaction: the STON.fi swap of 99.75% of the TON,
 // and one plain TON transfer of 0.25% to the fixed fee recipient. Only the user's wallet signs.
 // One click on "Swap" fetches a quote and opens one confirmation screen; only "Confirm swap" asks the wallet to connect,
@@ -9,7 +9,15 @@ import { DEX, pTON, TonClient, Address, Cell, TonConnectUI } from "./ton-sdk.bun
 const FEE_RECIPIENT = "UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV";
 const FEE_BPS = 25n; // 0.25%
 const TON_NATIVE = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c";
-const USDT = "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs";
+// Assets the user can receive. askWallet is the router v1 jetton wallet for that asset, read from the built swap message.
+const OUTS = {
+  USDT: { sym: "USDT", dec: 6, addr: "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs", askWallet: "EQBO7JIbnU1WoNlGdgFtScJrObHXkBp-FT5mAz8UagiG9KQR" },
+  UTYA: { sym: "UTYA", dec: 9, addr: "EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA", askWallet: "EQChVWhcwvtaSX0ukfOSnS8VGu42moMgHImr_faVzdmMoRsa" },
+  CATS: { sym: "CATS", dec: 9, addr: "EQBadq9p12uC1KfSiPCAaoEvhpXPHj7hBWq-mqGntuwE2C1C", askWallet: "EQDJStlU6l5rpB05eQLNlM2mkzlAIwUoKH40lm0s4NxrQyeD" },
+  REDO: { sym: "REDO", dec: 9, addr: "EQBZ_cafPyDr5KUTs0aNxh0ZTDhkpEZONmLJA2SNGlLm4Cko", askWallet: "EQA_4uah8neMWm1HDhg-fSCJTQH3OzooYOfhuAosAarJP_nk" },
+  CHERRY: { sym: "CHERRY", dec: 9, addr: "EQBKRSNRkeP1-2jcg5T_f__0s5Hj-vrbfNLMQy8dnZs7xd_p", askWallet: "EQBGt6XyYt3Yubp0446XbiEZ67Z3wHyemECZ4_RI0YQ1OYiV" },
+};
+function outChoice() { const el = $("sw-to"); return el && OUTS[el.value] ? OUTS[el.value] : OUTS.USDT; }
 const ROUTER_V1 = "EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt";
 const STON = "https://api.ston.fi/v1/swap/simulate";
 const TONCENTER = "https://ton.access.orbs.network/1/mainnet/toncenter-api-v2/jsonRPC";
@@ -42,26 +50,26 @@ function toBase(amount, dec) {
   return BigInt(parts[0] || "0") * 10n ** BigInt(dec) + BigInt((frac + "0".repeat(dec)).slice(0, dec) || "0");
 }
 
-async function simulate(units) {
-  const q = new URLSearchParams({ offer_address: TON_NATIVE, ask_address: USDT, units: units.toString(), slippage_tolerance: "0.01" });
+async function simulate(units, o) {
+  const q = new URLSearchParams({ offer_address: TON_NATIVE, ask_address: o.addr, units: units.toString(), slippage_tolerance: "0.01" });
   const r = await fetch(STON + "?" + q.toString(), { method: "POST", headers: { "content-type": "application/json" } });
   if (r.status === 429) throw new Error("The quote service is busy. Please try again in a minute.");
   if (!r.ok) throw new Error("No route found for this amount.");
   const s = await r.json();
   if (!s || !s.ask_units || !s.min_ask_units || String(s.offer_units) !== units.toString()) throw new Error("No route found for this amount.");
-  if (raw(s.offer_address) !== raw(TON_NATIVE) || raw(s.ask_address) !== raw(USDT)) throw new Error("The quote does not match the request.");
+  if (raw(s.offer_address) !== raw(TON_NATIVE) || raw(s.ask_address) !== raw(o.addr)) throw new Error("The quote does not match the request.");
   if (!s.router || s.router.major_version !== 1 || raw(s.router_address) !== ROUTER_RAW) throw new Error("The quote uses a pool this page does not support.");
   if (Number(s.price_impact || 0) > 0.05) throw new Error("The price impact is too high for this amount.");
   return s;
 }
 
 // The fee is 0.25% of the entered TON and is taken out of it before the swap.
-async function plan(amount) {
+async function plan(amount, o = outChoice()) {
   const fee = amount * FEE_BPS / 10000n;
   const swapIn = amount - fee;
   if (fee <= 0n || swapIn <= 0n) throw new Error("Enter a larger amount.");
-  const s = await simulate(swapIn);
-  return { amount, fee, swapIn, s };
+  const s = await simulate(swapIn, o);
+  return { amount, fee, swapIn, s, o };
 }
 
 // Reads the STON.fi v1 swap message: jetton transfer of pTON to the router, with the swap details inside.
@@ -86,7 +94,7 @@ function readSwapBody(cell) {
 
 async function buildChecked(p, user) {
   const router = client.open(new DEX.v1.Router(ROUTER_V1));
-  const params = await router.getSwapTonToJettonTxParams({ userWalletAddress: user, proxyTon: new pTON.v1(), offerAmount: p.swapIn, minAskAmount: BigInt(p.s.min_ask_units), askJettonAddress: USDT });
+  const params = await router.getSwapTonToJettonTxParams({ userWalletAddress: user, proxyTon: new pTON.v1(), offerAmount: p.swapIn, minAskAmount: BigInt(p.s.min_ask_units), askJettonAddress: p.o.addr });
   const swapTo = params.to.toString({ bounceable: true });
   const swapAmount = params.value;
   const payload = params.body.toBoc().toString("base64");
@@ -104,7 +112,8 @@ async function buildChecked(p, user) {
   if (b.amount !== p.swapIn) throw new Error("The swap amount does not match.");
   if (raw(b.dest) !== ROUTER_RAW) throw new Error("The swap does not go to the STON.fi router.");
   if (b.response && raw(b.response) !== raw(user)) throw new Error("The swap does not return excess TON to your wallet.");
-  if (!b.receiver || raw(b.receiver) !== raw(user)) throw new Error("The swap does not send the USDT to your wallet.");
+  if (!b.askWallet || raw(b.askWallet) !== raw(p.o.askWallet)) throw new Error("The swap does not buy the token you selected.");
+  if (!b.receiver || raw(b.receiver) !== raw(user)) throw new Error("The swap does not send the tokens to your wallet.");
   if (b.minAsk !== BigInt(p.s.min_ask_units)) throw new Error("The minimum received changed unexpectedly.");
   if (b.referralBit || b.rest !== 0) throw new Error("The swap message has unexpected extra fields.");
   if (BigInt(m0.amount) !== swapAmount) throw new Error("The swap amount changed unexpectedly.");
@@ -124,8 +133,8 @@ async function getQuote() {
   if (!amount) { status("Enter an amount in TON.", true); return; }
   busy = true; status("Getting a quote\u2026");
   try {
-    last = await plan(amount);
-    $("sw-preview").textContent = fmt(last.s.ask_units, 6) + " USDT";
+    last = await plan(amount, outChoice());
+    $("sw-preview").textContent = fmt(last.s.ask_units, last.o.dec) + " " + last.o.sym;
     status("");
     openModal();
   } catch (e) {
@@ -137,8 +146,8 @@ async function getQuote() {
 function openModal() {
   const p = last;
   $("cf-pay").textContent = fmt(p.amount, 9) + " TON";
-  $("cf-recv").textContent = fmt(p.s.ask_units, 6) + " USDT";
-  $("cf-min").textContent = fmt(p.s.min_ask_units, 6) + " USDT";
+  $("cf-recv").textContent = fmt(p.s.ask_units, p.o.dec) + " " + p.o.sym;
+  $("cf-min").textContent = fmt(p.s.min_ask_units, p.o.dec) + " " + p.o.sym;
   $("cf-route").textContent = "STON.fi (TON)";
   $("cf-fee").textContent = fmt(p.fee, 9) + " TON (taken from the TON you pay)";
   $("cf-feeto").textContent = FEE_RECIPIENT;
@@ -179,11 +188,11 @@ async function confirmSwap() {
     await connect();
     cstatus("Preparing the transaction for your wallet\u2026");
     const user = friendly(account);
-    const p = await plan(last.amount);
+    const p = await plan(last.amount, last.o);
     const { messages } = await buildChecked(p, user);
     last = p;
-    $("cf-recv").textContent = fmt(p.s.ask_units, 6) + " USDT";
-    $("cf-min").textContent = fmt(p.s.min_ask_units, 6) + " USDT";
+    $("cf-recv").textContent = fmt(p.s.ask_units, p.o.dec) + " " + p.o.sym;
+    $("cf-min").textContent = fmt(p.s.min_ask_units, p.o.dec) + " " + p.o.sym;
     cstatus("Approve the swap in your wallet\u2026");
     const res = await getTonConnect().sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 300, network: "-239", from: account, messages });
     closeModal();
@@ -200,3 +209,10 @@ $("cf-confirm").addEventListener("click", confirmSwap);
 $("cf-back").addEventListener("click", closeModal);
 $("sw-modal").addEventListener("click", (e) => { if (e.target === $("sw-modal")) closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+function syncOut() {
+  $("sw-title").textContent = "Swap TON to " + outChoice().sym;
+  $("sw-preview").textContent = "-";
+  status("");
+}
+if ($("sw-to")) { $("sw-to").addEventListener("change", () => { last = null; closeModal(); syncOut(); }); syncOut(); }
