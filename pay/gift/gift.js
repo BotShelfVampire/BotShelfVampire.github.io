@@ -10,7 +10,8 @@
     optimism: { name: "Optimism", tokens: { USDC: 6, USDT: 6 } },
     ethereum: { name: "Ethereum", tokens: { USDC: 6, USDT: 6 } },
     bnb: { name: "BNB Chain", tokens: { USDC: 18, USDT: 18 } },
-    avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } }
+    avalanche: { name: "Avalanche", tokens: { USDC: 6, USDT: 6 } },
+    solana: { solana: true, name: "Solana", tokens: { USDC: 6, SOL: 9 } }
   };
   var $ = function (id) { return document.getElementById(id); };
   // Messages: English by default; a localized page sets window.SR_GIFT_I18N before the user acts.
@@ -19,6 +20,15 @@
   // Works from /pay/gift/ and from localized /pay/gift/<lang>/.
   var CHECKOUT = new URL(location.pathname.indexOf("/pay/gift/") >= 0 ? location.pathname.split("/pay/gift/")[0] + "/pay/" : "../", location.href);
   function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || "") && !/^0x0{40}$/i.test(a); }
+  // Solana address: base58 of exactly 32 bytes (case-sensitive, never lowercased).
+  function isSolAddr(a) {
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || "")) return false;
+    var A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", n = 0n;
+    for (var i = 0; i < a.length; i++) n = n * 58n + BigInt(A.indexOf(a[i]));
+    var bytes = 0; while (n > 0n) { bytes++; n >>= 8n; }
+    var lead = 0; while (lead < a.length && a[lead] === "1") lead++;
+    return lead + bytes === 32 && a !== "11111111111111111111111111111111";
+  }
   // Same minimum as the checkout: the 0.25% fee must be at least 1 base unit.
   function validAmount(amount, dec) {
     var s = String(amount || "").trim().replace(",", ".");
@@ -58,14 +68,15 @@
 
   $("g-make").addEventListener("click", function () {
     var to = $("g-to").value.trim(), cn = $("g-chain").value, tk = $("g-token").value, c = CHAINS[cn];
-    if (!isAddr(to)) return status(T("bad_addr"), true);
+    var sol = !!(c && c.solana);
+    if (sol ? !isSolAddr(to) : !isAddr(to)) return status(sol ? "Enter a valid Solana wallet address." : T("bad_addr"), true);
     if (!c || !(tk in c.tokens)) return status(T("bad_token"), true);
     var any = $("g-any").checked, amount = "any";
     if (!any) {
       amount = validAmount($("g-amt").value, c.tokens[tk]);
       if (!amount) return status(T("bad_amt"), true);
     }
-    var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: amount });
+    var q = new URLSearchParams({ to: sol ? to : to.toLowerCase(), chain: cn, token: tk, amount: amount });
     var label = $("g-label").value.trim().slice(0, 60);
     if (label) q.set("label", label);
     var url = new URL("?" + q.toString(), CHECKOUT).href;

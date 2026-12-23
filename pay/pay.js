@@ -14,12 +14,22 @@
     optimism: { id: 10, name: "Optimism", ex: "https://optimistic.etherscan.io/tx/", tokens: { USDC: ["0x0b2c639c533813f4aa9d7837caf62653d097ff85", 6], USDT: ["0x94b008aa00579c1307b0ef2c499ad98a8ce58e58", 6] } },
     ethereum: { id: 1, name: "Ethereum", ex: "https://etherscan.io/tx/", tokens: { USDC: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 6], USDT: ["0xdac17f958d2ee523a2206206994597c13d831ec7", 6] } },
     bnb: { id: 56, name: "BNB Chain", ex: "https://bscscan.com/tx/", tokens: { USDC: ["0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", 18], USDT: ["0x55d398326f99059ff775485246999027b3197955", 18] } },
-    avalanche: { id: 43114, name: "Avalanche", ex: "https://snowtrace.io/tx/", tokens: { USDC: ["0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e", 6], USDT: ["0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7", 6] } }
+    avalanche: { id: 43114, name: "Avalanche", ex: "https://snowtrace.io/tx/", tokens: { USDC: ["0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e", 6], USDT: ["0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7", 6] } },
+    solana: { solana: true, name: "Solana", tokens: { USDC: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", 6], SOL: ["", 9] } }
   };
   var $ = function (id) { return document.getElementById(id); };
   function pad32(h) { return String(h).replace(/^0x/, "").toLowerCase().padStart(64, "0"); }
   function u256(v) { return BigInt(v).toString(16).padStart(64, "0"); }
   function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || "") && !/^0x0{40}$/i.test(a); }
+  // Solana address: base58 of exactly 32 bytes (case-sensitive, never lowercased).
+  function isSolAddr(a) {
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || "")) return false;
+    var A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", n = 0n;
+    for (var i = 0; i < a.length; i++) n = n * 58n + BigInt(A.indexOf(a[i]));
+    var bytes = 0; while (n > 0n) { bytes++; n >>= 8n; }
+    var lead = 0; while (lead < a.length && a[lead] === "1") lead++;
+    return lead + bytes === 32 && a !== "11111111111111111111111111111111";
+  }
   function short(a) { return a ? a.slice(0, 6) + "\u2026" + a.slice(-4) : ""; }
   function toBase(amount, dec) {
     var s = String(amount || "").trim().replace(",", ".");
@@ -48,12 +58,13 @@
   function cstatus(msg, err) { var el = $("c-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
   $("c-make").addEventListener("click", function () {
     var to = $("c-to").value.trim(), cn = $("c-chain").value, tk = $("c-token").value, c = CHAINS[cn];
-    if (!isAddr(to)) return cstatus("Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
+    var sol = !!(c && c.solana);
+    if (sol ? !isSolAddr(to) : !isAddr(to)) return cstatus(sol ? "Enter a valid Solana wallet address." : "Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
     if (!c.tokens[tk]) return cstatus("Choose a stablecoin.", true);
     var any = $("c-any") && $("c-any").checked;
     var amt = any ? null : toBase($("c-amt").value, c.tokens[tk][1]);
     if (!any && (!amt || split(amt).fee === 0n)) return cstatus("Enter an amount of at least 0.04.", true);
-    var q = new URLSearchParams({ to: to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
+    var q = new URLSearchParams({ to: sol ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
     var memo = $("c-memo").value.trim().slice(0, 60);
     if (memo) q.set("label", memo);
     var url = location.origin + location.pathname + "?" + q.toString();
@@ -93,6 +104,8 @@
   // recipient transfer and the 0.25% fee transfer together; other wallets send them one after another.
   var qs = new URLSearchParams(location.search);
   if (!qs.has("to")) return;
+  // Solana payment links are handled by solana-pay.js.
+  if (qs.get("chain") === "solana") { window.SR_PAY_SOLANA = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   $("create").hidden = true; $("checkout").hidden = false;
   var req = null, account = null;
   var MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"; // only checked for leftover approvals from an earlier version
