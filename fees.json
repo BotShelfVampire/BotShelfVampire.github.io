@@ -1,0 +1,52 @@
+{
+  "service": "SwapRoute",
+  "measuredAt": "2026-12-23",
+  "custodial": false,
+  "swapRouteFeeBps": 25,
+  "humanReadable": "https://botshelfvampire.github.io/fees/",
+  "routes": [
+    {
+      "id": "same-chain-kyberswap",
+      "url": "https://botshelfvampire.github.io/same-chain/",
+      "provider": "KyberSwap Aggregator",
+      "chains": ["ethereum", "base", "arbitrum", "optimism", "polygon", "bnb", "avalanche"],
+      "swapRouteFeeBps": 25,
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. Measured Arbitrum 1000 USDC to WETH: output 0.2426% lower with the fee than without it."
+    },
+    {
+      "id": "cross-chain-across",
+      "url": "https://botshelfvampire.github.io/cross-chain/",
+      "provider": "Across",
+      "swapRouteFeeBps": 25,
+      "otherPlatformFee": "Across bridge fee, variable",
+      "measuredTotalFeePct": {
+        "arbitrum USDC to base USDC 1000": 0.2604,
+        "arbitrum USDC to base USDC 100": 0.2637,
+        "base USDC to optimism USDC 1000": 0.26,
+        "ethereum USDC to arbitrum USDC 1000": 0.2608,
+        "arbitrum ETH to base ETH 1": 0.3007,
+        "base ETH to ethereum ETH 0.1": 0.3205
+      },
+      "note": "Total is 0.25% plus the Across bridge fee, not 0.25% alone."
+    },
+    {
+      "id": "mcp-same-chain-kyberswap-paraswap",
+      "url": "https://github.com/BotShelfVampire/swaproute-mcp",
+      "swapRouteFeeBps": 25,
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "example": "npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain arbitrum --from USDC --to WETH --amount 1000 --router kyberswap --json"
+    },
+    {
+      "id": "mcp-lifi",
+      "url": "https://github.com/BotShelfVampire/swaproute-mcp",
+      "swapRouteFeeBps": 25,
+      "otherPlatformFeeBps": 25,
+      "otherPlatformFee": "LI.FI fixed fee",
+      "totalPlatformFeeBps": 50,
+      "note": "Cross-chain MCP quotes use LI.FI only."
+    }
+  ]
+}

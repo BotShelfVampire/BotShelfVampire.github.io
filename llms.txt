@@ -14,6 +14,10 @@ Non-custodial, open-source (MIT) crypto tools. Transactions are built unsigned a
 - [Chain Intel x402](https://chain-intel-x402.netlify.app): pay-per-call on-chain intelligence API (x402, USDC).
 - [SurfaceFix](https://botshelfvampire.github.io/surfacefix/): diagnostic reports for DeFi protocols.
 
+## Fees
+
+- [SwapRoute fees, measured per route](https://botshelfvampire.github.io/fees/): same-chain KyberSwap page and same-chain MCP quotes via KyberSwap or ParaSwap carry only the 0.25% SwapRoute fee. The Across cross-chain page adds the Across bridge fee (about 0.26% total for USDC in samples). LI.FI routes add LI.FI's own 0.25% (0.50% total platform fees). Machine-readable: https://botshelfvampire.github.io/fees.json
+
 ## Regions
 
 Regional swap pages: https://botshelfvampire.github.io/regions/
@@ -23,3 +27,9 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [X Money cash planner](https://botshelfvampire.github.io/xmoney/): compare keeping a dollar amount in X Money (published 4.00% or 6.00% APY, 1.75% instant withdrawal fee) with a live LI.FI quote for swapping the same amount of USDC on SwapRoute. Shareable link. X Money is for eligible US users only and does not hold crypto. The planner never connects to X Money; swaps are signed in the user's own wallet.
 - [Large swaps](https://botshelfvampire.github.io/large-swap/) and [small swaps](https://botshelfvampire.github.io/small-swap/).
 - [Regional pages](https://botshelfvampire.github.io/regions/).
+
+## Agents, embedding and donations
+
+- [SwapRoute for AI agents and trading bots](https://botshelfvampire.github.io/agents/): MCP server, CLI and browser swaps for agents and multi-leg strategies. Disclosed 0.25% swap fee, unsigned transactions signed in the user's own wallet.
+- [Embed the SwapRoute swap](https://botshelfvampire.github.io/embed-guide/): one script tag or iframe to add the non-custodial swap to a site, app or Telegram mini app. 0.25% fee, fixed.
+- [Donate](https://botshelfvampire.github.io/donate/): optional voluntary donations to the MIT open-source tools, receive-only addresses on 10 networks with QR codes. Machine-readable: https://botshelfvampire.github.io/donate/addresses.json

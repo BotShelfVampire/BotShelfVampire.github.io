@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SwapRoute fees for arbitrage bots, aggregators and developers</title>
+  <meta name="description" content="Measured SwapRoute fees per route. Same-chain KyberSwap page: SwapRoute fee 0.25% and no other platform fee. Across cross-chain page: 0.25% plus the Across bridge fee. LI.FI routes: 0.25% plus LI.FI's own 0.25%.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/fees/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/json" href="https://botshelfvampire.github.io/fees.json">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="../">SwapRoute home</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <p class="eyebrow">SwapRoute · fees</p>
+  <h1>SwapRoute fees, measured per route</h1>
+  <p class="lead">For arbitrage bots, aggregators and developers. SwapRoute charges a 0.25% fee. Whether the total platform fee is 0.25% depends on the route, so each route is listed separately with what was measured. Machine-readable version: <a href="../fees.json">fees.json</a>.</p>
+  <p>All routes are non-custodial. SwapRoute builds an unsigned transaction, and the user's own wallet signs and sends it. Before signing, the transaction is decoded and checked: the entered amount must be spent, and the output must go to the connected wallet.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Summary</h2>
+  <table>
+    <thead><tr><th>Route</th><th>SwapRoute fee</th><th>Other platform fee</th><th>Total platform fee</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../same-chain/">Same-chain swaps</a> (KyberSwap Aggregator)</td><td>0.25%</td><td>None found</td><td>0.25%, plus DEX pool fees and price impact inside the quoted rate, plus network gas</td></tr>
+      <tr><td><a href="../cross-chain/">Cross-chain swaps</a> (Across)</td><td>0.25%</td><td>Across bridge fee, about 0.01% for USDC and about 0.05% to 0.07% for ETH in the samples</td><td>About 0.26% for USDC to USDC, about 0.30% to 0.32% for ETH to ETH, plus gas</td></tr>
+      <tr><td><a href="https://github.com/BotShelfVampire/swaproute-mcp">SwapRoute MCP</a>, same-chain via KyberSwap or ParaSwap</td><td>0.25%</td><td>None found</td><td>0.25%, plus DEX pool fees, price impact and gas</td></tr>
+      <tr><td>SwapRoute MCP, routes via LI.FI (all cross-chain MCP routes, and same-chain when LI.FI is chosen)</td><td>0.25%</td><td>LI.FI fixed fee 0.25%</td><td>0.50% in platform fees, plus bridge costs, price impact and gas</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Same-chain swaps (KyberSwap Aggregator): total platform fee 0.25%</h2>
+  <p><a href="../same-chain/">https://botshelfvampire.github.io/same-chain/</a> asks the KyberSwap Aggregator for a route with <code>feeAmount=25</code>, <code>isInBps=true</code>, charged on the input token. The page refuses to sign unless the route response and the transaction calldata contain exactly this 0.25% fee to the fee recipient.</p>
+  <p>Measured on 2026-12-23, Arbitrum, 1000 USDC to WETH, same route requested with and without the fee:</p>
+  <ul>
+    <li>Without fee: 0.658243119560165393 WETH</li>
+    <li>With the 0.25% fee on the input: 0.656646319581365725 WETH, which is 0.2426% less. The small difference from 0.25% comes from the route being re-quoted between the two requests.</li>
+  </ul>
+  <p>No KyberSwap platform fee was found on top of the 0.25%. DEX pool fees and price impact are part of the quoted rate on any aggregator, and network gas is paid separately.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Cross-chain swaps (Across): 0.25% plus the Across bridge fee</h2>
+  <p><a href="../cross-chain/">https://botshelfvampire.github.io/cross-chain/</a> requests Across quotes with <code>appFee=0.0025</code>. The 0.25% is paid on the destination chain, and the page checks the fee amount and recipient in the transaction before signing.</p>
+  <p>Across also charges its own bridge fee (relayer capital and destination gas). Measured on 2026-12-23 from the fee breakdown in the Across quote:</p>
+  <table>
+    <thead><tr><th>Route</th><th>Amount</th><th>SwapRoute fee</th><th>Across bridge fee</th><th>Total fees</th></tr></thead>
+    <tbody>
+      <tr><td>Arbitrum USDC to Base USDC</td><td>1000</td><td>0.25%</td><td>0.0104%</td><td>0.2604%</td></tr>
+      <tr><td>Arbitrum USDC to Base USDC</td><td>100</td><td>0.25%</td><td>0.0138%</td><td>0.2637%</td></tr>
+      <tr><td>Base USDC to Optimism USDC</td><td>1000</td><td>0.25%</td><td>0.010%</td><td>0.260%</td></tr>
+      <tr><td>Ethereum USDC to Arbitrum USDC</td><td>1000</td><td>0.25%</td><td>0.0108%</td><td>0.2608%</td></tr>
+      <tr><td>Arbitrum ETH to Base ETH</td><td>1</td><td>0.2499%</td><td>0.0509%</td><td>0.3007%</td></tr>
+      <tr><td>Base ETH to Ethereum ETH</td><td>0.1</td><td>0.2498%</td><td>0.0707%</td><td>0.3205%</td></tr>
+    </tbody>
+  </table>
+  <p>The bridge fee changes with route, amount and time. Check the quote before each swap.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>SwapRoute MCP</h2>
+  <p><a href="https://github.com/BotShelfVampire/swaproute-mcp">SwapRoute MCP</a> returns quotes and unsigned transactions to AI agents and bots. The default fee is 25 bps (0.25%).</p>
+  <ul>
+    <li>Same-chain quotes from KyberSwap or ParaSwap carry only the 0.25% fee. On 2026-12-23, Arbitrum 1000 USDC to WETH: KyberSwap 0.656826573081355605 WETH, ParaSwap 0.656651846480945708 WETH, LI.FI 0.655196052525921279 WETH.</li>
+    <li>LI.FI quotes add LI.FI's own fixed fee of 0.25%, so platform fees total 0.50%. Cross-chain MCP quotes use LI.FI only.</li>
+  </ul>
+  <pre><code>npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain arbitrum --from USDC --to WETH --amount 1000 --router kyberswap --json</code></pre>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Notes</h2>
+  <ul>
+    <li>Quotes change. The numbers above are measurements from 2026-12-23, not guarantees.</li>
+    <li>SwapRoute never holds funds and never asks for private keys or seed phrases.</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap"><p>SwapRoute · MIT · <a href="../">SwapRoute home</a> · <a href="../fees.json">fees.json</a></p></div></footer>
+</body>
+</html>
