@@ -20,7 +20,8 @@
     bitcoin: { bitcoin: true, name: "Bitcoin", tokens: { BTC: ["", 8] } },
     sui: { sui: true, name: "Sui", tokens: { SUI: ["", 9] } },
     cosmos: { cosmos: true, name: "Cosmos Hub", tokens: { ATOM: ["", 6] } },
-    aptos: { aptos: true, name: "Aptos", tokens: { APT: ["", 8] } }
+    aptos: { aptos: true, name: "Aptos", tokens: { APT: ["", 8] } },
+    litecoin: { litecoin: true, name: "Litecoin", tokens: { LTC: ["", 8] } }
   };
   var $ = function (id) { return document.getElementById(id); };
   function pad32(h) { return String(h).replace(/^0x/, "").toLowerCase().padStart(64, "0"); }
@@ -83,13 +84,15 @@
     var suin = !!(c && c.sui), suiOk = !!(window.SR_SUI_ADDR && window.SR_SUI_ADDR.ok(to));
     var atomn = !!(c && c.cosmos), atomOk = !!(window.SR_ATOM_ADDR && window.SR_ATOM_ADDR.ok(to));
     var aptn = !!(c && c.aptos), aptOk = !!(window.SR_APT_ADDR && window.SR_APT_ADDR.ok(to));
-    if (aptn ? !aptOk : atomn ? !atomOk : suin ? !suiOk : btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return cstatus(aptn ? "Enter a valid Aptos address." : atomn ? "Enter a valid Cosmos Hub address (cosmos1...)." : suin ? "Enter a valid Sui address." : btcn ? "Enter a valid Bitcoin address." : ton ? "Enter a valid TON wallet address." : sol ? "Enter a valid Solana wallet address." : "Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
+    var ltcn = !!(c && c.litecoin), ltcOk = !!(window.SR_LTC_ADDR && window.SR_LTC_ADDR.ok(to));
+    if (ltcn ? !ltcOk : aptn ? !aptOk : atomn ? !atomOk : suin ? !suiOk : btcn ? !btcOk : ton ? !isTonAddr(to) : sol ? !isSolAddr(to) : !isAddr(to)) return cstatus(ltcn ? "Enter a valid Litecoin address." : aptn ? "Enter a valid Aptos address." : atomn ? "Enter a valid Cosmos Hub address (cosmos1...)." : suin ? "Enter a valid Sui address." : btcn ? "Enter a valid Bitcoin address." : ton ? "Enter a valid TON wallet address." : sol ? "Enter a valid Solana wallet address." : "Enter a valid EVM wallet address (0x followed by 40 hex characters).", true);
     if (!c.tokens[tk]) return cstatus("Choose a stablecoin.", true);
     var any = $("c-any") && $("c-any").checked;
     var amt = any ? null : toBase($("c-amt").value, c.tokens[tk][1]);
     if (!any && (!amt || split(amt).fee === 0n)) return cstatus("Enter an amount of at least 0.04.", true);
+    if (ltcn && !any && amt * 25n / 10000n < 100000n) return cstatus("Enter an amount of at least 0.4 LTC so the 0.25% fee is above the Litecoin dust limit.", true);
     if (btcn && !any && amt * 25n / 10000n < 546n) return cstatus("Enter an amount of at least 0.002184 BTC so the 0.25% fee is above the Bitcoin dust limit.", true);
-    var q = new URLSearchParams({ to: aptn ? window.SR_APT_ADDR.norm(to) : atomn ? to : suin ? window.SR_SUI_ADDR.norm(to) : btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
+    var q = new URLSearchParams({ to: ltcn ? window.SR_LTC_ADDR.norm(to) : aptn ? window.SR_APT_ADDR.norm(to) : atomn ? to : suin ? window.SR_SUI_ADDR.norm(to) : btcn ? window.SR_BTC_ADDR.norm(to) : (sol || ton) ? to : to.toLowerCase(), chain: cn, token: tk, amount: any ? "any" : fromBase(amt, c.tokens[tk][1]) });
     var memo = $("c-memo").value.trim().slice(0, 60);
     if (memo) q.set("label", memo);
     var url = location.origin + location.pathname + "?" + q.toString();
@@ -139,6 +142,8 @@
   if (qs.get("chain") === "sui") { window.SR_PAY_SUI = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   // Cosmos Hub payment links are handled by cosmos-pay.js.
   if (qs.get("chain") === "cosmos") { window.SR_PAY_ATOM = true; $("create").hidden = true; $("checkout").hidden = false; return; }
+  // Litecoin payment links are handled by ltc-pay.js.
+  if (qs.get("chain") === "litecoin") { window.SR_PAY_LTC = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   // Aptos payment links are handled by aptos-pay.js.
   if (qs.get("chain") === "aptos") { window.SR_PAY_APT = true; $("create").hidden = true; $("checkout").hidden = false; return; }
   $("create").hidden = true; $("checkout").hidden = false;
