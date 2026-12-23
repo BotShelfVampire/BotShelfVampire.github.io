@@ -275,6 +275,78 @@
     return j;
   }
 
+
+  // Fee check: the SwapRoute fee must be exactly 0.25% (percentage 0.0025) and paid only to the fixed fee recipient.
+  var FEE_PCT = "0.0025";
+  function feeOk(dist, fee) {
+    if (!dist) return false;
+    var split = dist.feeSplit || {};
+    var recips = split.recipients || [];
+    if (!recips.length) return false;
+    var toFee = 0n, total = 0n;
+    try {
+      for (var i = 0; i < recips.length; i++) {
+        var amt = BigInt(recips[i].fee || "0");
+        total += amt;
+        if (String(recips[i].walletAddress).toLowerCase() === fee.toLowerCase()) toFee += amt;
+        else if (amt !== 0n) return false; // a share to any other wallet
+      }
+      if (toFee <= 0n || toFee !== BigInt(dist.amount || "0")) return false;
+    } catch (e) { return false; }
+    if (dist.percentage === undefined || dist.percentage === null) return false;
+    var pct;
+    try { pct = Number(dist.percentage); } catch (e) { return false; }
+    return pct === Number(FEE_PCT);
+  }
+  var LBL = {
+    en: { sr: "SwapRoute fee (0.25%)", lifi: "LI.FI fee", other: "Other route fees", custody: "SwapRoute itself never takes custody of your funds. Transactions are signed in your own wallet, and swapped funds arrive in your own wallet. SwapRoute's fee is 0.25%. LI.FI, the routing provider, also charges its own fee (shown separately above), and network gas is separate. Crypto transactions cannot be reversed." },
+    ja: { sr: "SwapRoute 手数料（0.25%）", lifi: "LI.FI 手数料", other: "その他のルート手数料", custody: "SwapRoute がお客様の資金を預かることはありません。署名はご自身のウォレットで行い、スワップした資金はご自身のウォレットに届きます。SwapRoute の手数料は 0.25% です。これとは別に、ルート提供元の LI.FI の手数料（上に別表示）と、ネットワーク手数料（ガス代）がかかります。暗号資産の取引は取り消せません。" },
+    zh: { sr: "SwapRoute 手续费（0.25%）", lifi: "LI.FI 手续费", other: "其他路由费用", custody: "SwapRoute 不会托管您的资金。交易由您自己的钱包签名，兑换所得会到达您自己的钱包。SwapRoute 的手续费为 0.25%。此外，路由提供方 LI.FI 还会收取其自身的手续费（上方单独显示），网络 Gas 费另计。加密货币交易无法撤销。" },
+    ko: { sr: "SwapRoute 수수료 (0.25%)", lifi: "LI.FI 수수료", other: "기타 경로 수수료", custody: "SwapRoute는 고객의 자금을 보관하지 않습니다. 거래는 본인 지갑에서 서명하며, 스왑된 자금은 본인 지갑으로 들어옵니다. SwapRoute 수수료는 0.25%입니다. 이와 별도로 경로 제공자인 LI.FI의 수수료(위에 따로 표시)와 네트워크 가스비가 부과됩니다. 암호화폐 거래는 취소할 수 없습니다." },
+    es: { sr: "Comisión de SwapRoute (0,25 %)", lifi: "Comisión de LI.FI", other: "Otras comisiones de ruta", custody: "SwapRoute nunca custodia tus fondos. Las transacciones se firman en tu propia wallet y los fondos intercambiados llegan a tu propia wallet. La comisión de SwapRoute es del 0,25 %. Además, LI.FI, el proveedor de rutas, cobra su propia comisión (mostrada por separado arriba), y el gas de red va aparte. Las transacciones de cripto no se pueden revertir." }
+  };
+  var lb = LBL[lang] || LBL.en;
+  lb.sr = lb.sr.trim();
+  function feeText(f, fc, fts) {
+    if (!f) return "-";
+    var tok = (f.token && f.token.symbol) || fts;
+    var pct = f.percentage !== undefined && f.percentage !== null && isFinite(Number(f.percentage)) ? " (" + (Number(f.percentage) * 100).toFixed(2) + "%)" : "";
+    return fromBase(f.amount, (f.token && f.token.decimals !== undefined) ? f.token.decimals : fc.tokens[fts][1]) + " " + tok + pct;
+  }
+  function extraRow(anchorId, id, label) {
+    var el = $(id); if (el) return el;
+    var anchor = $(anchorId); if (!anchor) return null;
+    var row = anchor.closest ? anchor.closest(".crow") : anchor.parentNode;
+    if (!row || !row.parentNode) return null;
+    var r = document.createElement("div"); r.className = "crow";
+    var a = document.createElement("span"); a.textContent = label;
+    el = document.createElement("span"); el.id = id;
+    r.appendChild(a); r.appendChild(el);
+    row.parentNode.insertBefore(r, row.nextSibling);
+    return el;
+  }
+  function showFees(est, dist, fc, fts, feeId, anchorAfterId) {
+    var feeEl = $(feeId);
+    if (feeEl && feeEl.previousElementSibling) feeEl.previousElementSibling.textContent = lb.sr;
+    if (feeEl) feeEl.textContent = dist ? feeText(dist, fc, fts) : "-";
+    var costs = est.feeCosts || [];
+    var lifi = costs.filter(function (f) { return f.name === "LIFI Fixed Fee"; });
+    var others = costs.filter(function (f) { return f.name !== "LIFI Fixed Fee" && f.name !== "Distributions" && f.included !== false && f.amount && BigInt(f.amount) > 0n; });
+    var lifiEl = extraRow(anchorAfterId, feeId + "-lifi", lb.lifi);
+    if (lifiEl) lifiEl.textContent = lifi.length ? lifi.map(function (f) { return feeText(f, fc, fts); }).join(" + ") : "-";
+    var oEl = extraRow(feeId + "-lifi", feeId + "-other", lb.other);
+    if (oEl) {
+      oEl.textContent = others.map(function (f) { return f.name + ": " + feeText(f, fc, fts); }).join("; ");
+      var orow = oEl.parentNode; if (orow) orow.hidden = !others.length;
+    }
+  }
+  function fixCustody() {
+    if (!LBL[lang]) return; // keep the page's own language on pages in other languages
+    ["cf-custody"].forEach(function (id) { var el = $(id); if (el) el.textContent = lb.custody; });
+    document.querySelectorAll("p.custody").forEach(function (el) { el.textContent = lb.custody; });
+  }
+  fixCustody();
+
   function openModal() { $("sw-modal").hidden = false; $("cf-confirm").focus(); }
   function closeModal() { $("sw-modal").hidden = true; cstatus(""); }
 
@@ -310,8 +382,7 @@
       } catch (e) {}
       var est = j.estimate || {};
       var dist = (est.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
-      var recips = dist && dist.feeSplit && dist.feeSplit.recipients || [];
-      var verified = recips.some(function (x) { return String(x.walletAddress).toLowerCase() === fee.toLowerCase(); });
+      var verified = feeOk(dist, fee);
       var tx = j.transactionRequest || null;
       var cross = (j.includedSteps || []).filter(function (s) { return s.type === "cross"; })[0];
       var recv = fromBase(est.toAmount, tc.tokens[tts][1]) + " " + tts;
@@ -320,7 +391,7 @@
       $("cf-recv").textContent = recv + " · " + tcn;
       $("cf-route").textContent = fcn + " → " + tcn + " · " + ((cross && cross.tool) || j.tool || "-");
       $("cf-min").textContent = fromBase(est.toAmountMin, tc.tokens[tts][1]) + " " + tts;
-      $("cf-fee").textContent = dist ? fromBase(dist.amount, fc.tokens[fts][1]) + " " + ((dist.token && dist.token.symbol) || fts) : "-";
+      showFees(est, dist, fc, fts, "cf-fee", "cf-fee");
       $("cf-feeto").textContent = fee;
       var rt = $("cf-recvto"); rt.textContent = (account && fc.family === "evm") ? account : rt.getAttribute("data-none");
       $("cf-gas").textContent = est.gasCosts && est.gasCosts.length ? est.gasCosts.map(function (g) { return "$" + g.amountUSD; }).join(" + ") : "-";
@@ -338,6 +409,8 @@
       if (!tx) { cstatus(m.txLater); btn.disabled = true; openModal(); return; }
       if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
       if (fc.family === "evm" && est.approvalAddress && String(est.approvalAddress).toLowerCase() !== LIFI_EVM_DIAMOND) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
+      if (tx.chainId !== undefined && tx.chainId !== null && Number(tx.chainId) !== Number(fc.key)) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
+      if (tx.from && String(tx.from).toLowerCase() !== String(from).toLowerCase()) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
       var guard = inspectLifiCalldata(tx.data, { user: from, fromToken: fc.tokens[fts][0], amountRaw: amountRaw, value: tx.value || "0x0", toChain: tc.key, toFamily: tc.family, destBytes: "" });
       if (!guard.ok) { cstatus(m.badTarget, true); btn.disabled = true; last = null; openModal(); return; }
       cstatus(m.review);
@@ -403,6 +476,10 @@
       cstatus(m.sending);
       var tx = last.tx;
       if (String(tx.to || "").toLowerCase() !== LIFI_EVM_DIAMOND) throw new Error(m.badTarget);
+      if (tx.chainId !== undefined && tx.chainId !== null && Number(tx.chainId) !== Number(last.fc.key)) throw new Error(m.badTarget);
+      if (tx.from && String(tx.from).toLowerCase() !== String(account).toLowerCase()) throw new Error(m.badTarget);
+      var nowChain = await p.request({ method: "eth_chainId" });
+      if (parseInt(nowChain, 16) !== Number(last.fc.key)) throw new Error(m.badTarget);
       var again = inspectLifiCalldata(tx.data, { user: account, fromToken: last.fromTok, amountRaw: last.amountRaw, value: tx.value || "0x0", toChain: last.sel[1] && CHAINS[last.sel[1]].key, toFamily: CHAINS[last.sel[1]].family, destBytes: "" });
       if (!again.ok) throw new Error(m.badTarget);
       var params = { from: account, to: tx.to, data: tx.data };
@@ -452,7 +529,7 @@
       $("lq-min").textContent = fromBase(est.toAmountMin, tc.tokens[tts][1]) + " " + tts;
       var fi = Number(est.fromAmountUSD), ti = Number(est.toAmountUSD);
       $("lq-impact").textContent = (fi > 0 && ti > 0) ? ((ti - fi) / fi * 100).toFixed(2) + "%" : "-";
-      $("lq-fee").textContent = dist ? fromBase(dist.amount, fc.tokens[fts][1]) + " " + ((dist.token && dist.token.symbol) || fts) : "-";
+      showFees(est, dist, fc, fts, "lq-fee", "lq-fee");
       $("lq-route").textContent = ((cross && cross.tool) || j.tool || "-");
       $("sw-preview").textContent = fromBase(est.toAmount, tc.tokens[tts][1]) + " " + tts;
       $("lq-status").textContent = "";

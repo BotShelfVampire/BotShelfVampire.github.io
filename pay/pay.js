@@ -388,6 +388,8 @@
     btn.disabled = true;
     try {
       await ensureChain(p);
+      var nowChain = await p.request({ method: "eth_chainId" });
+      if (parseInt(nowChain, 16) !== req.c.id) throw new Error("The wallet is on a different network. Switch it to " + req.c.name + " and try again.");
       var acc = await p.request({ method: "eth_accounts" });
       var payer = acc && acc[0] ? String(acc[0]).toLowerCase() : null;
       if (payer !== account) throw new Error("The connected wallet changed. Go back and press Pay again.");

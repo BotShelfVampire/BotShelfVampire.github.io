@@ -34,7 +34,7 @@
     optimism: { key: "10", chainId: 10, family: "evm", label: "Optimism", tokens: { ETH: [E, 18], WETH: ["0x4200000000000000000000000000000000000006", 18], USDC: ["0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", 6], USDT: ["0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", 6] } },
     polygon: { key: "137", chainId: 137, family: "evm", label: "Polygon", tokens: { POL: [E, 18], USDC: ["0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", 6], USDT: ["0xc2132D05D31c914a87C6611C10748AEb04B58e8F", 6], WETH: ["0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619", 18] } },
     bnb: { key: "56", chainId: 56, family: "evm", label: "BNB Chain", tokens: { BNB: [E, 18], USDC: ["0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18], USDT: ["0x55d398326f99059fF775485246999027B3197955", 18] } },
-    avalanche: { key: "43114", chainId: 43114, family: "evm", label: "Avalanche", tokens: { AVAX: [E, 18], USDC: ["0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", 6], USDT: ["0x9702230A8Ea53601f5cD2dc00fDBc13d4dF6773", 6] } },
+    avalanche: { key: "43114", chainId: 43114, family: "evm", label: "Avalanche", tokens: { AVAX: [E, 18], USDC: ["0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", 6], USDT: ["0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", 6] } },
     // LI.FI accepts the symbol "SOL" for native SOL (verified live); the wrapped-SOL mint fails to build cross-chain routes.
     solana: { key: "SOL", chainId: null, family: "solana", label: "Solana", tokens: { SOL: ["SOL", 9], USDC: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", 6], USDT: ["Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", 6] } }
   });

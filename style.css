@@ -97,3 +97,6 @@ table.live{max-width:720px}
 .walk{display:block;margin:18px auto 0;background:#07090d;border-radius:14px;max-width:100%;height:auto}
 .walk.wide{width:960px}
 .walk.tall{width:340px}
+
+/* Mobile: keep wide tables inside the screen (scroll sideways inside the table instead of widening the page). */
+@media (max-width:760px){#tools{overflow-x:auto}#tools table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
