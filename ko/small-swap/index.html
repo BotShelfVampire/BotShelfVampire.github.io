@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>소액 암호화폐 스왑, 계정 없이 KYC 없이 | SwapRoute</title>
+  <meta name="description" content="소액도 체인 간 또는 동일 체인에서 스왑할 수 있습니다. 계정도 KYC도 필요 없습니다. 서명은 본인 지갑에서 하며 0.25% 수수료는 확정 전에 표시됩니다.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ko/small-swap/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/small-swap/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/small-swap/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/small-swap/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/small-swap/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/small-swap/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/small-swap/">
+  <meta property="og:title" content="소액 암호화폐 스왑, 계정 없이 KYC 없이 | SwapRoute">
+  <meta property="og:description" content="소액도 체인 간 또는 동일 체인에서 스왑할 수 있습니다. 계정도 KYC도 필요 없습니다. 서명은 본인 지갑에서 하며 0.25% 수수료는 확정 전에 표시됩니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ko/small-swap/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../ko/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../ko/large-swap/">대규모 스왑</a><a href="../../ko/#tools">SwapRoute 홈</a></nav>
+  <div class="langs"><a href="../../small-swap/" lang="en">English</a><a href="../../ja/small-swap/" lang="ja">日本語</a><a href="../../zh/small-swap/" lang="zh-Hans">中文</a><a href="../../ko/small-swap/" lang="ko" aria-current="page">한국어</a><a href="../../es/small-swap/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>소액 스왑도 간단하게</h1>
+    <p class="lead">SwapRoute는 소액 스왑과 대규모 스왑 모두에 사용할 수 있습니다. SwapRoute가 정한 최소 금액은 없고 계정을 만들 필요도 없습니다. 수량을 입력하고 스왑을 한 번 누른 뒤 확인 화면에서 견적을 확인하고 본인 지갑에서 서명합니다.</p>
+    <ul class="points"><li>금액 크기와 관계없이 계정 가입도 KYC도 필요 없습니다.</li><li>확인 화면에는 예상 수령액, 최소 수령액, 수수료를 포함한 가격 영향, 0.25% 수수료가 표시됩니다.</li><li>서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">스왑</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">수량</label><div class="leg-sel"><select id="sw-fc" aria-label="출발 체인"></select><select id="sw-ft" aria-label="보낼 토큰"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>예상 수령</label><div class="leg-sel"><select id="sw-tc" aria-label="도착 체인"></select><select id="sw-tt" aria-label="받을 토큰"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">스왑</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
+    <p class="note">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>이 페이지의 실시간 견적</h2>
+  <p class="sub">위 수량에 대해 LI.FI 공개 API에서 가져온 읽기 전용 견적입니다. 시장에 따라 바뀝니다. 이 페이지를 불러와도 서명은 이루어지지 않습니다.</p>
+  <table class="kv live"><tbody>
+    <tr><td>지불</td><td id="lq-send">-</td></tr>
+    <tr><td>예상 수령</td><td id="lq-recv">-</td></tr>
+    <tr><td>최소 수령</td><td id="lq-min">-</td></tr>
+    <tr><td>가격 영향 (수수료 포함)</td><td id="lq-impact">-</td></tr>
+    <tr><td>라우팅 수수료 (0.25%)</td><td id="lq-fee">-</td></tr>
+    <tr><td>경로</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">실시간 견적을 불러오는 중…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">스왑 확정</h2>
+    <div class="crow big"><span>지불</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>예상 수령</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>내 수령 지갑</span><span id="cf-recvto" class="mono" data-none="아직 연결되지 않음"></span></div>
+      <div class="crow"><span>경로</span><span id="cf-route"></span></div>
+      <div class="crow"><span>최소 수령</span><span id="cf-min"></span></div>
+      <div class="crow"><span>가격 영향 (수수료 포함)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>최대 슬리피지</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>라우팅 수수료 (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>수수료 수취 주소</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>네트워크 수수료 (예상)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">확정하면 지갑이 열립니다. 지갑에서 승인하기 전에는 서명되지 않습니다.</p>
+    <p class="custody" id="cf-custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">뒤로</button><button class="btn primary" id="cf-confirm" type="button">스왑 확정</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../ko/">SwapRoute 홈</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>

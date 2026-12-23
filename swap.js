@@ -241,4 +241,35 @@
     try { provider().on("accountsChanged", function (a) { account = a && a[0] ? String(a[0]) : null; showWallet(); reset(); }); } catch (e) {}
   }
   knownAccount().then(function (a) { account = a; showWallet(); });
+
+  // Landing pages: show a read-only live quote (no wallet connection, no signature).
+  async function autoloadQuote() {
+    if (document.body.getAttribute("data-autoload-quote") !== "1" || !$("lq-send")) return;
+    try {
+      var fcn = $("sw-fc").value, tcn = $("sw-tc").value, fts = $("sw-ft").value, tts = $("sw-tt").value;
+      var fc = CHAINS[fcn], tc = CHAINS[tcn];
+      var amountRaw = toBase($("sw-amt").value, fc.tokens[fts][1]);
+      var fee = FEE[fc.family];
+      var from = (account && fc.family === "evm") ? account : fee;
+      var j = await fetchRoute(fc, tc, fts, tts, amountRaw, from, fee);
+      try {
+        var alt = await fetchRoute(fc, tc, fts, tts, amountRaw, from, fee, "CHEAPEST");
+        if (alt && alt.estimate && alt.estimate.toAmount && j.estimate && j.estimate.toAmount && BigInt(alt.estimate.toAmount) > BigInt(j.estimate.toAmount)) j = alt;
+      } catch (e) {}
+      var est = j.estimate || {};
+      var dist = (est.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
+      var cross = (j.includedSteps || []).filter(function (s) { return s.type === "cross"; })[0];
+      $("lq-send").textContent = $("sw-amt").value.trim() + " " + fts + " (" + fcn + ")";
+      $("lq-recv").textContent = fromBase(est.toAmount, tc.tokens[tts][1]) + " " + tts + " (" + tcn + ")";
+      $("lq-min").textContent = fromBase(est.toAmountMin, tc.tokens[tts][1]) + " " + tts;
+      var fi = Number(est.fromAmountUSD), ti = Number(est.toAmountUSD);
+      $("lq-impact").textContent = (fi > 0 && ti > 0) ? ((ti - fi) / fi * 100).toFixed(2) + "%" : "-";
+      $("lq-fee").textContent = dist ? fromBase(dist.amount, fc.tokens[fts][1]) + " " + ((dist.token && dist.token.symbol) || fts) : "-";
+      $("lq-route").textContent = ((cross && cross.tool) || j.tool || "-");
+      $("sw-preview").textContent = fromBase(est.toAmount, tc.tokens[tts][1]) + " " + tts;
+      $("lq-status").textContent = "";
+    } catch (e) { $("lq-status").textContent = String(e && e.message || e); $("lq-status").className = "status err"; }
+  }
+  ["sw-fc", "sw-tc", "sw-ft", "sw-tt", "sw-amt"].forEach(function (id) { $(id).addEventListener("change", function () { autoloadQuote(); }); });
+  autoloadQuote();
 })();

@@ -1,0 +1,16 @@
+.xm-hero{padding:56px 0 8px}
+.xm-hero h1{font-size:48px;line-height:1.08;margin:0 0 18px;letter-spacing:-1.4px;font-weight:800}
+.xm-sec{padding:28px 0}
+.xm-form{display:grid;grid-template-columns:1.2fr .8fr 1.4fr;gap:14px;align-items:end;margin-bottom:22px}
+.xm-field label{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
+.xm-field select{width:100%;background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+.xm-field .amount{width:100%}
+.xm-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.xm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.xm-card{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:20px}
+.xm-card h2{font-size:19px;margin:0 0 10px}
+.xm-card table.kv{width:100%}
+.xm-card td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.xm-be{margin:16px 0 6px;color:#e6e9ef;font-weight:600}
+.xm-cta{margin-top:16px}
+@media (max-width:860px){.xm-form,.xm-grid{grid-template-columns:1fr}.xm-hero h1{font-size:36px}}

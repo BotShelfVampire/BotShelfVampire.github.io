@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>X Money 資金プランナー：X Money に置くか、SwapRoute で暗号資産をスワップするか</title>
+  <meta name="description" content="ドル建て金額を入力し、X Money に置いた場合（公表の年利 4.00% または 6.00%、即時出金手数料 1.75%）と、SwapRoute で USDC をスワップした場合の LI.FI リアルタイム見積もりを並べて比較します。X Money は対象となる米国の利用者のみ利用できます。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
+  <meta property="og:title" content="X Money 資金プランナー：X Money に置くか、SwapRoute で暗号資産をスワップするか">
+  <meta property="og:description" content="ドル建て金額を入力し、X Money に置いた場合（公表の年利 4.00% または 6.00%、即時出金手数料 1.75%）と、SwapRoute で USDC をスワップした場合の LI.FI リアルタイム見積もりを並べて比較します。X Money は対象となる米国の利用者のみ利用できます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../xmoney/planner.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-i18n="{&quot;loading&quot;: &quot;リアルタイム見積もりを取得中…&quot;, &quot;err&quot;: &quot;現在リアルタイム見積もりを取得できません。数分後に再度お試しください。&quot;, &quot;shared&quot;: &quot;共有リンクをコピーしました&quot;, &quot;share&quot;: &quot;共有リンクをコピー&quot;, &quot;be&quot;: &quot;損益分岐：このスワップ費用と同じ額の利息が、年利 4.00% の X Money で何日分になるか。&quot;, &quot;days&quot;: &quot;日&quot;}" data-lang="ja">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../ja/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#planner">プランナー</a><a href="../../ja/#swap">SwapRoute でスワップ</a><a href="../../ja/">SwapRoute ホーム</a></nav>
+  <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja" aria-current="page">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans">中文</a><a href="../../ko/xmoney/" lang="ko">한국어</a><a href="../../es/xmoney/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero xm-hero" id="planner"><div class="wrap">
+  <p class="eyebrow">SwapRoute · X Money</p>
+  <h1>X Money 資金プランナー</h1>
+  <p class="lead">ドル建て金額を入力すると、X Money に置いた場合の利息と手数料、同じ額の USDC を SwapRoute でいまスワップした場合の費用を、LI.FI のリアルタイム見積もりで並べて表示します。</p>
+  <p class="custody">X Money は、対象となる米国の利用者のみ利用できます。このプランナーは X Money の公表値を参考として表示するもので、X Money の口座を開いたり操作したりはしません。</p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <div class="xm-form swap">
+    <div class="xm-field"><label for="xm-amt">金額（米ドル）</label><input id="xm-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="20" autocomplete="off"></div>
+    <div class="xm-field"><label for="xm-days">比較期間</label><select id="xm-days"><option value="30">30日</option><option value="90">90日</option><option value="365" selected>1年</option></select></div>
+    <div class="xm-field"><label for="xm-pair">暗号資産側のスワップ</label><select id="xm-pair"><option value="base-eth">Base 上で USDC → WETH</option><option value="base-arb">Base の USDC → Arbitrum の USDC</option><option value="eth-eth">Ethereum 上で USDC → ETH</option></select></div>
+    <div class="xm-actions"><button class="btn primary" id="xm-calc" type="button">比較する</button><button class="btn ghost" id="xm-share" type="button">共有リンクをコピー</button><a class="btn ghost" id="xm-post" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">X で共有</a></div>
+    <p class="status" id="xm-share-status" role="status"></p>
+  </div>
+  <div class="xm-grid">
+    <div class="xm-card"><h2>X Money に置く</h2><table class="kv"><tbody>
+      <tr><td>年利 4.00%（標準）の利息</td><td id="l-4">-</td></tr>
+      <tr><td>年利 6.00%（条件を満たす場合）の利息</td><td id="l-6">-</td></tr>
+      <tr><td>即時出金手数料（1.75%、最低 $0.25）</td><td id="l-inst">-</td></tr>
+      <tr><td>通常の ACH 出金</td><td id="l-ach">無料、1〜3営業日</td></tr>
+    </tbody></table></div>
+    <div class="xm-card"><h2>同じ額の USDC を SwapRoute でスワップ</h2><table class="kv"><tbody>
+      <tr><td>スワップする額</td><td id="r-send">-</td></tr>
+      <tr><td>受取見込み</td><td id="r-recv">-</td></tr>
+      <tr><td>いまのスワップ費用（手数料と価格影響を含む）</td><td id="r-cost">-</td></tr>
+      <tr><td>ルート手数料（0.25%）</td><td id="r-fee">-</td></tr>
+      <tr><td>ネットワーク手数料（目安）</td><td id="r-gas">-</td></tr>
+      <tr><td>最低受取額</td><td id="r-min">-</td></tr>
+      <tr><td>ルート</td><td id="r-route">-</td></tr>
+    </tbody></table><p class="status" id="xm-status" role="status">リアルタイム見積もりを取得中…</p></div>
+  </div>
+  <p class="xm-be" id="xm-be"></p>
+  <p class="note">左右は別のものです。X Money の利息は X Money に置いたドルに付きます。暗号資産側は、ご自身のウォレットにあるトークンをスワップするときに一度だけかかる費用です。このページが両者の間で資金を動かすことはありません。</p>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="../../ja/#swap">SwapRoute でスワップ</a> <a class="btn ghost" href="../large-swap/">大口スワップ</a></div>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>ここで使う X Money の公表値</h2>
+  <ul class="points">
+    <li>標準は無料または Plus の利用者で年利 4.00%。Premium、Super、Ultra、旧 Premium+ の加入者、または条件を満たす直接入金がある他の利用者は年利 6.00%。</li>
+    <li>2026年12月1日以降、年利 6.00% は残高のうち最初の $150,000 に適用され、それを超える部分は年利 4.00% です。ニューヨーク州の居住者には利息が付きません。金利は変動します。</li>
+    <li>即時出金：金額の 1.75%、最低 $0.25。ACH 出金：無料、通常1〜3営業日。</li>
+    <li>X Money の FAQ には暗号資産やステーブルコインの機能は記載されていません。残高は提携銀行に置かれる米ドルです。</li>
+  </ul>
+  <p class="note">出典：X Money 金利ページ、X Money FAQ。 <a href="https://money-support.x.com/en/i/interest-faq" rel="noopener noreferrer" target="_blank">money-support.x.com</a> · <a href="https://money.x.com/en/i/faq" rel="noopener noreferrer" target="_blank">money.x.com</a></p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>資金を預からない仕組み</h2>
+  <ul class="points">
+    <li>このプランナーは X に接続せず、X のログインや X Money のキーを求めず、X Money を受け取ったり預かったりしません。</li>
+    <li>X Money 自体は暗号資産を扱いません。SwapRoute が X Money の残高を動かすことはできません。</li>
+    <li>暗号資産のスワップは SwapRoute 上でご自身のウォレットで行います。署名はご自身のウォレットで行い、SwapRoute が資金を預かることはありません。スワップした資金はご自身のウォレットに入り、公開された 0.25% の手数料だけが手数料の受取先に入ります。</li>
+    <li>SwapRoute はアカウント登録も本人確認（KYC）も不要です。</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap">SwapRoute · X および X Money とは関係ありません · <a href="../../ja/">SwapRoute</a></div></footer>
+<script src="../xmoney/planner.js" defer></script>
+</body>
+</html>

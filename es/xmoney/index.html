@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Planificador de efectivo de X Money: dejar dólares en X Money o hacer swap de cripto en SwapRoute</title>
+  <meta name="description" content="Introduce un importe en dólares y compara, lado a lado, dejarlo en X Money (4,00 % o 6,00 % APY publicados, comisión de retiro instantáneo del 1,75 %) con una cotización en vivo de LI.FI para un swap de USDC en SwapRoute. X Money solo está disponible para usuarios elegibles en Estados Unidos.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
+  <meta property="og:title" content="Planificador de efectivo de X Money: dejar dólares en X Money o hacer swap de cripto en SwapRoute">
+  <meta property="og:description" content="Introduce un importe en dólares y compara, lado a lado, dejarlo en X Money (4,00 % o 6,00 % APY publicados, comisión de retiro instantáneo del 1,75 %) con una cotización en vivo de LI.FI para un swap de USDC en SwapRoute. X Money solo está disponible para usuarios elegibles en Estados Unidos.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../xmoney/planner.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-i18n="{&quot;loading&quot;: &quot;Cargando cotización en vivo…&quot;, &quot;err&quot;: &quot;La cotización en vivo no está disponible ahora. Inténtalo de nuevo en unos minutos.&quot;, &quot;shared&quot;: &quot;Enlace copiado&quot;, &quot;share&quot;: &quot;Copiar enlace para compartir&quot;, &quot;be&quot;: &quot;Punto de equilibrio: los días de interés de X Money al 4,00 % APY que igualan el coste de este swap.&quot;, &quot;days&quot;: &quot;días&quot;}" data-lang="es">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../es/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#planner">Planificador</a><a href="../../es/#swap">Swap en SwapRoute</a><a href="../../es/">Inicio de SwapRoute</a></nav>
+  <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans">中文</a><a href="../../ko/xmoney/" lang="ko">한국어</a><a href="../../es/xmoney/" lang="es" aria-current="page">Español</a></div>
+</div></header>
+<main>
+<section class="hero xm-hero" id="planner"><div class="wrap">
+  <p class="eyebrow">SwapRoute · X Money</p>
+  <h1>Planificador de efectivo de X Money</h1>
+  <p class="lead">Introduce un importe en dólares. Mira lado a lado lo que rinde y cuesta dejarlo en X Money, y lo que cuesta ahora un swap del mismo importe en USDC en SwapRoute, con una cotización en vivo de LI.FI.</p>
+  <p class="custody">X Money solo está disponible para usuarios elegibles en Estados Unidos. Este planificador muestra las cifras publicadas de X Money como referencia; no abre ni mueve una cuenta de X Money.</p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <div class="xm-form swap">
+    <div class="xm-field"><label for="xm-amt">Importe (USD)</label><input id="xm-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="20" autocomplete="off"></div>
+    <div class="xm-field"><label for="xm-days">Comparar durante</label><select id="xm-days"><option value="30">30 días</option><option value="90">90 días</option><option value="365" selected>1 año</option></select></div>
+    <div class="xm-field"><label for="xm-pair">Swap del lado cripto</label><select id="xm-pair"><option value="base-eth">USDC → WETH en Base</option><option value="base-arb">USDC en Base → USDC en Arbitrum</option><option value="eth-eth">USDC → ETH en Ethereum</option></select></div>
+    <div class="xm-actions"><button class="btn primary" id="xm-calc" type="button">Comparar</button><button class="btn ghost" id="xm-share" type="button">Copiar enlace para compartir</button><a class="btn ghost" id="xm-post" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Compartir en X</a></div>
+    <p class="status" id="xm-share-status" role="status"></p>
+  </div>
+  <div class="xm-grid">
+    <div class="xm-card"><h2>Dejarlo en X Money</h2><table class="kv"><tbody>
+      <tr><td>Ganancia al 4,00 % APY (estándar)</td><td id="l-4">-</td></tr>
+      <tr><td>Ganancia al 6,00 % APY (si cumples los requisitos)</td><td id="l-6">-</td></tr>
+      <tr><td>Comisión de retiro instantáneo (1,75 %, mínimo $0.25)</td><td id="l-inst">-</td></tr>
+      <tr><td>Retiro ACH estándar</td><td id="l-ach">Gratis, 1–3 días hábiles</td></tr>
+    </tbody></table></div>
+    <div class="xm-card"><h2>Hacer swap del mismo importe en USDC en SwapRoute</h2><table class="kv"><tbody>
+      <tr><td>Importe del swap</td><td id="r-send">-</td></tr>
+      <tr><td>Recibes (estimado)</td><td id="r-recv">-</td></tr>
+      <tr><td>Coste actual del swap (incluye comisiones e impacto en el precio)</td><td id="r-cost">-</td></tr>
+      <tr><td>Comisión de ruta (0,25 %)</td><td id="r-fee">-</td></tr>
+      <tr><td>Comisión de red (est.)</td><td id="r-gas">-</td></tr>
+      <tr><td>Mínimo recibido</td><td id="r-min">-</td></tr>
+      <tr><td>Ruta</td><td id="r-route">-</td></tr>
+    </tbody></table><p class="status" id="xm-status" role="status">Cargando cotización en vivo…</p></div>
+  </div>
+  <p class="xm-be" id="xm-be"></p>
+  <p class="note">Los dos lados son cosas distintas. El interés de X Money se paga sobre dólares guardados en X Money. El lado cripto es un coste que se paga una vez al hacer swap de tokens que ya están en tu propia wallet. Esta página no mueve dinero entre ambos.</p>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="../../es/#swap">Swap en SwapRoute</a> <a class="btn ghost" href="../large-swap/">Swaps grandes</a></div>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>Cifras publicadas de X Money usadas aquí</h2>
+  <ul class="points">
+    <li>Tasa estándar del 4,00 % APY para usuarios Free o Plus; 6,00 % APY para suscriptores Premium, Super, Ultra y antiguos Premium+, o para otros usuarios que cumplan el requisito de depósito directo.</li>
+    <li>Desde el 1 de diciembre de 2026, el 6,00 % APY se aplica a los primeros $150,000 del saldo; lo que supere esa cifra gana 4,00 % APY. Los residentes de Nueva York no ganan APY. Las tasas son variables.</li>
+    <li>Retiro instantáneo: 1,75 % del importe, mínimo $0.25. Retiro ACH: gratis, normalmente 1–3 días hábiles.</li>
+    <li>Las preguntas frecuentes de X Money no incluyen funciones de cripto ni de stablecoins. Los saldos son dólares estadounidenses guardados en bancos asociados.</li>
+  </ul>
+  <p class="note">Fuentes: tasas de X Money, preguntas frecuentes de X Money. <a href="https://money-support.x.com/en/i/interest-faq" rel="noopener noreferrer" target="_blank">money-support.x.com</a> · <a href="https://money.x.com/en/i/faq" rel="noopener noreferrer" target="_blank">money.x.com</a></p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>Cómo se mantiene sin custodia</h2>
+  <ul class="points">
+    <li>Este planificador nunca se conecta a X, nunca pide un inicio de sesión de X ni una clave de X Money, y nunca acepta ni guarda X Money.</li>
+    <li>X Money no guarda cripto. SwapRoute no puede mover un saldo de X Money.</li>
+    <li>Cualquier swap de cripto ocurre en tu propia wallet en SwapRoute. Firmas en tu propia wallet. SwapRoute nunca guarda tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % llega al destinatario de la comisión.</li>
+    <li>Sin cuenta y sin KYC en SwapRoute.</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap">SwapRoute · Sin afiliación con X ni con X Money · <a href="../../es/">SwapRoute</a></div></footer>
+<script src="../xmoney/planner.js" defer></script>
+</body>
+</html>

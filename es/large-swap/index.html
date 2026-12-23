@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Swap de una cantidad grande rápido y sin KYC | SwapRoute</title>
+  <meta name="description" content="Haz un swap grande sin cuenta ni KYC. Compara rutas y quédate con la de mayor salida; revisa el impacto en el precio y el mínimo recibido antes de firmar en tu propia wallet.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/es/large-swap/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/large-swap/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/large-swap/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/large-swap/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/large-swap/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/large-swap/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/large-swap/">
+  <meta property="og:title" content="Swap de una cantidad grande rápido y sin KYC | SwapRoute">
+  <meta property="og:description" content="Haz un swap grande sin cuenta ni KYC. Compara rutas y quédate con la de mayor salida; revisa el impacto en el precio y el mínimo recibido antes de firmar en tu propia wallet.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/es/large-swap/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../es/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../es/small-swap/">Swaps pequeños</a><a href="../../es/#tools">Inicio de SwapRoute</a></nav>
+  <div class="langs"><a href="../../large-swap/" lang="en">English</a><a href="../../ja/large-swap/" lang="ja">日本語</a><a href="../../zh/large-swap/" lang="zh-Hans">中文</a><a href="../../ko/large-swap/" lang="ko">한국어</a><a href="../../es/large-swap/" lang="es" aria-current="page">Español</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Un swap grande, rápido y sin KYC</h1>
+    <p class="lead">En los swaps grandes, lo que más importa es cuánto recibes. SwapRoute pide a LI.FI la ruta recomendada y la ruta con mejor salida, y se queda con la que devuelve más. La pantalla de confirmación muestra el impacto en el precio con comisiones y el mínimo recibido, para que decidas antes de firmar.</p>
+    <ul class="points"><li>Sin cuenta ni KYC. Conecta tu wallet, pulsa Swap una vez, confirma una vez y firma.</li><li>Las rutas se comparan por la salida, lo que ayuda a reducir el coste de un swap grande.</li><li>Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Cantidad</label><div class="leg-sel"><select id="sw-fc" aria-label="Cadena de origen"></select><select id="sw-ft" aria-label="Token de origen"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>Recibes (estimado)</label><div class="leg-sel"><select id="sw-tc" aria-label="Cadena de destino"></select><select id="sw-tt" aria-label="Token de destino"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="note">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>Cotización en vivo de esta página</h2>
+  <p class="sub">Cotización de solo lectura de la API pública de LI.FI para la cantidad indicada. Cambia con el mercado. Cargar esta página no firma nada.</p>
+  <table class="kv live"><tbody>
+    <tr><td>Pagas</td><td id="lq-send">-</td></tr>
+    <tr><td>Recibes (estimado)</td><td id="lq-recv">-</td></tr>
+    <tr><td>Mínimo recibido</td><td id="lq-min">-</td></tr>
+    <tr><td>Impacto en el precio (incl. comisiones)</td><td id="lq-impact">-</td></tr>
+    <tr><td>Comisión de ruta (0,25 %)</td><td id="lq-fee">-</td></tr>
+    <tr><td>Ruta</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">Cargando cotización en vivo…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirmar swap</h2>
+    <div class="crow big"><span>Pagas</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>Recibes (estimado)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Tu wallet de recepción</span><span id="cf-recvto" class="mono" data-none="Aún sin conectar"></span></div>
+      <div class="crow"><span>Ruta</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Mínimo recibido</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Impacto en el precio (incl. comisiones)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Deslizamiento máximo</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Comisión de ruta (0,25 %)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Destinatario de la comisión</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Comisión de red (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Al confirmar se abre tu wallet. No se firma nada hasta que lo apruebes allí.</p>
+    <p class="custody" id="cf-custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Volver</button><button class="btn primary" id="cf-confirm" type="button">Confirmar swap</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../es/">Inicio de SwapRoute</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>

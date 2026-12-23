@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>X Money 资金规划器：把美元留在 X Money，还是在 SwapRoute 兑换加密资产</title>
+  <meta name="description" content="输入美元金额，并排比较留在 X Money（公布的 4.00% 或 6.00% 年化收益、1.75% 即时提现费）与在 SwapRoute 兑换 USDC 的 LI.FI 实时报价。X Money 仅面向符合条件的美国用户。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
+  <meta property="og:title" content="X Money 资金规划器：把美元留在 X Money，还是在 SwapRoute 兑换加密资产">
+  <meta property="og:description" content="输入美元金额，并排比较留在 X Money（公布的 4.00% 或 6.00% 年化收益、1.75% 即时提现费）与在 SwapRoute 兑换 USDC 的 LI.FI 实时报价。X Money 仅面向符合条件的美国用户。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../xmoney/planner.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-i18n="{&quot;loading&quot;: &quot;正在加载实时报价…&quot;, &quot;err&quot;: &quot;暂时无法获取实时报价，请几分钟后重试。&quot;, &quot;shared&quot;: &quot;已复制分享链接&quot;, &quot;share&quot;: &quot;复制分享链接&quot;, &quot;be&quot;: &quot;盈亏平衡：在 X Money 按 4.00% 年化赚取与本次兑换成本相等的收益所需的天数。&quot;, &quot;days&quot;: &quot;天&quot;}" data-lang="zh">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../zh/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#planner">规划器</a><a href="../../zh/#swap">在 SwapRoute 兑换</a><a href="../../zh/">SwapRoute 首页</a></nav>
+  <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans" aria-current="page">中文</a><a href="../../ko/xmoney/" lang="ko">한국어</a><a href="../../es/xmoney/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero xm-hero" id="planner"><div class="wrap">
+  <p class="eyebrow">SwapRoute · X Money</p>
+  <h1>X Money 资金规划器</h1>
+  <p class="lead">输入一个美元金额，并排查看留在 X Money 的收益与费用，以及现在在 SwapRoute 兑换同等金额 USDC 的成本（来自 LI.FI 实时报价）。</p>
+  <p class="custody">X Money 仅面向符合条件的美国用户。本规划器仅供参考地显示 X Money 公布的数据，不会开设或操作 X Money 账户。</p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <div class="xm-form swap">
+    <div class="xm-field"><label for="xm-amt">金额（美元）</label><input id="xm-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="20" autocomplete="off"></div>
+    <div class="xm-field"><label for="xm-days">比较期限</label><select id="xm-days"><option value="30">30 天</option><option value="90">90 天</option><option value="365" selected>1 年</option></select></div>
+    <div class="xm-field"><label for="xm-pair">加密资产一侧的兑换</label><select id="xm-pair"><option value="base-eth">Base 上 USDC → WETH</option><option value="base-arb">Base 上的 USDC → Arbitrum 上的 USDC</option><option value="eth-eth">Ethereum 上 USDC → ETH</option></select></div>
+    <div class="xm-actions"><button class="btn primary" id="xm-calc" type="button">比较</button><button class="btn ghost" id="xm-share" type="button">复制分享链接</button><a class="btn ghost" id="xm-post" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">在 X 上分享</a></div>
+    <p class="status" id="xm-share-status" role="status"></p>
+  </div>
+  <div class="xm-grid">
+    <div class="xm-card"><h2>留在 X Money</h2><table class="kv"><tbody>
+      <tr><td>按 4.00% 年化（标准）的收益</td><td id="l-4">-</td></tr>
+      <tr><td>按 6.00% 年化（符合条件时）的收益</td><td id="l-6">-</td></tr>
+      <tr><td>即时提现费（1.75%，最低 $0.25）</td><td id="l-inst">-</td></tr>
+      <tr><td>标准 ACH 提现</td><td id="l-ach">免费，1–3 个工作日</td></tr>
+    </tbody></table></div>
+    <div class="xm-card"><h2>在 SwapRoute 兑换同等金额的 USDC</h2><table class="kv"><tbody>
+      <tr><td>兑换金额</td><td id="r-send">-</td></tr>
+      <tr><td>预计收到</td><td id="r-recv">-</td></tr>
+      <tr><td>当前兑换成本（含费用与价格影响）</td><td id="r-cost">-</td></tr>
+      <tr><td>路由手续费（0.25%）</td><td id="r-fee">-</td></tr>
+      <tr><td>网络费（估计）</td><td id="r-gas">-</td></tr>
+      <tr><td>最低收到</td><td id="r-min">-</td></tr>
+      <tr><td>路由</td><td id="r-route">-</td></tr>
+    </tbody></table><p class="status" id="xm-status" role="status">正在加载实时报价…</p></div>
+  </div>
+  <p class="xm-be" id="xm-be"></p>
+  <p class="note">两侧是不同的事物。X Money 的收益来自存放在 X Money 的美元。加密资产一侧是兑换您自己钱包中已有代币时一次性支付的成本。本页面不会在两者之间转移资金。</p>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="../../zh/#swap">在 SwapRoute 兑换</a> <a class="btn ghost" href="../large-swap/">大额兑换</a></div>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>此处使用的 X Money 公布数据</h2>
+  <ul class="points">
+    <li>免费或 Plus 用户标准年化为 4.00%；Premium、Super、Ultra 及旧版 Premium+ 订阅者，或满足符合条件的直接存款要求的其他用户为 6.00%。</li>
+    <li>自 2026 年 12 月 1 日起，6.00% 年化适用于余额的前 $150,000，超出部分为 4.00%。纽约州居民不获得年化收益。利率会变动。</li>
+    <li>即时提现：金额的 1.75%，最低 $0.25。ACH 提现：免费，通常 1–3 个工作日。</li>
+    <li>X Money 的常见问题中未列出任何加密资产或稳定币功能。余额是存放在合作银行的美元。</li>
+  </ul>
+  <p class="note">来源：X Money 利率页面、X Money 常见问题。 <a href="https://money-support.x.com/en/i/interest-faq" rel="noopener noreferrer" target="_blank">money-support.x.com</a> · <a href="https://money.x.com/en/i/faq" rel="noopener noreferrer" target="_blank">money.x.com</a></p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>如何保持非托管</h2>
+  <ul class="points">
+    <li>本规划器不会连接 X，不会要求 X 登录或 X Money 密钥，也不会接收或保管 X Money。</li>
+    <li>X Money 本身不持有加密资产。SwapRoute 无法转移 X Money 余额。</li>
+    <li>任何加密资产兑换都在 SwapRoute 上由您自己的钱包完成。由您在自己的钱包中签名，SwapRoute 从不托管您的资金。兑换后的资金进入您自己的钱包，只有公开的 0.25% 手续费进入手续费接收地址。</li>
+    <li>SwapRoute 无需注册账户，也无需身份验证（KYC）。</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap">SwapRoute · 与 X 或 X Money 无关联 · <a href="../../zh/">SwapRoute</a></div></footer>
+<script src="../xmoney/planner.js" defer></script>
+</body>
+</html>

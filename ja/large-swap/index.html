@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>大口の暗号資産をKYCなしですばやくスワップ | SwapRoute</title>
+  <meta name="description" content="アカウント登録やKYCなしで大口のスワップができます。ルートを比較して受取額の多い方を選び、価格への影響と最小受取数量を確認してから、ご自身のウォレットで署名します。">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ja/large-swap/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/large-swap/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/large-swap/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/large-swap/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/large-swap/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/large-swap/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/large-swap/">
+  <meta property="og:title" content="大口の暗号資産をKYCなしですばやくスワップ | SwapRoute">
+  <meta property="og:description" content="アカウント登録やKYCなしで大口のスワップができます。ルートを比較して受取額の多い方を選び、価格への影響と最小受取数量を確認してから、ご自身のウォレットで署名します。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ja/large-swap/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../ja/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../ja/small-swap/">少額のスワップ</a><a href="../../ja/#tools">SwapRoute ホーム</a></nav>
+  <div class="langs"><a href="../../large-swap/" lang="en">English</a><a href="../../ja/large-swap/" lang="ja" aria-current="page">日本語</a><a href="../../zh/large-swap/" lang="zh-Hans">中文</a><a href="../../ko/large-swap/" lang="ko">한국어</a><a href="../../es/large-swap/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>大口のスワップを、KYCなしですばやく</h1>
+    <p class="lead">大口のスワップでは、受取数量がいちばん重要です。SwapRouteはLI.FIに推奨ルートと受取額が最良のルートを問い合わせ、より多く受け取れる方を採用します。確認画面には手数料込みの価格への影響と最小受取数量が表示されるので、署名する前に判断できます。</p>
+    <ul class="points"><li>アカウント登録もKYCも不要です。ウォレットを接続し、「スワップ」を1回押し、1回確定して署名します。</li><li>受取数量でルートを比較するため、大口スワップのコストを抑えやすくなります。</li><li>署名はご自身のウォレットで行います。SwapRouteがお客様の資金を預かることはありません。スワップした資金はご自身のウォレットに届きます。手数料の受取先に送られるのは、表示されている0.25%の手数料だけです。</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">スワップ</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">数量</label><div class="leg-sel"><select id="sw-fc" aria-label="送信元チェーン"></select><select id="sw-ft" aria-label="送信トークン"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>受取予定数量</label><div class="leg-sel"><select id="sw-tc" aria-label="送信先チェーン"></select><select id="sw-tt" aria-label="受取トークン"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">スワップ</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">署名はご自身のウォレットで行います。SwapRoute がお客様の資金を預かることはありません。スワップした資金はご自身のウォレットに届きます。手数料の受取先に送られるのは、表示されている 0.25% の手数料だけです。</p>
+    <p class="note">見積もりは LI.FI の公開 API によるもので、署名前に変わることがあります。承認前に必ずウォレット上の取引内容をご確認ください。Solana のルートはここでは見積もりのみです。Solana のスワップに署名する場合は、SwapRoute MCP が出力する未署名トランザクションを Solana ウォレットでご利用ください。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>このページの最新見積もり</h2>
+  <p class="sub">上記の数量について、LI.FIの公開APIから取得した読み取り専用の見積もりです。市場によって変わります。このページを読み込んでも署名は行われません。</p>
+  <table class="kv live"><tbody>
+    <tr><td>支払う数量</td><td id="lq-send">-</td></tr>
+    <tr><td>受取予定数量</td><td id="lq-recv">-</td></tr>
+    <tr><td>最小受取数量</td><td id="lq-min">-</td></tr>
+    <tr><td>価格への影響（手数料込み）</td><td id="lq-impact">-</td></tr>
+    <tr><td>ルート手数料（0.25%）</td><td id="lq-fee">-</td></tr>
+    <tr><td>ルート</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">最新の見積もりを読み込んでいます…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">スワップを確定</h2>
+    <div class="crow big"><span>支払う数量</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>受取予定数量</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>受取ウォレット（ご自身）</span><span id="cf-recvto" class="mono" data-none="未接続"></span></div>
+      <div class="crow"><span>ルート</span><span id="cf-route"></span></div>
+      <div class="crow"><span>最小受取数量</span><span id="cf-min"></span></div>
+      <div class="crow"><span>価格への影響（手数料込み）</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>最大スリッページ</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>ルート手数料（0.25%）</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>手数料の受取先</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>ネットワーク手数料（推定）</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">確定するとウォレットが開きます。ウォレットで承認するまで署名は行われません。</p>
+    <p class="custody" id="cf-custody">署名はご自身のウォレットで行います。SwapRoute がお客様の資金を預かることはありません。スワップした資金はご自身のウォレットに届きます。手数料の受取先に送られるのは、表示されている 0.25% の手数料だけです。</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">戻る</button><button class="btn primary" id="cf-confirm" type="button">スワップを確定</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../ja/">SwapRoute ホーム</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>

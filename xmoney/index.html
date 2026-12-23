@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>X Money cash planner: keep dollars in X Money or swap crypto on SwapRoute</title>
+  <meta name="description" content="Enter a dollar amount and compare, side by side, keeping it in X Money (published 4.00% or 6.00% APY, 1.75% instant withdrawal fee) with a live LI.FI quote for swapping USDC on SwapRoute. X Money is for eligible US users only.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/xmoney/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/xmoney/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/xmoney/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
+  <meta property="og:title" content="X Money cash planner: keep dollars in X Money or swap crypto on SwapRoute">
+  <meta property="og:description" content="Enter a dollar amount and compare, side by side, keeping it in X Money (published 4.00% or 6.00% APY, 1.75% instant withdrawal fee) with a live LI.FI quote for swapping USDC on SwapRoute. X Money is for eligible US users only.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/xmoney/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="planner.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body data-i18n="{&quot;loading&quot;: &quot;Loading live quote…&quot;, &quot;err&quot;: &quot;The live quote is not available right now. Please try again in a few minutes.&quot;, &quot;shared&quot;: &quot;Share link copied&quot;, &quot;share&quot;: &quot;Copy share link&quot;, &quot;be&quot;: &quot;Break-even: the days of X Money interest at 4.00% APY that equal this swap cost.&quot;, &quot;days&quot;: &quot;days&quot;}" data-lang="en">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#planner">Planner</a><a href="../#swap">Swap on SwapRoute</a><a href="../">SwapRoute home</a></nav>
+  <div class="langs"><a href="../xmoney/" lang="en" aria-current="page">English</a><a href="../ja/xmoney/" lang="ja">日本語</a><a href="../zh/xmoney/" lang="zh-Hans">中文</a><a href="../ko/xmoney/" lang="ko">한국어</a><a href="../es/xmoney/" lang="es">Español</a></div>
+</div></header>
+<main>
+<section class="hero xm-hero" id="planner"><div class="wrap">
+  <p class="eyebrow">SwapRoute · X Money</p>
+  <h1>X Money cash planner</h1>
+  <p class="lead">Enter a dollar amount. See side by side what keeping it in X Money earns and costs, and what a swap of the same amount of USDC costs on SwapRoute right now, from a live LI.FI quote.</p>
+  <p class="custody">X Money is available only to eligible users in the United States. This planner shows X Money&#x27;s published figures for reference; it does not open or move an X Money account.</p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <div class="xm-form swap">
+    <div class="xm-field"><label for="xm-amt">Amount (USD)</label><input id="xm-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="20" autocomplete="off"></div>
+    <div class="xm-field"><label for="xm-days">Compare over</label><select id="xm-days"><option value="30">30 days</option><option value="90">90 days</option><option value="365" selected>1 year</option></select></div>
+    <div class="xm-field"><label for="xm-pair">Crypto side swap</label><select id="xm-pair"><option value="base-eth">USDC → WETH on Base</option><option value="base-arb">USDC on Base → USDC on Arbitrum</option><option value="eth-eth">USDC → ETH on Ethereum</option></select></div>
+    <div class="xm-actions"><button class="btn primary" id="xm-calc" type="button">Compare</button><button class="btn ghost" id="xm-share" type="button">Copy share link</button><a class="btn ghost" id="xm-post" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Share on X</a></div>
+    <p class="status" id="xm-share-status" role="status"></p>
+  </div>
+  <div class="xm-grid">
+    <div class="xm-card"><h2>Keep it in X Money</h2><table class="kv"><tbody>
+      <tr><td>Earned at 4.00% APY (standard)</td><td id="l-4">-</td></tr>
+      <tr><td>Earned at 6.00% APY (if eligible)</td><td id="l-6">-</td></tr>
+      <tr><td>Instant withdrawal fee (1.75%, min $0.25)</td><td id="l-inst">-</td></tr>
+      <tr><td>Standard ACH withdrawal</td><td id="l-ach">Free, 1–3 business days</td></tr>
+    </tbody></table></div>
+    <div class="xm-card"><h2>Swap the same amount of USDC on SwapRoute</h2><table class="kv"><tbody>
+      <tr><td>You swap</td><td id="r-send">-</td></tr>
+      <tr><td>Estimated received</td><td id="r-recv">-</td></tr>
+      <tr><td>Swap cost now (incl. fees and price impact)</td><td id="r-cost">-</td></tr>
+      <tr><td>Route fee (0.25%)</td><td id="r-fee">-</td></tr>
+      <tr><td>Network fee (est.)</td><td id="r-gas">-</td></tr>
+      <tr><td>Minimum received</td><td id="r-min">-</td></tr>
+      <tr><td>Route</td><td id="r-route">-</td></tr>
+    </tbody></table><p class="status" id="xm-status" role="status">Loading live quote…</p></div>
+  </div>
+  <p class="xm-be" id="xm-be"></p>
+  <p class="note">The two sides are different things. X Money interest is paid on dollars held in X Money. The crypto side is a cost paid once when swapping tokens already in your own wallet. This page does not move money between them.</p>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="../#swap">Swap on SwapRoute</a> <a class="btn ghost" href="../large-swap/">Large swaps</a></div>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>Published X Money figures used here</h2>
+  <ul class="points">
+    <li>Standard rate 4.00% APY for Free or Plus users; 6.00% APY for Premium, Super, Ultra and legacy Premium+ subscribers, or for other users who meet the qualifying direct deposit requirement.</li>
+    <li>Since 1 December 2026, 6.00% APY applies to the first $150,000 of the balance; any amount above earns 4.00% APY. New York residents do not earn APY. Rates are variable.</li>
+    <li>Instant withdrawal: 1.75% of the amount, minimum $0.25. ACH withdrawal: free, usually 1–3 business days.</li>
+    <li>X Money&#x27;s FAQ lists no crypto or stablecoin features. Balances are US dollars held at partner banks.</li>
+  </ul>
+  <p class="note">Sources: X Money rates, X Money FAQ. <a href="https://money-support.x.com/en/i/interest-faq" rel="noopener noreferrer" target="_blank">money-support.x.com</a> · <a href="https://money.x.com/en/i/faq" rel="noopener noreferrer" target="_blank">money.x.com</a></p>
+</div></section>
+
+<section class="xm-sec"><div class="wrap">
+  <h2>How this stays non-custodial</h2>
+  <ul class="points">
+    <li>This planner never connects to X, never asks for an X login or an X Money key, and never accepts or holds X Money.</li>
+    <li>X Money itself does not hold crypto. SwapRoute cannot move an X Money balance.</li>
+    <li>Any crypto swap happens in your own wallet on SwapRoute. You sign in your own wallet. SwapRoute never holds your funds. The swapped funds go to your own wallet. Only the disclosed 0.25% fee goes to the fee recipient.</li>
+    <li>No account and no KYC on SwapRoute.</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap">SwapRoute · Not affiliated with X or X Money · <a href="../">SwapRoute</a></div></footer>
+<script src="planner.js" defer></script>
+</body>
+</html>
