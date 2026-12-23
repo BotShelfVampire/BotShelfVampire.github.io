@@ -9,7 +9,15 @@
       "id": "same-chain-kyberswap",
       "url": "https://botshelfvampire.github.io/same-chain/",
       "provider": "KyberSwap Aggregator",
-      "chains": ["ethereum", "base", "arbitrum", "optimism", "polygon", "bnb", "avalanche"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum",
+        "optimism",
+        "polygon",
+        "bnb",
+        "avalanche"
+      ],
       "swapRouteFeeBps": 25,
       "otherPlatformFeeBps": 0,
       "totalPlatformFeeBps": 25,
@@ -47,6 +55,19 @@
       "otherPlatformFee": "LI.FI fixed fee",
       "totalPlatformFeeBps": 50,
       "note": "Cross-chain MCP quotes use LI.FI only."
+    },
+    {
+      "id": "sui-cetus",
+      "url": "https://botshelfvampire.github.io/sui/",
+      "provider": "Cetus Aggregator",
+      "chains": [
+        "sui"
+      ],
+      "swapRouteFeeBps": 25,
+      "feeChargedOn": "output token",
+      "otherPlatformFeeBps": 0,
+      "totalPlatformFeeBps": 25,
+      "note": "DEX pool fees and price impact are inside the quoted rate; network gas is separate. Simulated Sui to USDC: fee receiver credited 140899 USDC units on a quote overlay fee of 140899."
     }
   ]
 }

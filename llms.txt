@@ -34,3 +34,5 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [Embed the SwapRoute swap](https://botshelfvampire.github.io/embed-guide/): one script tag or iframe to add the non-custodial swap to a site, app or Telegram mini app. 0.25% fee, fixed.
 - [Donate](https://botshelfvampire.github.io/donate/): optional voluntary donations to the MIT open-source tools, receive-only addresses on 10 networks with QR codes. Machine-readable: https://botshelfvampire.github.io/donate/addresses.json
 - [On-chain sports and price markets](https://botshelfvampire.github.io/markets/): links to Overtime sports and speed markets. Link-only page, no wallet connection; trades are signed in the user's own wallet on Overtime.
+
+- [Sui swaps](https://botshelfvampire.github.io/sui/): non-custodial swaps on Sui via the Cetus Aggregator, 0.25% fee taken from the output token; the page checks the built transaction before the wallet is asked to sign.
