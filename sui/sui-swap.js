@@ -16,6 +16,11 @@ const TOKENS = {
   CETUS: ["0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS", 9],
   WAL: ["0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL", 9],
   DEEP: ["0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP", 6],
+  SCA: ["0x7016aae72cfc67f2fadf55769c0a7dd54291a583b63051a5ed71081cce836ac6::sca::SCA", 9],
+  NAVX: ["0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX", 9],
+  IKA: ["0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA", 9],
+  HAEDAL: ["0x3a304c7feba2d819ea57c3542d68439ca2c386ba02159c740f7b406e592c62ea::haedal::HAEDAL", 9],
+  USDSUI: ["0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI", 6],
 };
 const ALLOWED_CMDS = new Set(["SplitCoins", "MergeCoins", "MoveCall", "TransferObjects"]);
 const $ = (id) => document.getElementById(id);
