@@ -1,0 +1,393 @@
+// SwapRoute cross-chain page. Bridges the same asset between EVM chains through Across (SpokePool
+// deposit / SpokePoolPeriphery depositNative), not LI.FI. Used while LI.FI quotes are rate limited.
+// Scope: USDC <-> USDC, USDT <-> USDT, ETH <-> ETH. Routes that need a swap on either side are refused.
+// Non-custodial: the unsigned transaction is signed and sent by the user's own wallet.
+// One click on "Swap" fetches the quote and opens one confirmation screen; only
+// "Confirm swap" asks the wallet to sign.
+// The fee (0.25%) and its recipient are fixed here and never read from the URL, cookies or storage.
+(function () {
+  "use strict";
+  var FEE_RECIPIENT = "0xa22bbf67c85264e2606e133315858f9567deff8d";
+  var FEE_BPS = 25n;
+  var API = "https://app.across.to/api/swap/approval";
+  var ZERO = "0x0000000000000000000000000000000000000000";
+  var PERIPHERY = "0x97ccdbea4632140639ad5ea9b944aa034eb15fd4";
+  var SUFFIX = "73c0de";
+  var CHAINS = {
+    ethereum: { id: 1, name: "Ethereum", spoke: "0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", rpc: "https://ethereum-rpc.publicnode.com", ex: "https://etherscan.io/tx/",
+      tokens: { ETH: [ZERO, 18], USDC: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 6], USDT: ["0xdac17f958d2ee523a2206206994597c13d831ec7", 6] } },
+    optimism: { id: 10, name: "Optimism", spoke: "0x6f26bf09b1c792e3228e5467807a900a503c0281", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: "0x4200000000000000000000000000000000000006", rpc: "https://optimism-rpc.publicnode.com", ex: "https://optimistic.etherscan.io/tx/",
+      tokens: { ETH: [ZERO, 18], USDC: ["0x0b2c639c533813f4aa9d7837caf62653d097ff85", 6], USDT: ["0x94b008aa00579c1307b0ef2c499ad98a8ce58e58", 6] } },
+    arbitrum: { id: 42161, name: "Arbitrum", spoke: "0xe35e9842fceaca96570b734083f4a58e8f7c5f2a", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: "0x82af49447d8a07e3bd95bd0d56f35241523fbab1", rpc: "https://arbitrum-one-rpc.publicnode.com", ex: "https://arbiscan.io/tx/",
+      tokens: { ETH: [ZERO, 18], USDC: ["0xaf88d065e77c8cc2239327c5edb3a432268e5831", 6], USDT: ["0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9", 6] } },
+    base: { id: 8453, name: "Base", spoke: "0x09aea4b2242abc8bb4bb78d537a67a245a7bec64", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: "0x4200000000000000000000000000000000000006", rpc: "https://base-rpc.publicnode.com", ex: "https://basescan.org/tx/",
+      tokens: { ETH: [ZERO, 18], USDC: ["0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", 6] } },
+    polygon: { id: 137, name: "Polygon", spoke: "0x9295ee1d8c5b022be115a2ad3c30c72e34e7f096", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: null, rpc: "https://polygon-bor-rpc.publicnode.com", ex: "https://polygonscan.com/tx/",
+      tokens: { USDC: ["0x3c499c542cef5e3811e1192ce70d8cc03d5c3359", 6], USDT: ["0xc2132d05d31c914a87c6611c10748aeb04b58e8f", 6] } },
+    bnb: { id: 56, name: "BNB Chain", spoke: "0x4e8e101924ede233c13e2d8622dc8aed2872d505", handler: "0x0f7ae28de1c8532170ad4ee566b5801485c13a0e", emitter: "0xbf75133b48b0a42ab9374027902e83c5e2949034", weth: null, rpc: "https://bsc-rpc.publicnode.com", ex: "https://bscscan.com/tx/",
+      tokens: { USDC: ["0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", 18], USDT: ["0x55d398326f99059ff775485246999027b3197955", 18] } },
+    avalanche: { id: 43114, name: "Avalanche", spoke: "0xfe9d541c92e4e90437c7152a00244886de37a658", handler: "0x9610954acdca5ff7905f051a040ce33fe613c60e", emitter: "0x25b15fc38d6a2c13feddd9cb51f184f7cf0d4c11", weth: null, rpc: "https://avalanche-c-chain-rpc.publicnode.com", ex: "https://snowtrace.io/tx/",
+      tokens: { USDC: ["0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e", 6], USDT: ["0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7", 6] } }
+  };
+  var MSG = {
+    loading: "Getting a route\u2026", noWallet: "No EVM wallet found in this browser. Install a wallet extension to swap.",
+    rejected: "The request was declined in the wallet.", badTarget: "The transaction could not be verified (unexpected target, amount, receiver or fee), so it was stopped.",
+    badAmount: "Enter an amount greater than zero.", sameChain: "Choose two different chains.", noRoute: "No bridge route is available for this pair right now.",
+    connect: "Connect wallet", approving: "Approve the token in your wallet\u2026", sending: "Confirm the bridge in your wallet\u2026",
+    switching: "Switch your wallet to the origin chain\u2026", sent: "Transaction sent: ", stale: "The quote expired. Go back and press Swap again.",
+    changed: "The connected wallet changed. Go back and press Swap again.", lowOut: "The route would return too little, so it was stopped."
+  };
+  var m = MSG;
+  var $ = function (id) { return document.getElementById(id); };
+  var account = null, last = null, busy = false;
+
+  function status(msg, err) { var el = $("sw-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
+  function cstatus(msg, err) { var el = $("cf-status"); el.textContent = msg || ""; el.className = err ? "status err" : "status"; }
+  function provider() { return window.ethereum && typeof window.ethereum.request === "function" ? window.ethereum : null; }
+  function short(a) { return a ? a.slice(0, 6) + "\u2026" + a.slice(-4) : ""; }
+  function showWallet() { $("sw-wallet").textContent = account ? short(account) : ""; }
+  function lc(a) { return String(a || "").toLowerCase(); }
+  function bare(a) { return lc(a).replace(/^0x/, ""); }
+
+  var HAS_DOM = typeof window !== "undefined" && typeof document !== "undefined" && !!document.getElementById("sw-quote");
+  if (HAS_DOM) Object.keys(CHAINS).forEach(function (c) {
+    ["sw-fc", "sw-tc"].forEach(function (id) { var o = document.createElement("option"); o.value = c; o.textContent = CHAINS[c].name; $(id).appendChild(o); });
+  });
+  if (HAS_DOM) $("sw-fc").value = "arbitrum"; if (HAS_DOM) $("sw-tc").value = "base";
+  function fillFrom() {
+    var c = CHAINS[$("sw-fc").value], names = Object.keys(c.tokens), sel = $("sw-ft"), prev = sel.value;
+    sel.textContent = "";
+    names.forEach(function (t) { var o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o); });
+    sel.value = names.indexOf(prev) >= 0 ? prev : (names.indexOf("USDC") >= 0 ? "USDC" : names[0]);
+    fillTo();
+  }
+  function fillTo() {
+    var t = $("sw-ft").value, d = CHAINS[$("sw-tc").value], sel = $("sw-tt");
+    sel.textContent = "";
+    var o = document.createElement("option"); o.value = t; o.textContent = d.tokens[t] ? t : t + " (not on " + d.name + ")"; sel.appendChild(o);
+  }
+  if (HAS_DOM) fillFrom();
+  function reset() { last = null; $("sw-preview").textContent = "-"; status(""); closeModal(); }
+  if (HAS_DOM) $("sw-fc").onchange = function () { fillFrom(); reset(); };
+  if (HAS_DOM) $("sw-tc").onchange = function () { fillTo(); reset(); };
+  if (HAS_DOM) ["sw-ft", "sw-amt"].forEach(function (id) { $(id).addEventListener("change", function () { if (id === "sw-ft") fillTo(); reset(); }); });
+
+  function toBase(amount, dec) {
+    var s = String(amount || "").trim().replace(",", ".");
+    if (!/^\d*(\.\d*)?$/.test(s) || !/\d/.test(s)) return null;
+    var parts = s.split("."), frac = (parts[1] || "").slice(0, dec).padEnd(dec, "0");
+    var v = BigInt(parts[0] || "0") * (10n ** BigInt(dec)) + BigInt(frac || "0");
+    return v > 0n ? v : null;
+  }
+  function fromBase(raw, dec) {
+    var v = BigInt(raw), d = 10n ** BigInt(dec), i = v / d, f = (v % d).toString().padStart(dec, "0").slice(0, 6).replace(/0+$/, "");
+    return i.toString() + (f ? "." + f : "");
+  }
+  function pad32(h) { return String(h).replace(/^0x/, "").toLowerCase().padStart(64, "0"); }
+  function hexQty(v) { return "0x" + BigInt(v).toString(16); }
+  function scale(v, fromDec, toDec) { return toDec >= fromDec ? v * (10n ** BigInt(toDec - fromDec)) : v / (10n ** BigInt(fromDec - toDec)); }
+
+  // ---------------- ABI reader (strict) ----------------
+  function Reader(hex) { this.h = hex; }
+  Reader.prototype.word = function (off) {
+    if (!Number.isSafeInteger(off) || off < 0 || (off + 32) * 2 > this.h.length) throw new Error("short");
+    return this.h.slice(off * 2, (off + 32) * 2);
+  };
+  Reader.prototype.uint = function (off) { return BigInt("0x" + this.word(off)); };
+  Reader.prototype.addr = function (off) { var w = this.word(off); if (!/^0{24}/.test(w)) throw new Error("dirty"); return w.slice(24); };
+  Reader.prototype.b32addr = function (off) { var w = this.word(off); if (!/^0{24}/.test(w)) throw new Error("nonevm"); return w.slice(24); };
+  Reader.prototype.off = function (off) { var v = this.uint(off); if (v > 100000n || v % 32n !== 0n) throw new Error("offset"); return Number(v); };
+  Reader.prototype.bytes = function (off) {
+    var len = this.uint(off); if (len > 100000n) throw new Error("len");
+    var n = Number(len), start = (off + 32) * 2, end = start + n * 2;
+    if (end > this.h.length) throw new Error("short");
+    var padded = start + Math.ceil(n / 32) * 64;
+    if (padded > this.h.length) throw new Error("short");
+    if (!/^0*$/.test(this.h.slice(end, padded))) throw new Error("padding");
+    return { data: this.h.slice(start, end), end: padded / 2 };
+  };
+
+  // Decodes Across MulticallHandler Instructions: abi.encode(Instructions) where
+  // Instructions = (Call[] calls, address fallbackRecipient), Call = (address target, bytes callData, uint256 value).
+  function decodeInstructions(msgHex) {
+    var r = new Reader(msgHex);
+    if (r.off(0) !== 32) throw new Error("wrap");
+    var s = 32;
+    var callsAt = s + r.off(s);
+    var fallback = r.addr(s + 32);
+    var n = Number(r.uint(callsAt));
+    if (n > 10) throw new Error("n");
+    var arr = callsAt + 32, calls = [];
+    for (var i = 0; i < n; i++) {
+      var c = arr + r.off(arr + 32 * i);
+      var target = r.addr(c);
+      var dAt = c + r.off(c + 32);
+      var value = r.uint(c + 64);
+      var b = r.bytes(dAt);
+      calls.push({ target: target, value: value, data: b.data });
+    }
+    return { fallback: fallback, calls: calls };
+  }
+
+  // Checks the destination-chain handler instructions: the 0.25% fee goes to the fee recipient,
+  // and everything left goes to the connected user. Anything else is refused.
+  function checkInstructions(ins, x) {
+    var H = bare(x.dst.handler), FEE = bare(FEE_RECIPIENT), user = bare(x.user);
+    if (ins.fallback !== "0".repeat(40)) return "fallback";
+    var fee = x.outputAmount * FEE_BPS / 10000n;
+    var cs = ins.calls, i = 0;
+    function isDrain(c, token) {
+      return c.target === H && c.value === 0n && c.data.length === 8 + 128 && c.data.slice(0, 8) === "ef8738d3" &&
+        c.data.slice(8 + 24, 8 + 64) === token && c.data.slice(8 + 64 + 24, 8 + 128) === user && /^0{24}/.test(c.data.slice(8, 8 + 24)) && /^0{24}/.test(c.data.slice(8 + 64, 8 + 64 + 24));
+    }
+    if (x.nativeOut) {
+      var weth = bare(x.dst.weth);
+      if (cs.length !== 5) return "calls";
+      var u = cs[0];
+      if (!(u.target === H && u.value === 0n && u.data === expectedUnwrap(weth))) return "unwrap";
+      var f = cs[1];
+      if (!(f.target === FEE && f.data === "" && f.value === fee)) return "fee";
+      if (!isDrain(cs[2], "0".repeat(40))) return "drain-native";
+      if (!isDrain(cs[3], weth)) return "drain-weth";
+      i = 4;
+    } else {
+      var tok = bare(x.dstToken);
+      if (cs.length !== 4) return "calls";
+      var t = cs[0];
+      if (!(t.target === tok && t.value === 0n && t.data.length === 8 + 128 && t.data.slice(0, 8) === "a9059cbb" &&
+        /^0{24}/.test(t.data.slice(8, 8 + 24)) && t.data.slice(8 + 24, 8 + 64) === FEE && BigInt("0x" + t.data.slice(8 + 64, 8 + 128)) === fee)) return "fee";
+      if (!isDrain(cs[1], tok)) return "drain";
+      if (!isDrain(cs[2], tok)) return "drain";
+      i = 3;
+    }
+    var e = cs[i];
+    if (!(e.target === bare(x.dst.emitter) && e.value === 0n && e.data.slice(0, 8) === "d836083e")) return "emit";
+    return null;
+  }
+  function expectedUnwrap(weth) {
+    // makeCallWithBalance(WETH, abi.encodeCall(withdraw, (0)), 0, [(WETH, 4)])
+    return "c41e8295" + pad32(weth) + pad32("80") + pad32("0") + pad32("e0") +
+      pad32("24") + "2e1a7d4d" + "0".repeat(64) + "0".repeat(56) +
+      pad32("1") + pad32(weth) + pad32("4");
+  }
+
+  // ---------------- Drain guard ----------------
+  // Decodes the Across deposit calldata and refuses it unless:
+  //  - the target is the pinned Across contract for the origin chain,
+  //  - the depositor is the connected wallet and the input token and amount equal what was entered,
+  //  - the native value equals the entered amount for ETH and is zero for tokens,
+  //  - the destination chain and output token are the ones selected,
+  //  - the destination recipient is the pinned Across MulticallHandler, whose instructions pay the
+  //    0.25% fee to the fee recipient and send the rest to the connected wallet.
+  // Unknown selectors, trailing data other than the known integrator tag, or undecodable data are refused.
+  function guardAcross(tx, x) {
+    try {
+      var raw = lc(tx.data);
+      if (!/^0x[0-9a-f]*$/.test(raw) || raw.length % 2 !== 0) return { ok: false, why: "hex" };
+      var sel = raw.slice(0, 10);
+      var body = raw.slice(10);
+      if (body.slice(-6) !== SUFFIX) return { ok: false, why: "suffix" };
+      body = body.slice(0, -6);
+      var r = new Reader(body);
+      var amount = BigInt(x.amountRaw), value = BigInt(tx.value || "0");
+      var user = bare(x.user), to = lc(tx.to);
+      var depositor, recipient, inputToken, inputAmount, outputToken, outputAmount, dstChain, msgAt, headEnd;
+      if (sel === "0xad5425c6") {
+        if (x.nativeIn) return { ok: false, why: "selector" };
+        if (to !== lc(x.src.spoke)) return { ok: false, why: "target" };
+        if (value !== 0n) return { ok: false, why: "value" };
+        depositor = r.b32addr(0); recipient = r.b32addr(32); inputToken = r.b32addr(64); outputToken = r.word(96);
+        inputAmount = r.uint(128); outputAmount = r.uint(160); dstChain = r.uint(192);
+        msgAt = r.off(352); headEnd = 384;
+        if (inputToken !== bare(x.srcToken)) return { ok: false, why: "asset" };
+      } else if (sel === "0x609ea081") {
+        if (!x.nativeIn) return { ok: false, why: "selector" };
+        if (to !== PERIPHERY) return { ok: false, why: "target" };
+        if (value !== amount) return { ok: false, why: "value" };
+        if (r.addr(0) !== lc(x.src.spoke).slice(2)) return { ok: false, why: "spokepool" };
+        depositor = r.addr(32); recipient = r.b32addr(64); inputToken = r.addr(96);
+        inputAmount = r.uint(128); outputToken = r.word(160); outputAmount = r.uint(192); dstChain = r.uint(224);
+        msgAt = r.off(384); headEnd = 416;
+        if (inputToken !== bare(x.src.weth)) return { ok: false, why: "asset" };
+      } else return { ok: false, why: "selector" };
+      if (msgAt !== headEnd) return { ok: false, why: "layout" };
+      if (depositor !== user) return { ok: false, why: "depositor" };
+      if (recipient !== bare(x.dst.handler)) return { ok: false, why: "recipient" };
+      if (inputAmount !== amount) return { ok: false, why: "amount" };
+      if (dstChain !== BigInt(x.dst.id)) return { ok: false, why: "dst-chain" };
+      var wantOut = x.nativeOut ? bare(x.dst.weth) : bare(x.dstToken);
+      if (!/^0{24}/.test(outputToken) || outputToken.slice(24) !== wantOut) return { ok: false, why: "asset-out" };
+      var scaledIn = scale(amount, x.srcDec, x.dstDec);
+      if (outputAmount <= 0n || outputAmount > scaledIn) return { ok: false, why: "output-amount" };
+      if (outputAmount * 100n < scaledIn * 90n) return { ok: false, why: "output-too-low" };
+      var mb = r.bytes(msgAt);
+      if (mb.end * 2 !== body.length) return { ok: false, why: "trailing" };
+      var ins = decodeInstructions(mb.data);
+      var why = checkInstructions(ins, { dst: x.dst, user: x.user, outputAmount: outputAmount, nativeOut: x.nativeOut, dstToken: x.dstToken });
+      if (why) return { ok: false, why: why };
+      return { ok: true, outputAmount: outputAmount, fee: outputAmount * FEE_BPS / 10000n };
+    } catch (e) { return { ok: false, why: "decode" }; }
+  }
+
+  // Approval guard: approve(spender, amount) on the input token, spender = pinned SpokePool, amount = entered amount (or 0 to reset).
+  function guardApproval(p, x, allowedZero) {
+    var d = lc(p.data);
+    if (lc(p.to) !== lc(x.srcToken)) return false;
+    if (BigInt(p.value || "0") !== 0n) return false;
+    if (!/^0x095ea7b3[0-9a-f]{128}$/.test(d)) return false;
+    if (!/^0{24}/.test(d.slice(10, 74)) || d.slice(34, 74) !== bare(x.src.spoke)) return false;
+    var amt = BigInt("0x" + d.slice(74, 138));
+    return amt === BigInt(x.amountRaw) || (allowedZero && amt === 0n);
+  }
+
+  function buildExpect(q, user) {
+    var src = CHAINS[q.fromChain], dst = CHAINS[q.toChain];
+    var ft = src.tokens[q.token], tt = dst.tokens[q.token];
+    return { src: src, dst: dst, user: user, srcToken: ft[0], dstToken: tt[0], srcDec: ft[1], dstDec: tt[1], amountRaw: q.amountRaw, nativeIn: q.token === "ETH", nativeOut: q.token === "ETH" };
+  }
+
+  async function getQuote(q, user) {
+    var src = CHAINS[q.fromChain], dst = CHAINS[q.toChain];
+    var p = new URLSearchParams({ tradeType: "exactInput", amount: q.amountRaw.toString(), inputToken: src.tokens[q.token][0], outputToken: dst.tokens[q.token][0],
+      originChainId: String(src.id), destinationChainId: String(dst.id), depositor: user || "0x0000000000000000000000000000000000000001",
+      recipient: user || "0x0000000000000000000000000000000000000001", appFee: "0.0025", appFeeRecipient: FEE_RECIPIENT });
+    var r = await fetch(API + "?" + p.toString(), { headers: { accept: "application/json" }, referrerPolicy: "no-referrer" });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 429) throw new Error("The bridge quote service is busy. Please try again in a few minutes.");
+    if (!r.ok || !j.swapTx) throw new Error(m.noRoute + (j.message ? " (" + String(j.message).slice(0, 120) + ")" : ""));
+    if (j.crossSwapType !== "bridgeableToBridgeable") throw new Error(m.noRoute);
+    if (String(j.inputAmount) !== q.amountRaw.toString()) throw new Error(m.badTarget);
+    if (Number(j.swapTx.chainId) !== src.id) throw new Error(m.badTarget);
+    if (lc(j.inputToken.address) !== lc(src.tokens[q.token][0]) || lc(j.outputToken.address) !== lc(dst.tokens[q.token][0])) throw new Error(m.badTarget);
+    return j;
+  }
+
+  function openModal() { $("sw-modal").hidden = false; $("cf-confirm").focus(); }
+  function closeModal() { $("sw-modal").hidden = true; cstatus(""); }
+
+  function readForm() {
+    var fromChain = $("sw-fc").value, toChain = $("sw-tc").value, token = $("sw-ft").value;
+    if (fromChain === toChain) throw new Error(m.sameChain);
+    if (!CHAINS[toChain].tokens[token]) throw new Error(token + " is not available on " + CHAINS[toChain].name + " here.");
+    var amountRaw = toBase($("sw-amt").value, CHAINS[fromChain].tokens[token][1]);
+    if (!amountRaw) throw new Error(m.badAmount);
+    return { fromChain: fromChain, toChain: toChain, token: token, amountRaw: amountRaw };
+  }
+
+  async function startSwap() {
+    if (busy) return;
+    var q;
+    try { q = readForm(); } catch (e) { status(e.message, true); return; }
+    busy = true; $("sw-quote").disabled = true; status(m.loading);
+    try {
+      var j = await getQuote(q, account);
+      var out = BigInt(j.expectedOutputAmount);
+      var x = buildExpect(q, account || "0x0000000000000000000000000000000000000001");
+      if (account) {
+        var g = guardAcross({ to: j.swapTx.to, data: j.swapTx.data, value: j.swapTx.value || "0" }, x);
+        if (!g.ok) throw new Error(m.badTarget);
+      }
+      last = { q: q, from: account, at: Date.now() };
+      var src = CHAINS[q.fromChain], dst = CHAINS[q.toChain];
+      $("sw-preview").textContent = fromBase(out, dst.tokens[q.token][1]) + " " + q.token;
+      $("cf-pay").textContent = fromBase(q.amountRaw, src.tokens[q.token][1]) + " " + q.token + " (" + src.name + ")";
+      $("cf-recv").textContent = fromBase(out, dst.tokens[q.token][1]) + " " + q.token + " (" + dst.name + ")";
+      $("cf-recvto").textContent = account ? account : $("cf-recvto").dataset.none;
+      $("cf-route").textContent = "Across bridge \u00b7 " + src.name + " \u2192 " + dst.name;
+      var feeTok = j.fees && j.fees.total && j.fees.total.details && j.fees.total.details.app;
+      $("cf-fee").textContent = feeTok ? fromBase(feeTok.amount, dst.tokens[q.token][1]) + " " + q.token + " (0.25%)" : "0.25%";
+      $("cf-feeto").textContent = FEE_RECIPIENT;
+      $("cf-time").textContent = j.expectedFillTime ? "about " + j.expectedFillTime + " s" : "usually under a minute";
+      var btn = $("cf-confirm"); btn.disabled = false;
+      if (!account) { btn.dataset.mode = "connect"; btn.textContent = m.connect; } else { btn.dataset.mode = "swap"; btn.textContent = btn.dataset.label; }
+      status(""); openModal();
+    } catch (e) { status(String(e && e.message || e), true); }
+    finally { busy = false; $("sw-quote").disabled = false; }
+  }
+
+  async function ensureChain(p, id) {
+    var hex = "0x" + Number(id).toString(16);
+    var cur = await p.request({ method: "eth_chainId" });
+    if (String(cur).toLowerCase() === hex) return;
+    cstatus(m.switching);
+    await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
+  }
+  async function rpcCall(x, to, data) {
+    var r = await fetch(x.src.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] }), referrerPolicy: "no-referrer" });
+    var j = await r.json();
+    if (!j || typeof j.result !== "string") throw new Error("Could not read the token allowance.");
+    return BigInt(j.result);
+  }
+  async function allowance(x, owner) { return rpcCall(x, x.srcToken, "0xdd62ed3e" + pad32(owner) + pad32(x.src.spoke)); }
+  async function waitReceipt(p, hash) {
+    for (var i = 0; i < 60; i++) {
+      await new Promise(function (res) { setTimeout(res, 3000); });
+      var rc = await p.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(function () { return null; });
+      if (rc) { if (rc.status && BigInt(rc.status) === 0n) throw new Error("The approval transaction failed."); return; }
+    }
+  }
+  async function sendApproval(p, x, amount) {
+    var tx = { from: account, to: x.srcToken, data: "0x095ea7b3" + pad32(x.src.spoke) + amount.toString(16).padStart(64, "0"), value: "0x0" };
+    if (!guardApproval(tx, x, amount === 0n)) throw new Error(m.badTarget);
+    var h = await p.request({ method: "eth_sendTransaction", params: [tx] });
+    await waitReceipt(p, h);
+  }
+
+  async function confirmSwap() {
+    var btn = $("cf-confirm"), p = provider();
+    if (!p) { cstatus(m.noWallet, true); return; }
+    if (btn.dataset.mode === "connect") {
+      try { var accs = await p.request({ method: "eth_requestAccounts" }); account = accs && accs[0] ? String(accs[0]) : null; }
+      catch (e) { cstatus(m.rejected, true); return; }
+      showWallet();
+      if (!account) return;
+      closeModal(); await startSwap(); return;
+    }
+    if (!last) { cstatus(m.stale, true); return; }
+    if (Date.now() - last.at > 120000) { cstatus(m.stale, true); return; }
+    if (!account || !last.from || last.from.toLowerCase() !== account.toLowerCase()) { cstatus(m.changed, true); return; }
+    btn.disabled = true;
+    try {
+      var q = last.q, x = buildExpect(q, account);
+      await ensureChain(p, x.src.id);
+      // Fresh quote right before signing, decoded and checked by the guard.
+      var j = await getQuote(q, account);
+      var tx = { to: lc(j.swapTx.to), data: lc(j.swapTx.data), value: j.swapTx.value || "0" };
+      var g = guardAcross(tx, x);
+      if (!g.ok) throw new Error(m.badTarget);
+      if (!x.nativeIn) {
+        var al = await allowance(x, account);
+        if (al < BigInt(q.amountRaw)) {
+          cstatus(m.approving);
+          if (al > 0n) await sendApproval(p, x, 0n);
+          await sendApproval(p, x, BigInt(q.amountRaw));
+        } else if (al !== BigInt(q.amountRaw)) {
+          // Existing larger allowance is left as is; the deposit itself pulls exactly the entered amount (checked above).
+        }
+      }
+      cstatus(m.sending);
+      var g2 = guardAcross(tx, x);
+      if (!g2.ok) throw new Error(m.badTarget);
+      var hash = await p.request({ method: "eth_sendTransaction", params: [{ from: account, to: tx.to, data: tx.data, value: hexQty(tx.value) }] });
+      closeModal();
+      var el = $("sw-status"); el.className = "status"; el.textContent = m.sent;
+      if (/^0x[0-9a-fA-F]{64}$/.test(hash)) { var a = document.createElement("a"); a.href = x.src.ex + hash; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = hash; el.appendChild(a); } else el.appendChild(document.createTextNode(String(hash)));
+      el.appendChild(document.createTextNode(" The bridged " + q.token + " arrives in your wallet on " + x.dst.name + "."));
+      last = null;
+    } catch (e) {
+      cstatus(e && e.code === 4001 ? m.rejected : String(e && e.message || e).slice(0, 240), true);
+    } finally { btn.disabled = false; }
+  }
+
+  if (HAS_DOM) {
+    $("cf-confirm").dataset.label = $("cf-confirm").textContent;
+    $("sw-quote").addEventListener("click", startSwap);
+    $("cf-confirm").addEventListener("click", confirmSwap);
+    $("cf-back").addEventListener("click", function () { closeModal(); last = null; });
+    $("sw-modal").addEventListener("click", function (e) { if (e.target === $("sw-modal")) { closeModal(); last = null; } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sw-modal").hidden) { closeModal(); last = null; } });
+    try { var p0 = provider(); if (p0 && p0.on) p0.on("accountsChanged", function (a) { account = a && a[0] ? String(a[0]) : null; showWallet(); reset(); }); } catch (e) {}
+    (async function () { var p = provider(); if (!p) return; try { var a = await p.request({ method: "eth_accounts" }); account = a && a[0] ? String(a[0]) : null; showWallet(); } catch (e) {} })();
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = { guardAcross: guardAcross, guardApproval: guardApproval, CHAINS: CHAINS, buildExpect: buildExpect };
+})();
