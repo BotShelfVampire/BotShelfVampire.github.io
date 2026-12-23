@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Крупный обмен криптовалюты быстро и без KYC | SwapRoute</title>
+  <meta name="description" content="Крупный обмен без аккаунта и без KYC. Сравните маршруты и оставьте больший результат, затем проверьте влияние на цену и минимальную сумму к получению до подписи в своём кошельке.">
+  <link rel="canonical" href="https://botshelfvampire.github.io/ru/large-swap/">
+  <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/large-swap/">
+  <link rel="alternate" hreflang="ja" href="https://botshelfvampire.github.io/ja/large-swap/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://botshelfvampire.github.io/zh/large-swap/">
+  <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/large-swap/">
+  <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/large-swap/">
+  <link rel="alternate" hreflang="ru" href="https://botshelfvampire.github.io/ru/large-swap/">
+  <link rel="alternate" hreflang="ar" href="https://botshelfvampire.github.io/ar/large-swap/">
+  <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/large-swap/">
+  <meta property="og:title" content="Крупный обмен криптовалюты быстро и без KYC | SwapRoute">
+  <meta property="og:description" content="Крупный обмен без аккаунта и без KYC. Сравните маршруты и оставьте больший результат, затем проверьте влияние на цену и минимальную сумму к получению до подписи в своём кошельке.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://botshelfvampire.github.io/ru/large-swap/">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+</head>
+<body data-autoload-quote="1">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
+  <nav class="main"><a href="#swap">Swap</a><a href="../../small-swap/">Малые обмены</a><a href="../../">Главная SwapRoute</a></nav>
+  <div class="langs"><a href="../../large-swap/" lang="en">English</a><a href="../../ja/large-swap/" lang="ja">日本語</a><a href="../../zh/large-swap/" lang="zh-Hans">中文</a><a href="../../ko/large-swap/" lang="ko">한국어</a><a href="../../es/large-swap/" lang="es">Español</a><a href="../../ru/large-swap/" lang="ru" aria-current="page">Русский</a><a href="../../ar/large-swap/" lang="ar">العربية</a></div>
+</div></header>
+<main>
+<section class="hero" id="swap"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">SwapRoute · LI.FI</p>
+    <h1>Крупный обмен быстро, без KYC</h1>
+    <p class="lead">Для крупных обменов важнее всего сумма на выходе. SwapRoute запрашивает у LI.FI рекомендуемый маршрут и маршрут с лучшим результатом и оставляет тот, который возвращает больше. На экране подтверждения показаны влияние на цену с учётом комиссий и минимальная сумма к получению, чтобы вы могли решить до подписи.</p>
+    <ul class="points"><li>Без аккаунта и без KYC. Подключите кошелёк, один раз нажмите «Своп», один раз подтвердите и подпишите.</li><li>Маршруты сравниваются по сумме на выходе, что помогает снизить стоимость крупного обмена.</li><li>Вы подписываете в своём кошельке. SwapRoute никогда не хранит ваши средства. Обменянные средства поступают в ваш собственный кошелёк. На адрес комиссии уходит только указанная комиссия 0,25%.</li></ul>
+  </div>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Amount</label><div class="leg-sel"><select id="sw-fc" aria-label="From chain"></select><select id="sw-ft" aria-label="From token"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="10000" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>You receive (estimated)</label><div class="leg-sel"><select id="sw-tc" aria-label="To chain"></select><select id="sw-tt" aria-label="To token"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">Вы подписываете в своём кошельке. SwapRoute никогда не хранит ваши средства. Обменянные средства поступают в ваш собственный кошелёк. На адрес комиссии уходит только указанная комиссия 0,25%.</p>
+    <p class="note">Quotes come from the public LI.FI API and can change before you sign. Always read the transaction in your wallet before approving. Solana routes are quoted here; to sign a Solana swap, use your Solana wallet with the unsigned transaction from SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
+
+<section id="live-quote"><div class="wrap">
+  <h2>Текущая котировка для этой страницы</h2>
+  <p class="sub">Котировка только для чтения из публичного API LI.FI для суммы выше. Она меняется вместе с рынком. Загрузка этой страницы ничего не подписывает.</p>
+  <table class="kv live"><tbody>
+    <tr><td>Вы платите</td><td id="lq-send">-</td></tr>
+    <tr><td>Ожидаете получить</td><td id="lq-recv">-</td></tr>
+    <tr><td>Минимум к получению</td><td id="lq-min">-</td></tr>
+    <tr><td>Влияние на цену (с комиссиями)</td><td id="lq-impact">-</td></tr>
+    <tr><td>Комиссия маршрута (0,25%)</td><td id="lq-fee">-</td></tr>
+    <tr><td>Маршрут</td><td id="lq-route">-</td></tr>
+  </tbody></table>
+  <p class="status" id="lq-status" role="status">Загрузка котировки…</p>
+</div></section>
+</main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Подтвердите обмен</h2>
+    <div class="crow big"><span>Вы платите</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>Ожидаете получить</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Ваш кошелёк для получения</span><span id="cf-recvto" class="mono" data-none="Ещё не подключено"></span></div>
+      <div class="crow"><span>Маршрут</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Минимум к получению</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Влияние на цену (с комиссиями)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Макс. проскальзывание</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Комиссия маршрута (0,25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Адрес комиссии</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Комиссия сети (оценка)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Подтверждение открывает ваш кошелёк. Ничего не подписывается, пока вы не одобрите там.</p>
+    <p class="custody" id="cf-custody">Вы подписываете в своём кошельке. SwapRoute никогда не хранит ваши средства. Обменянные средства поступают в ваш собственный кошелёк. На адрес комиссии уходит только указанная комиссия 0,25%.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Назад</button><button class="btn primary" id="cf-confirm" type="button">Подтвердить обмен</button></div>
+  </div>
+</div>
+<footer><div class="wrap">SwapRoute · MIT · <a href="../../">Главная SwapRoute</a> · <a href="../../donate/">Поддержать</a> · <a href="../../pay/">Платёжные ссылки</a> · <a href="../../pay/gift/">Ссылки для подарков</a></div></footer>
+<script src="../../swap.js" defer></script>
+</body>
+</html>
