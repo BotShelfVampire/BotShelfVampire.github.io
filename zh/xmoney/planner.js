@@ -60,9 +60,44 @@
     if (!e.toAmountMin && best.toAmountMin) e.toAmountMin = best.toAmountMin;
     return { estimate: e, tool: step.tool || best.tool, includedSteps: step.includedSteps || [] };
   }
+  // Read-only fallback when LI.FI (quote and routes) is unavailable, e.g. keyless rate limit.
+  // Same-chain: ParaSwap /prices with partnerFeeBps 25 (destAmountAfterFee is net of the 0.25% SwapRoute fee).
+  // Base USDC -> Arbitrum USDC: Relay /quote; the 0.25% SwapRoute fee is subtracted from the output here.
+  // Nothing is built or signed.
+  var PLACEHOLDER = "0x000000000000000000000000000000000000dEaD";
+  var FB = {
+    en: { ps: "ParaSwap (fallback quote)", relay: "Relay (fallback quote)", fee: "SwapRoute fee (0.25%)" },
+    ja: { ps: "ParaSwap（代替の見積もり）", relay: "Relay（代替の見積もり）", fee: "SwapRoute 手数料（0.25%）" },
+    zh: { ps: "ParaSwap（备用报价）", relay: "Relay（备用报价）", fee: "SwapRoute 手续费（0.25%）" },
+    ko: { ps: "ParaSwap(대체 견적)", relay: "Relay(대체 견적)", fee: "SwapRoute 수수료(0.25%)" },
+    es: { ps: "ParaSwap (cotización alternativa)", relay: "Relay (cotización alternativa)", fee: "Comisión de SwapRoute (0,25 %)" }
+  };
+  async function fallbackQuote(pk, p, a) {
+    var amt = toBase(a, 6), L = FB[lang] || FB.en;
+    if (pk === "base-arb") {
+      var r = await fetch("https://api.relay.link/quote", { method: "POST", headers: { "content-type": "application/json" }, referrerPolicy: "no-referrer", body: JSON.stringify({ user: PLACEHOLDER, recipient: PLACEHOLDER, originChainId: 8453, destinationChainId: 42161, originCurrency: p.from[1], destinationCurrency: p.to, amount: amt, tradeType: "EXACT_INPUT" }) });
+      if (!r.ok) throw new Error("fallback");
+      var j = await r.json(), d = j.details || {};
+      if (!d.currencyOut || !d.currencyOut.amount) throw new Error("fallback");
+      var gross = BigInt(d.currencyOut.amount), net = gross - gross * 25n / 10000n;
+      var inUsd = Number(d.currencyIn && d.currencyIn.amountUsd), outUsd = Number(d.currencyOut.amountUsd) * 0.9975;
+      var minGross = d.currencyOut.minimumAmount ? BigInt(d.currencyOut.minimumAmount) : gross * 9950n / 10000n;
+      return { fallback: true, feeLabel: L.fee, feeUSD: isFinite(inUsd) ? inUsd * 0.0025 : NaN, tool: L.relay, estimate: { toAmount: net.toString(), toAmountMin: (minGross - minGross * 25n / 10000n).toString(), fromAmountUSD: inUsd, toAmountUSD: outUsd, gasCosts: [] } };
+    }
+    var chain = pk === "eth-eth" ? "1" : "8453";
+    var dest = pk === "eth-eth" ? "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" : p.to;
+    var qs = new URLSearchParams({ srcToken: p.from[1], destToken: dest, srcDecimals: "6", destDecimals: String(p.dec), amount: amt, side: "SELL", network: chain, partner: "swaproute", partnerAddress: FEE, partnerFeeBps: "25" });
+    var r2 = await fetch("https://api.paraswap.io/prices?" + qs.toString(), { headers: { accept: "application/json" }, referrerPolicy: "no-referrer" });
+    if (!r2.ok) throw new Error("fallback");
+    var pr = (await r2.json()).priceRoute;
+    if (!pr || !pr.destAmount) throw new Error("fallback");
+    var netOut = pr.destAmountAfterFee || pr.destAmount;
+    var ratio = Number(BigInt(netOut) * 1000000n / BigInt(pr.destAmount)) / 1000000;
+    return { fallback: true, feeLabel: L.fee, feeUSD: Number(pr.srcUSD) * 0.0025, tool: L.ps, estimate: { toAmount: netOut, toAmountMin: (BigInt(netOut) * 9950n / 10000n).toString(), fromAmountUSD: Number(pr.srcUSD), toAmountUSD: Number(pr.destUSD) * ratio, gasCosts: pr.gasCostUSD ? [{ amountUSD: pr.gasCostUSD }] : [] } };
+  }
   async function quote() {
     var my = ++seq;
-    var a = amount(), p = PAIRS[pair()];
+    var a = amount(), pk = pair(), p = PAIRS[pk];
     var st = $("xm-status"); st.textContent = I.loading || ""; st.className = "status";
     ["r-send","r-recv","r-cost","r-fee","r-gas","r-min","r-route"].forEach(function (id) { $(id).textContent = "-"; });
     $("xm-be").textContent = "";
@@ -71,14 +106,15 @@
     qs.set("distributionFees[0][receiver]", FEE);
     qs.set("distributionFees[0][percentage]", "0.0025");
     try {
-      var j = await getQuote(qs, p, a);
+      var j;
+      try { j = await getQuote(qs, p, a); } catch (e0) { j = await fallbackQuote(pk, p, a); }
       var e = j.estimate;
       var fromUSD = Number(e.fromAmountUSD), toUSD = Number(e.toAmountUSD);
       $("r-send").textContent = num(a, 2) + " USDC";
       $("r-recv").textContent = num(fromBase(e.toAmount, p.dec), p.dec === 6 ? 2 : 6) + " " + p.sym + (isFinite(toUSD) ? " (" + usd(toUSD) + ")" : "");
       $("r-min").textContent = num(fromBase(e.toAmountMin, p.dec), p.dec === 6 ? 2 : 6) + " " + p.sym;
       var dist = (e.feeCosts || []).filter(function (f) { return f.name === "Distributions"; })[0];
-      $("r-fee").textContent = dist ? usd(Number(dist.amountUSD)) : "-";
+      $("r-fee").textContent = j.fallback ? (isFinite(j.feeUSD) ? usd(j.feeUSD) : "-") : (dist ? usd(Number(dist.amountUSD)) : "-");
       $("r-gas").textContent = e.gasCosts && e.gasCosts.length ? usd(e.gasCosts.reduce(function (s, g) { return s + Number(g.amountUSD || 0); }, 0)) : "-";
       var cross = (j.includedSteps || []).filter(function (s) { return s.type === "cross"; })[0];
       $("r-route").textContent = (cross && cross.tool) || j.tool || "-";

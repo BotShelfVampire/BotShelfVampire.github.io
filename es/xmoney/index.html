@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest https://api.paraswap.io https://api.relay.link; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Planificador de efectivo de X Money: dejar dólares en X Money o hacer swap de cripto en SwapRoute</title>
+  <title>X Money frente a hacer swap de cripto que ya tienes, y hazlo aquí en SwapRoute</title>
   <meta name="description" content="Introduce un importe en dólares y compara, lado a lado, dejarlo en X Money (4,00 % o 6,00 % APY publicados, comisión de retiro instantáneo del 1,75 %) con una cotización en vivo de LI.FI para un swap de USDC en SwapRoute. X Money solo está disponible para usuarios elegibles en Estados Unidos.">
   <link rel="canonical" href="https://botshelfvampire.github.io/es/xmoney/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
-  <meta property="og:title" content="Planificador de efectivo de X Money: dejar dólares en X Money o hacer swap de cripto en SwapRoute">
+  <meta property="og:title" content="X Money frente a hacer swap de cripto que ya tienes, y hazlo aquí en SwapRoute">
   <meta property="og:description" content="Introduce un importe en dólares y compara, lado a lado, dejarlo en X Money (4,00 % o 6,00 % APY publicados, comisión de retiro instantáneo del 1,75 %) con una cotización en vivo de LI.FI para un swap de USDC en SwapRoute. X Money solo está disponible para usuarios elegibles en Estados Unidos.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/es/xmoney/">
@@ -25,15 +25,16 @@
 <body data-i18n="{&quot;loading&quot;: &quot;Cargando cotización en vivo…&quot;, &quot;err&quot;: &quot;La cotización en vivo no está disponible ahora. Inténtalo de nuevo en unos minutos.&quot;, &quot;shared&quot;: &quot;Enlace copiado&quot;, &quot;share&quot;: &quot;Copiar enlace para compartir&quot;, &quot;be&quot;: &quot;Punto de equilibrio: los días de interés de X Money al 4,00 % APY que igualan el coste de este swap.&quot;, &quot;days&quot;: &quot;días&quot;}" data-lang="es">
 <header class="top"><div class="wrap">
   <a class="brand" href="../../es/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
-  <nav class="main"><a href="#planner">Planificador</a><a href="../../es/#swap">Swap en SwapRoute</a><a href="../../es/">Inicio de SwapRoute</a></nav>
+  <nav class="main"><a href="#planner">Planificador</a><a href="#swap-here">Swap en esta página</a><a href="../../es/">Inicio de SwapRoute</a></nav>
   <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans">中文</a><a href="../../ko/xmoney/" lang="ko">한국어</a><a href="../../es/xmoney/" lang="es" aria-current="page">Español</a></div>
 </div></header>
 <main>
 <section class="hero xm-hero" id="planner"><div class="wrap">
   <p class="eyebrow">SwapRoute · X Money</p>
-  <h1>Planificador de efectivo de X Money</h1>
-  <p class="lead">Introduce un importe en dólares. Mira lado a lado lo que rinde y cuesta dejarlo en X Money, y lo que cuesta ahora un swap del mismo importe en USDC en SwapRoute, con una cotización en vivo de LI.FI.</p>
-  <p class="custody">X Money solo está disponible para usuarios elegibles en Estados Unidos. Este planificador muestra las cifras publicadas de X Money como referencia; no abre ni mueve una cuenta de X Money.</p>
+  <h1>Mira cuánto rinden tus dólares en X Money y haz swap aquí mismo del cripto que ya tienes</h1>
+  <p class="lead">Compara dejar dólares en X Money con hacer swap del cripto que ya tienes, y haz el swap aquí mismo, sin cuenta y sin KYC.</p>
+  <p class="gain">Ves dos cifras lado a lado: el interés que X Money paga por los dólares y el coste en vivo de hacer swap de USDC que ya tienes en tu propia wallet. Si decides hacer el swap, la pantalla de swap de SwapRoute está en esta página, con una confirmación antes de firmar en tu propia wallet.</p>
+  <p class="custody">X Money solo está disponible para usuarios elegibles en Estados Unidos. Esta página muestra las cifras publicadas de X Money como referencia; no abre, custodia ni mueve un saldo de X Money.</p>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -63,7 +64,7 @@
   </div>
   <p class="xm-be" id="xm-be"></p>
   <p class="note">Los dos lados son cosas distintas. El interés de X Money se paga sobre dólares guardados en X Money. El lado cripto es un coste que se paga una vez al hacer swap de tokens que ya están en tu propia wallet. Esta página no mueve dinero entre ambos.</p>
-  <div class="hero-cta xm-cta"><a class="btn primary" href="../../es/#swap">Swap en SwapRoute</a> <a class="btn ghost" href="../large-swap/">Swaps grandes</a></div>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="#swap-here">Swap en esta página</a> <a class="btn ghost" href="../../es/large-swap/">Swaps grandes</a></div>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -86,8 +87,52 @@
     <li>Sin cuenta y sin KYC en SwapRoute.</li>
   </ul>
 </div></section>
+
+<section class="xm-sec" id="swap-here"><div class="wrap xm-swapwrap">
+  <h2>Haz swap del cripto que ya tienes</h2>
+  <p class="note">Conecta una wallet EVM, pulsa Swap, revisa una vez la pantalla de confirmación y firma en tu propia wallet. Lo recibido llega a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">Swap</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">Cantidad</label><div class="leg-sel"><select id="sw-fc" aria-label="Cadena de origen"></select><select id="sw-ft" aria-label="Token de origen"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>Recibes (estimado)</label><div class="leg-sel"><select id="sw-tc" aria-label="Cadena de destino"></select><select id="sw-tt" aria-label="Token de destino"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">Swap</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="note">Las cotizaciones provienen de la API pública de LI.FI y pueden cambiar antes de firmar. Revisa siempre la transacción en tu wallet antes de aprobar. Las rutas de Solana solo se cotizan aquí; para firmar un swap en Solana, usa tu wallet de Solana con la transacción sin firmar de SwapRoute MCP. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
 </main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">Confirmar swap</h2>
+    <div class="crow big"><span>Pagas</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>Recibes (estimado)</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>Tu wallet de recepción</span><span id="cf-recvto" class="mono" data-none="Aún sin conectar"></span></div>
+      <div class="crow"><span>Ruta</span><span id="cf-route"></span></div>
+      <div class="crow"><span>Mínimo recibido</span><span id="cf-min"></span></div>
+      <div class="crow"><span>Impacto en el precio (incl. comisiones)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>Deslizamiento máximo</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>Comisión de ruta (0,25 %)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>Destinatario de la comisión</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>Comisión de red (est.)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">Al confirmar se abre tu wallet. No se firma nada hasta que lo apruebes allí.</p>
+    <p class="custody" id="cf-custody">Firmas en tu propia wallet. SwapRoute nunca custodia tus fondos. Los fondos del swap llegan a tu propia wallet. Solo la comisión declarada del 0,25 % va al destinatario de la comisión.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">Volver</button><button class="btn primary" id="cf-confirm" type="button">Confirmar swap</button></div>
+  </div>
+</div>
 <footer><div class="wrap">SwapRoute · Sin afiliación con X ni con X Money · <a href="../../es/">SwapRoute</a></div></footer>
+<script src="../../swap.js" defer></script>
 <script src="../xmoney/planner.js" defer></script>
 </body>
 </html>

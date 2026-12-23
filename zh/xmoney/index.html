@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest https://api.paraswap.io https://api.relay.link; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>X Money 资金规划器：把美元留在 X Money，还是在 SwapRoute 兑换加密资产</title>
+  <title>比较 X Money 与兑换您已持有的加密资产，并直接在 SwapRoute 兑换</title>
   <meta name="description" content="输入美元金额，并排比较留在 X Money（公布的 4.00% 或 6.00% 年化收益、1.75% 即时提现费）与在 SwapRoute 兑换 USDC 的 LI.FI 实时报价。X Money 仅面向符合条件的美国用户。">
   <link rel="canonical" href="https://botshelfvampire.github.io/zh/xmoney/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
-  <meta property="og:title" content="X Money 资金规划器：把美元留在 X Money，还是在 SwapRoute 兑换加密资产">
+  <meta property="og:title" content="比较 X Money 与兑换您已持有的加密资产，并直接在 SwapRoute 兑换">
   <meta property="og:description" content="输入美元金额，并排比较留在 X Money（公布的 4.00% 或 6.00% 年化收益、1.75% 即时提现费）与在 SwapRoute 兑换 USDC 的 LI.FI 实时报价。X Money 仅面向符合条件的美国用户。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/zh/xmoney/">
@@ -25,15 +25,16 @@
 <body data-i18n="{&quot;loading&quot;: &quot;正在加载实时报价…&quot;, &quot;err&quot;: &quot;暂时无法获取实时报价，请几分钟后重试。&quot;, &quot;shared&quot;: &quot;已复制分享链接&quot;, &quot;share&quot;: &quot;复制分享链接&quot;, &quot;be&quot;: &quot;盈亏平衡：在 X Money 按 4.00% 年化赚取与本次兑换成本相等的收益所需的天数。&quot;, &quot;days&quot;: &quot;天&quot;}" data-lang="zh">
 <header class="top"><div class="wrap">
   <a class="brand" href="../../zh/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
-  <nav class="main"><a href="#planner">规划器</a><a href="../../zh/#swap">在 SwapRoute 兑换</a><a href="../../zh/">SwapRoute 首页</a></nav>
+  <nav class="main"><a href="#planner">规划器</a><a href="#swap-here">在本页兑换</a><a href="../../zh/">SwapRoute 首页</a></nav>
   <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans" aria-current="page">中文</a><a href="../../ko/xmoney/" lang="ko">한국어</a><a href="../../es/xmoney/" lang="es">Español</a></div>
 </div></header>
 <main>
 <section class="hero xm-hero" id="planner"><div class="wrap">
   <p class="eyebrow">SwapRoute · X Money</p>
-  <h1>X Money 资金规划器</h1>
-  <p class="lead">输入一个美元金额，并排查看留在 X Money 的收益与费用，以及现在在 SwapRoute 兑换同等金额 USDC 的成本（来自 LI.FI 实时报价）。</p>
-  <p class="custody">X Money 仅面向符合条件的美国用户。本规划器仅供参考地显示 X Money 公布的数据，不会开设或操作 X Money 账户。</p>
+  <h1>查看美元放在 X Money 能赚多少利息，并在本页直接兑换您已持有的加密资产</h1>
+  <p class="lead">比较把美元留在 X Money 与兑换您已持有的加密资产，无需注册账户、无需 KYC，直接在本页兑换。</p>
+  <p class="gain">您可以并排看到两个数字：X Money 为美元支付的利息，以及现在兑换您自己钱包中 USDC 的实时成本。如果决定兑换，本页就有 SwapRoute 兑换界面，确认一次后在您自己的钱包中签名。</p>
+  <p class="custody">X Money 仅面向符合条件的美国用户。本页仅供参考地展示 X Money 公布的数据，不会开通、保管或移动 X Money 余额。</p>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -63,7 +64,7 @@
   </div>
   <p class="xm-be" id="xm-be"></p>
   <p class="note">两侧是不同的事物。X Money 的收益来自存放在 X Money 的美元。加密资产一侧是兑换您自己钱包中已有代币时一次性支付的成本。本页面不会在两者之间转移资金。</p>
-  <div class="hero-cta xm-cta"><a class="btn primary" href="../../zh/#swap">在 SwapRoute 兑换</a> <a class="btn ghost" href="../large-swap/">大额兑换</a></div>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="#swap-here">在本页兑换</a> <a class="btn ghost" href="../../zh/large-swap/">大额兑换</a></div>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -86,8 +87,52 @@
     <li>SwapRoute 无需注册账户，也无需身份验证（KYC）。</li>
   </ul>
 </div></section>
+
+<section class="xm-sec" id="swap-here"><div class="wrap xm-swapwrap">
+  <h2>兑换您已持有的加密资产</h2>
+  <p class="note">连接 EVM 钱包，点击兑换，在确认界面核对一次，然后在您自己的钱包中签名。兑换所得进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费接收地址。</p>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">兑换</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">数量</label><div class="leg-sel"><select id="sw-fc" aria-label="源链"></select><select id="sw-ft" aria-label="源代币"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>预计收到</label><div class="leg-sel"><select id="sw-tc" aria-label="目标链"></select><select id="sw-tt" aria-label="目标代币"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">兑换</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">您在自己的钱包中签名。SwapRoute 绝不托管您的资金。兑换后的资金会进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费收款地址。</p>
+    <p class="note">报价来自 LI.FI 公共 API，签名前可能发生变化。授权前请务必在钱包中核对交易内容。Solana 路由在此仅提供报价；如需签名 Solana 兑换，请使用 SwapRoute MCP 生成的未签名交易配合您的 Solana 钱包。 <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
 </main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">确认兑换</h2>
+    <div class="crow big"><span>支付</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>预计收到</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>您的收款钱包</span><span id="cf-recvto" class="mono" data-none="尚未连接"></span></div>
+      <div class="crow"><span>路由</span><span id="cf-route"></span></div>
+      <div class="crow"><span>最少收到</span><span id="cf-min"></span></div>
+      <div class="crow"><span>价格影响（含手续费）</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>最大滑点</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>路由手续费（0.25%）</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>手续费收款地址</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>网络费用（预估）</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">确认后会打开您的钱包。在钱包中批准之前不会进行签名。</p>
+    <p class="custody" id="cf-custody">您在自己的钱包中签名。SwapRoute 绝不托管您的资金。兑换后的资金会进入您自己的钱包。只有已明示的 0.25% 手续费会发送到手续费收款地址。</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">返回</button><button class="btn primary" id="cf-confirm" type="button">确认兑换</button></div>
+  </div>
+</div>
 <footer><div class="wrap">SwapRoute · 与 X 或 X Money 无关联 · <a href="../../zh/">SwapRoute</a></div></footer>
+<script src="../../swap.js" defer></script>
 <script src="../xmoney/planner.js" defer></script>
 </body>
 </html>

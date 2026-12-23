@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://li.quest https://api.paraswap.io https://api.relay.link; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>X Money 자금 플래너: X Money에 둘지, SwapRoute에서 암호화폐를 스왑할지</title>
+  <title>X Money와 보유 암호화폐 스왑 비교, SwapRoute에서 바로 스왑</title>
   <meta name="description" content="달러 금액을 입력하면 X Money에 두는 경우(공시 연 4.00% 또는 6.00% 수익률, 즉시 출금 수수료 1.75%)와 SwapRoute에서 USDC를 스왑하는 경우의 LI.FI 실시간 견적을 나란히 비교합니다. X Money는 조건을 충족하는 미국 사용자만 이용할 수 있습니다.">
   <link rel="canonical" href="https://botshelfvampire.github.io/ko/xmoney/">
   <link rel="alternate" hreflang="en" href="https://botshelfvampire.github.io/xmoney/">
@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="ko" href="https://botshelfvampire.github.io/ko/xmoney/">
   <link rel="alternate" hreflang="es" href="https://botshelfvampire.github.io/es/xmoney/">
   <link rel="alternate" hreflang="x-default" href="https://botshelfvampire.github.io/xmoney/">
-  <meta property="og:title" content="X Money 자금 플래너: X Money에 둘지, SwapRoute에서 암호화폐를 스왑할지">
+  <meta property="og:title" content="X Money와 보유 암호화폐 스왑 비교, SwapRoute에서 바로 스왑">
   <meta property="og:description" content="달러 금액을 입력하면 X Money에 두는 경우(공시 연 4.00% 또는 6.00% 수익률, 즉시 출금 수수료 1.75%)와 SwapRoute에서 USDC를 스왑하는 경우의 LI.FI 실시간 견적을 나란히 비교합니다. X Money는 조건을 충족하는 미국 사용자만 이용할 수 있습니다.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botshelfvampire.github.io/ko/xmoney/">
@@ -25,15 +25,16 @@
 <body data-i18n="{&quot;loading&quot;: &quot;실시간 견적을 불러오는 중…&quot;, &quot;err&quot;: &quot;지금은 실시간 견적을 불러올 수 없습니다. 몇 분 후 다시 시도해 주세요.&quot;, &quot;shared&quot;: &quot;공유 링크를 복사했습니다&quot;, &quot;share&quot;: &quot;공유 링크 복사&quot;, &quot;be&quot;: &quot;손익분기: 이 스왑 비용과 같은 이자를 X Money 연 4.00%로 얻는 데 걸리는 일수.&quot;, &quot;days&quot;: &quot;일&quot;}" data-lang="ko">
 <header class="top"><div class="wrap">
   <a class="brand" href="../../ko/"><img src="../../favicon.svg" alt="" width="26" height="26">SwapRoute</a>
-  <nav class="main"><a href="#planner">플래너</a><a href="../../ko/#swap">SwapRoute에서 스왑</a><a href="../../ko/">SwapRoute 홈</a></nav>
+  <nav class="main"><a href="#planner">플래너</a><a href="#swap-here">이 페이지에서 스왑</a><a href="../../ko/">SwapRoute 홈</a></nav>
   <div class="langs"><a href="../../xmoney/" lang="en">English</a><a href="../../ja/xmoney/" lang="ja">日本語</a><a href="../../zh/xmoney/" lang="zh-Hans">中文</a><a href="../../ko/xmoney/" lang="ko" aria-current="page">한국어</a><a href="../../es/xmoney/" lang="es">Español</a></div>
 </div></header>
 <main>
 <section class="hero xm-hero" id="planner"><div class="wrap">
   <p class="eyebrow">SwapRoute · X Money</p>
-  <h1>X Money 자금 플래너</h1>
-  <p class="lead">달러 금액을 입력하면 X Money에 두었을 때의 이자와 비용, 같은 금액의 USDC를 지금 SwapRoute에서 스왑할 때의 비용을 LI.FI 실시간 견적으로 나란히 보여 줍니다.</p>
-  <p class="custody">X Money는 조건을 충족하는 미국 사용자만 이용할 수 있습니다. 이 플래너는 X Money의 공시 수치를 참고용으로 보여 줄 뿐이며, X Money 계좌를 열거나 조작하지 않습니다.</p>
+  <h1>달러를 X Money에 두면 받는 이자를 확인하고, 이미 보유한 암호화폐는 이 페이지에서 바로 스왑</h1>
+  <p class="lead">달러를 X Money에 두는 것과 이미 보유한 암호화폐를 스왑하는 것을 비교하고, 계정 없이 KYC 없이 이 페이지에서 바로 스왑하세요.</p>
+  <p class="gain">두 가지 숫자를 나란히 볼 수 있습니다. X Money가 달러에 지급하는 이자와, 본인 지갑에 있는 USDC를 지금 스왑할 때의 실시간 비용입니다. 스왑하기로 하면 이 페이지의 SwapRoute 스왑 화면에서 한 번 확인한 뒤 본인 지갑에서 서명합니다.</p>
+  <p class="custody">X Money는 자격을 갖춘 미국 사용자만 이용할 수 있습니다. 이 페이지는 X Money가 공표한 수치를 참고용으로 보여 주며, X Money 잔액을 개설하거나 보관하거나 옮기지 않습니다.</p>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -63,7 +64,7 @@
   </div>
   <p class="xm-be" id="xm-be"></p>
   <p class="note">양쪽은 서로 다른 것입니다. X Money 이자는 X Money에 둔 달러에 붙습니다. 암호화폐 쪽은 자신의 지갑에 이미 있는 토큰을 스왑할 때 한 번 드는 비용입니다. 이 페이지는 둘 사이에서 자금을 옮기지 않습니다.</p>
-  <div class="hero-cta xm-cta"><a class="btn primary" href="../../ko/#swap">SwapRoute에서 스왑</a> <a class="btn ghost" href="../large-swap/">대규모 스왑</a></div>
+  <div class="hero-cta xm-cta"><a class="btn primary" href="#swap-here">이 페이지에서 스왑</a> <a class="btn ghost" href="../../ko/large-swap/">대규모 스왑</a></div>
 </div></section>
 
 <section class="xm-sec"><div class="wrap">
@@ -86,8 +87,52 @@
     <li>SwapRoute는 계정 가입도 신원 확인(KYC)도 필요 없습니다.</li>
   </ul>
 </div></section>
+
+<section class="xm-sec" id="swap-here"><div class="wrap xm-swapwrap">
+  <h2>이미 보유한 암호화폐 스왑</h2>
+  <p class="note">EVM 지갑을 연결하고 스왑을 누른 뒤 확인 화면을 한 번 확인하고 본인 지갑에서 서명하세요. 받은 자금은 본인 지갑으로 들어갑니다. 수수료 수취처로 가는 것은 표시된 0.25% 수수료뿐입니다.</p>
+  <div class="swap" aria-labelledby="sw-title">
+    <div class="swap-head"><h2 id="sw-title">스왑</h2><span class="pill" id="sw-wallet"></span></div>
+    <div class="leg">
+      <div class="leg-top"><label for="sw-amt">수량</label><div class="leg-sel"><select id="sw-fc" aria-label="출발 체인"></select><select id="sw-ft" aria-label="보낼 토큰"></select></div></div>
+      <input id="sw-amt" class="amount" type="text" inputmode="decimal" value="100" maxlength="40" autocomplete="off">
+    </div>
+    <div class="flip" aria-hidden="true"><span>&#8595;</span></div>
+    <div class="leg">
+      <div class="leg-top"><label>예상 수령</label><div class="leg-sel"><select id="sw-tc" aria-label="도착 체인"></select><select id="sw-tt" aria-label="받을 토큰"></select></div></div>
+      <output id="sw-preview" class="amount out">-</output>
+    </div>
+    <button class="btn primary wide" id="sw-quote" type="button">스왑</button>
+    <p class="status" id="sw-status" role="status"></p>
+    <div id="sw-out" hidden><table class="kv"><tbody id="sw-rows"></tbody></table></div>
+    <p class="custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
+    <p class="note">견적은 LI.FI 공개 API에서 제공되며 서명 전에 바뀔 수 있습니다. 승인 전에 반드시 지갑에서 거래 내용을 확인하세요. Solana 경로는 여기에서 견적만 제공합니다. Solana 스왑에 서명하려면 SwapRoute MCP가 생성한 미서명 트랜잭션을 Solana 지갑과 함께 사용하세요. <a href="https://botshelfvampire.github.io/swaproute-mcp/">SwapRoute MCP</a></p>
+  </div>
+</div></section>
 </main>
+<div class="modal" id="sw-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-confirm-h">
+    <h2 id="sw-confirm-h">스왑 확정</h2>
+    <div class="crow big"><span>지불</span><strong id="cf-pay"></strong></div>
+    <div class="crow big"><span>예상 수령</span><strong id="cf-recv"></strong></div>
+    <div class="cdetails">
+      <div class="crow"><span>내 수령 지갑</span><span id="cf-recvto" class="mono" data-none="아직 연결되지 않음"></span></div>
+      <div class="crow"><span>경로</span><span id="cf-route"></span></div>
+      <div class="crow"><span>최소 수령</span><span id="cf-min"></span></div>
+      <div class="crow"><span>가격 영향 (수수료 포함)</span><span id="cf-impact"></span></div>
+      <div class="crow"><span>최대 슬리피지</span><span id="cf-slip"></span></div>
+      <div class="crow"><span>라우팅 수수료 (0.25%)</span><span id="cf-fee"></span></div>
+      <div class="crow"><span>수수료 수취 주소</span><span id="cf-feeto" class="mono"></span></div>
+      <div class="crow"><span>네트워크 수수료 (예상)</span><span id="cf-gas"></span></div>
+    </div>
+    <p class="note" id="cf-note">확정하면 지갑이 열립니다. 지갑에서 승인하기 전에는 서명되지 않습니다.</p>
+    <p class="custody" id="cf-custody">서명은 본인 지갑에서 합니다. SwapRoute는 사용자의 자금을 절대 보관하지 않습니다. 스왑된 자금은 본인 지갑으로 들어갑니다. 수수료 수취 주소로는 공개된 0.25% 수수료만 전송됩니다.</p>
+    <p class="status" id="cf-status" role="status"></p>
+    <div class="sheet-actions"><button class="btn ghost" id="cf-back" type="button">뒤로</button><button class="btn primary" id="cf-confirm" type="button">스왑 확정</button></div>
+  </div>
+</div>
 <footer><div class="wrap">SwapRoute · X 또는 X Money와 제휴 관계가 없습니다 · <a href="../../ko/">SwapRoute</a></div></footer>
+<script src="../../swap.js" defer></script>
 <script src="../xmoney/planner.js" defer></script>
 </body>
 </html>
