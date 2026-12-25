@@ -1,0 +1,91 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwapRoute agent discovery",
+    "version": "2k.1.0",
+    "description": "Describes public SwapRoute pages and the local deep-link helper. This is not a hosted quote API. SwapRoute is non-custodial, needs no KYC, and charges a flat 0.25% fee. The user reviews and signs in their own wallet. Verified live swaps: EVM 7 chains (fixed wrapped bidirectional, and native to fixed stable), Across USDC on Ethereum, Base, Arbitrum, Optimism and Polygon, and fixed bidirectional Solana, Sui and Aptos swaps. SwapRoute Pay supports 14 chains; TRX is enabled; TON Pay and USDT TRC-20 Pay are paused. TRON, TON and Cosmos Hub swaps are not offered. SwapRoute: https://botshelfvampire.com/swaproute/ . SwapRoute Pay: https://botshelfvampire.com/swaproute-pay/?lang=en ."
+  },
+  "servers": [
+    {
+      "url": "https://botshelfvampire.com",
+      "description": "Public pages and deep links only"
+    }
+  ],
+  "paths": {
+    "/swaproute/": {
+      "get": {
+        "operationId": "openSwapRoute",
+        "summary": "Open SwapRoute, optionally with a prefilled route",
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "evm",
+                "evm-native",
+                "bridge",
+                "solana",
+                "solana-reverse",
+                "sui",
+                "sui-reverse",
+                "aptos",
+                "aptos-reverse"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Swap page. Deep links prefill only and do not sign."
+          }
+        }
+      }
+    },
+    "/swaproute-pay/": {
+      "get": {
+        "operationId": "openSwapRoutePay",
+        "summary": "Open SwapRoute Pay in English",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment-link page. 14 chains. TRX enabled. TON Pay and USDT TRC-20 Pay paused."
+          }
+        }
+      }
+    }
+  }
+}

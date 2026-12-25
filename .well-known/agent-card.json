@@ -1,0 +1,54 @@
+{
+  "name": "SwapRoute",
+  "description": "Non-custodial crypto swaps for people and AI agents. Use your own wallet. Review before signing. No account, no KYC. Flat fee 0.25%. SwapRoute does not hold funds or private keys and does not take custody, asset protection, or liability.",
+  "url": "https://botshelfvampire.com/swaproute/",
+  "provider": {
+    "organization": "SwapRoute"
+  },
+  "version": "2k.1.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "discover",
+      "name": "Verified live routes",
+      "description": "Lists the verified live SwapRoute scope: EVM 7-chain fixed wrapped bidirectional swaps and native-to-stable swaps, Across USDC on 5 chains, and fixed bidirectional Solana, Sui and Aptos swaps.",
+      "tags": [
+        "swap",
+        "non-custodial",
+        "discovery"
+      ]
+    },
+    {
+      "id": "deep_link",
+      "name": "Swap deep link",
+      "description": "Builds a SwapRoute link that opens the swap page. The link does not quote or sign. The user reviews and signs in their own wallet.",
+      "tags": [
+        "deep-link",
+        "self-custody"
+      ]
+    },
+    {
+      "id": "pay",
+      "name": "SwapRoute Pay",
+      "description": "Payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused. Funds move from the payer wallet to the recipient wallet.",
+      "tags": [
+        "payment-link",
+        "non-custodial"
+      ]
+    }
+  ],
+  "documentation": {
+    "swaproute": "https://botshelfvampire.com/swaproute/",
+    "pay": "https://botshelfvampire.com/swaproute-pay/?lang=en"
+  }
+}

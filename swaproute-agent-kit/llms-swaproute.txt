@@ -1,0 +1,39 @@
+# SwapRoute
+
+> Non-custodial crypto swaps and payment links. Use your own wallet (Trust Wallet, MetaMask, Phantom, TronLink and others). Review the transaction before you sign. SwapRoute does not hold funds or private keys, and does not take custody, asset protection, or liability. No account and no KYC. Flat fee 0.25%.
+
+SwapRoute is a global external swap tool. Traders who use overseas brokers can swap wallet-to-wallet before a deposit or after a withdrawal.
+
+## SwapRoute
+- [SwapRoute](https://botshelfvampire.com/swaproute/)
+
+Verified live swaps:
+- EVM, 7 networks (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): fixed wrapped bidirectional swaps, and native to fixed stable. BNB swaps to USDT. The other 6 native assets swap to USDC.
+- Across native USDC between Ethereum, Base, Arbitrum, Optimism and Polygon.
+- Solana: SOL <-> USDC.
+- Sui: SUI <-> USDC.
+- Aptos: APT <-> USDC.
+
+Not offered: TRON swaps, TON swaps, Cosmos Hub swaps.
+
+## SwapRoute Pay
+- [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en)
+
+Non-custodial payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused. The payer pays from their own wallet to the recipient wallet.
+
+## For agents and developers
+- Agent card: agent-card.json
+- MCP server card: mcp-server-card.json
+- OpenAPI description: openapi-swaproute-agent.json
+- CLI: swaproute-agent.mjs
+- SDK: swaproute-sdk.mjs
+
+These files describe discovery and deep links. They are not a hosted quote API. A deep link only opens the page. The user reviews and signs in their own wallet.
+
+## Deep links
+- https://botshelfvampire.com/swaproute/?route=evm&from=USDC&to=WETH&amount=100
+- https://botshelfvampire.com/swaproute/?route=evm-native
+- https://botshelfvampire.com/swaproute/?route=bridge&from=base&to=arbitrum&amount=100
+- https://botshelfvampire.com/swaproute/?route=solana
+- https://botshelfvampire.com/swaproute/?route=sui
+- https://botshelfvampire.com/swaproute/?route=aptos

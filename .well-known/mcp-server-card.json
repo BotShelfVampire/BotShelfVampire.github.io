@@ -1,0 +1,49 @@
+{
+  "name": "SwapRoute agent kit",
+  "title": "SwapRoute",
+  "description": "Discovery files and a local deep-link helper for SwapRoute. Not a hosted MCP quote server. Non-custodial, no KYC, flat fee 0.25%. The user signs in their own wallet.",
+  "version": "2k.1.0",
+  "websiteUrl": "https://botshelfvampire.com/swaproute/",
+  "payUrl": "https://botshelfvampire.com/swaproute-pay/?lang=en",
+  "transport": {
+    "type": "local-cli",
+    "command": "node",
+    "args": [
+      "swaproute-agent.mjs",
+      "discover",
+      "--json"
+    ]
+  },
+  "tools": [
+    "discover",
+    "chains",
+    "link",
+    "pay"
+  ],
+  "verifiedLiveScope": {
+    "evm": "7 chains, fixed wrapped bidirectional swaps, plus native to fixed stable (BNB to USDT, the other 6 to USDC)",
+    "acrossUsdc": [
+      "ethereum",
+      "base",
+      "arbitrum",
+      "optimism",
+      "polygon"
+    ],
+    "fixedBidirectional": [
+      "solana",
+      "sui",
+      "aptos"
+    ],
+    "payChains": 14,
+    "payEnabledNote": "TRX enabled",
+    "paused": [
+      "TON Pay",
+      "USDT TRC-20 Pay"
+    ],
+    "notOffered": [
+      "TRON swaps",
+      "TON swaps",
+      "Cosmos Hub swaps"
+    ]
+  }
+}

@@ -32,7 +32,7 @@
     <tr><th>Interface</th><th>What it does</th></tr>
     <tr><td>MCP server</td><td><code>list_supported_chains</code>, <code>get_swap_quote</code>, <code>build_unsigned_swap_tx</code>, <code>check_swap_status</code>. Source and docs: <a href="https://github.com/BotShelfVampire/swaproute-mcp">swaproute-mcp</a>.</td></tr>
     <tr><td>CLI</td><td>Same quotes and unsigned transactions from the shell, with <code>--json</code> output for scripts.</td></tr>
-    <tr><td>Browser pages</td><td><a href="../">Swap</a>, <a href="../same-chain/">same-chain swaps</a>, <a href="../cross-chain/">cross-chain swaps</a>, <a href="../sui/">Sui swaps</a>, <a href="../aptos/">Aptos swaps</a>, <a href="../solana/">Solana SOL swaps</a>, <a href="../cosmos/">Cosmos Hub ATOM swaps</a>, <a href="../ton/">TON swaps</a>, <a href="../btc/">Bitcoin BTC to LTC swaps</a>, <a href="../ltc/">Litecoin LTC to BTC swaps</a>. Each checks the transaction before the wallet is asked to sign.</td></tr>
+    <tr><td>Browser pages</td><td><a href="https://botshelfvampire.com/swaproute/">SwapRoute</a>: EVM 7 networks with fixed wrapped bidirectional swaps and native-to-stable swaps (BNB to USDT, the other 6 native assets to USDC); Across native USDC on Ethereum, Base, Arbitrum, Optimism and Polygon; fixed bidirectional Solana, Sui and Aptos swaps. <a href="https://botshelfvampire.com/swaproute-pay/?lang=en">SwapRoute Pay</a>: payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused. TRON, TON and Cosmos Hub swaps are not offered. The user reviews and signs in their own wallet.</td></tr>
     <tr><td>Embed</td><td>Put the swap on your own site or app: <a href="../embed-guide/">embed guide</a>.</td></tr>
     <tr><td>On-chain data</td><td>Pay-per-call balances, portfolios, transaction decoding and token checks for agents, paid per request in USDC over x402: <a href="https://chain-intel-x402.netlify.app">Chain Intel x402</a>.</td></tr>
   </table>
@@ -54,16 +54,14 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain arbitrum --f
 npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain base --from ETH --to USDC --amount 0.1 --sender 0xYourWalletAddress --json</code></pre>
   <p>Replace <code>0xYourWalletAddress</code> with the address that will sign.</p>
 
-  <h2>Chains and routers</h2>
-  <table>
-    <tr><th>Chains</th><th>Routers</th></tr>
-    <tr><td>Ethereum, Base, Arbitrum</td><td>ParaSwap, KyberSwap, LI.FI</td></tr>
-    <tr><td>Optimism, Polygon, BNB Chain, Avalanche</td><td>ParaSwap, KyberSwap, LI.FI</td></tr>
-    <tr><td>Solana</td><td>LI.FI</td></tr>
-    <tr><td>TON</td><td>STON.fi</td></tr>
-    <tr><td>Sui</td><td>Cetus Aggregator</td></tr>
-  </table>
-  <p>Cross-chain routes between EVM chains and Solana use LI.FI. No account, API key or identity check is needed.</p>
+  <h2>Verified live routes</h2>
+  <ul>
+    <li>EVM 7 networks: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche. Fixed wrapped bidirectional swaps, plus native to fixed stable. BNB to USDT; the other 6 native assets to USDC.</li>
+    <li>Across native USDC between Ethereum, Base, Arbitrum, Optimism and Polygon.</li>
+    <li>Solana, Sui and Aptos fixed bidirectional swaps.</li>
+    <li><a href="https://botshelfvampire.com/swaproute-pay/?lang=en">SwapRoute Pay</a>: 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused.</li>
+  </ul>
+  <p>TRON swaps, TON swaps and Cosmos Hub swaps are not offered. No account and no KYC. Flat fee 0.25%. Agent discovery files: <a href="../swaproute-agent-kit/">SwapRoute agent kit</a>.</p>
 
   <h2>Safety</h2>
   <ul>

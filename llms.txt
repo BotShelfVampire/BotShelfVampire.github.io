@@ -4,6 +4,17 @@ Official home: https://botshelfvampire.github.io/
 
 Non-custodial, open-source (MIT) crypto tools. Transactions are built unsigned and signed in the user's own wallet. No tool asks for private keys or seed phrases.
 
+
+## Verified live SwapRoute scope
+
+- [SwapRoute](https://botshelfvampire.com/swaproute/): non-custodial swaps in your own wallet. No account and no KYC. Flat fee 0.25%. Review before signing. SwapRoute does not hold funds or private keys.
+- EVM, 7 networks (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): fixed wrapped bidirectional swaps, and native to fixed stable. BNB to USDT; the other 6 native assets to USDC.
+- Across native USDC between Ethereum, Base, Arbitrum, Optimism and Polygon.
+- Solana SOL <-> USDC, Sui SUI <-> USDC, and Aptos APT <-> USDC, fixed bidirectional swaps.
+- [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en): non-custodial payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused.
+- [SwapRoute agent kit](https://botshelfvampire.github.io/swaproute-agent-kit/): discovery files and deep links for agents and developers.
+- TRON swaps, TON swaps and Cosmos Hub swaps are not offered.
+
 ## Tools
 
 - [SwapRoute MCP](https://botshelfvampire.github.io/swaproute-mcp/): MCP server and CLI for same-chain and cross-chain swaps via LI.FI (0.25% distribution fee). Source: https://github.com/BotShelfVampire/swaproute-mcp
@@ -35,13 +46,13 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [Donate](https://botshelfvampire.github.io/donate/): optional voluntary donations to the MIT open-source tools, receive-only addresses on 10 networks with QR codes. Machine-readable: https://botshelfvampire.github.io/donate/addresses.json
 - [On-chain sports and price markets](https://botshelfvampire.github.io/markets/): links to Overtime sports and speed markets. Link-only page, no wallet connection; trades are signed in the user's own wallet on Overtime.
 
-- [Sui swaps](https://botshelfvampire.github.io/sui/): non-custodial swaps on Sui via the Cetus Aggregator, 0.25% fee taken from the output token; the page checks the built transaction before the wallet is asked to sign.
-- [Aptos swaps](https://botshelfvampire.github.io/aptos/): non-custodial swaps on Aptos via the Panora swap API, 0.25% fee; the page checks the swap payload before the wallet is asked to sign.
-- [Solana SOL swaps](https://botshelfvampire.github.io/solana/): non-custodial SOL swaps (SOL with USDC or USDT) via the Jupiter swap API, 0.25% fee paid in SOL to the fee recipient in the same transaction; the page checks the transaction before the wallet is asked to sign.
-- [Cosmos Hub ATOM swaps](https://botshelfvampire.github.io/cosmos/): non-custodial ATOM swaps (ATOM to USDC, USDT, OSMO or TIA) via Skip Go, 0.25% fee paid in ATOM to the fee recipient in the same transaction; the page checks the transaction before the wallet is asked to sign.
-- [TON swaps](https://botshelfvampire.github.io/ton/): non-custodial TON to USDT swaps via STON.fi, 0.25% fee paid in TON to the fee recipient in the same transaction; the page checks the messages before the wallet is asked to sign.
-- [Bitcoin BTC to LTC swaps](https://botshelfvampire.github.io/btc/): non-custodial BTC to LTC swaps via THORChain, 0.25% fee paid in BTC as one plain output to the fee recipient in the same transaction; the page checks the transaction before the wallet is asked to sign.
-- [Litecoin LTC to BTC swaps](https://botshelfvampire.github.io/ltc/): non-custodial LTC to BTC swaps via THORChain, 0.25% fee paid in LTC as one plain output to the fee recipient in the same transaction; the page checks the transaction before the wallet is asked to sign.
+- [Sui swaps](https://botshelfvampire.com/swaproute/?route=sui): fixed bidirectional SUI <-> USDC on [SwapRoute](https://botshelfvampire.com/swaproute/). Non-custodial, no KYC, 0.25% fee.
+- [Aptos swaps](https://botshelfvampire.com/swaproute/?route=aptos): fixed bidirectional APT <-> USDC on [SwapRoute](https://botshelfvampire.com/swaproute/). Non-custodial, no KYC, 0.25% fee.
+- [Solana swaps](https://botshelfvampire.com/swaproute/?route=solana): fixed bidirectional SOL <-> USDC on [SwapRoute](https://botshelfvampire.com/swaproute/). Non-custodial, no KYC, 0.25% fee.
+- Cosmos Hub swaps are not offered on [SwapRoute](https://botshelfvampire.com/swaproute/).
+- TON swaps are not offered on [SwapRoute](https://botshelfvampire.com/swaproute/).
+- Bitcoin swaps are not offered on [SwapRoute](https://botshelfvampire.com/swaproute/).
+- Litecoin swaps are not offered on [SwapRoute](https://botshelfvampire.com/swaproute/).
 - [Which network is this address?](https://chain-intel-x402.netlify.app/address/): free network lookup for a crypto address; full format and checksum check for $0.05 USDC over x402. Free API: GET https://chain-intel-x402.netlify.app/address/network?address=...
 - [SwapRoute Kits](https://chain-intel-x402.netlify.app/kits): one-time digital downloads paid in USDC over x402 on Solana or Base. x402 Seller Kit ($1.00), Address Check Kit ($0.50). Catalog: https://chain-intel-x402.netlify.app/kits/catalog.json
 - [Token unit converter](https://chain-intel-x402.netlify.app/units/): convert a token amount to smallest units or back with exact math; free decimals lookup, $0.05 USDC per conversion over x402.
@@ -50,7 +61,7 @@ Regional swap pages: https://botshelfvampire.github.io/regions/
 - [Is this address a wallet or a contract?](https://chain-intel-x402.netlify.app/account-type/): says whether an EVM address is a normal wallet, a smart contract, or an EIP-7702 delegated wallet, on 7 EVM networks; free format check, $0.05 USDC per answer over x402.
 - [How much of my token can this spender move? Token allowance check](https://chain-intel-x402.netlify.app/allowance/): current ERC-20 allowance an owner gave a spender, with an unlimited-approval flag, on 7 EVM networks; free input check, $0.05 USDC per answer over x402.
 - [What are this token's decimals and symbol? Token info](https://chain-intel-x402.netlify.app/token-info/): name, symbol, decimals, total supply and one-token value in smallest units of an ERC-20 token contract, on 7 EVM networks; free input check, $0.05 USDC per answer over x402.
-- [SwapRoute Pay](https://botshelfvampire.github.io/pay/): free stablecoin payment links (USDC, USDT on 7 EVM chains). The payer pays from their own wallet with direct transfers and no token approval; 0.25% fee.
+- [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en): non-custodial payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused. The payer pays from their own wallet to the recipient wallet. 0.25% fee.
 - [Christmas and year-end gift links](https://botshelfvampire.github.io/pay/gift/): make a stablecoin gift or tip link with a QR code; the sender can choose the amount; goes straight to the recipient wallet; 0.25% fee.
 - [Pay with stablecoins button](https://botshelfvampire.github.io/pay/button/): make a payment button (HTML snippet or Markdown link) for a website, shop, invoice page or profile; opens the SwapRoute Pay checkout; 0.25% fee.
 - [Gift links and payment button in other languages](https://botshelfvampire.github.io/pay/gift/ja/): the gift link page and the payment button page are also available in Japanese, Chinese, Korean and Spanish (pay/gift/ja|zh|ko|es/ and pay/button/ja|zh|ko|es/).
